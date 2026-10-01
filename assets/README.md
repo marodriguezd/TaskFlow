@@ -1,19 +1,19 @@
-Coloca aquí el icono maestro y genera los iconos de build/runtime.
+# TaskFlow Application Assets
 
-## Flujo recomendado
-1. Coloca tu PNG base en:
-   - `assets/TaskFlow.png` (fuente maestra)
-   - `assets/taskflow.png` (compatibilidad)
-2. Genera variantes:
-   - `python generate_icons.py`
-3. Compila:
-   - `python compiler.py`
+This directory contains icons and multimedia assets used for development, runtime resources, and native `jpackage` bundling.
 
-## Archivos generados
-- `assets/taskflow.ico` (prioridad para Windows/PyInstaller)
-- `assets/taskflow.icns` (si Pillow soporta ICNS)
-- `assets/generated/taskflow-*.png`
+## Assets Overview
 
-## Nota
-Si no tienes Pillow:
-- `pip install pillow`
+- `TaskFlow.png`: Master high-resolution application icon (512x512 PNG).
+- `taskflow.ico`: Windows multi-resolution icon for `.exe` and `.msi` installers.
+- `taskflow.icns`: macOS multi-resolution icon bundle for `.dmg` packages.
+- `bell.mp3`: Default timer completion bell sound chime.
+- `generated/`: Multi-resolution PNG assets for Linux desktop integration and runtime scaling.
+
+## Packaging Usage
+
+The Gradle build automatically bundles these assets during `installDist` and native `jpackage` generation:
+- On **Linux**: `TaskFlow.png` is used for window icons and application menus.
+- On **Windows**: `taskflow.ico` is passed to `jpackage` for executable and taskbar icons.
+- On **macOS**: `taskflow.icns` is passed to `jpackage` for dock and finder icons.
+- `bell.mp3` is loaded from classpath resources (`/assets/bell.mp3`) and provisioned to the user's data directory on first run.
