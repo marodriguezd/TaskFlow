@@ -164,6 +164,8 @@ TaskFlow stores all user data in a per-user directory containing the SQLite data
 
 If a legacy `~/.TaskFlow` directory already exists, it is kept as the data directory for continuity.
 
+Two safety nets protect that database at startup. Before a schema upgrade is applied, the database file is copied to `taskflow.db.bak` in the same directory (an existing backup is never overwritten; a timestamped name is used instead). If the database cannot be opened at all — for example after disk corruption — it is renamed to `taskflow.db.corrupt-<timestamp>` (never deleted) and TaskFlow starts with a new, empty database, telling you where the quarantined file is so the data can be recovered by hand.
+
 ## Language
 
 TaskFlow's interface ships in exactly six languages:
