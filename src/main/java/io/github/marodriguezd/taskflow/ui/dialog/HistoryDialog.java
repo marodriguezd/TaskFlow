@@ -7,7 +7,11 @@ import io.github.marodriguezd.taskflow.ui.component.Icons;
 import io.github.marodriguezd.taskflow.ui.i18n.Messages;
 import io.github.marodriguezd.taskflow.ui.theme.ThemeManager;
 import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -21,13 +25,30 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Modal dialog displaying the task completion and deletion history. */
 public class HistoryDialog {
 
+    private static final Logger log = LoggerFactory.getLogger(HistoryDialog.class);
+
     private final Stage stage;
     private final TaskService taskService;
     private final Consumer<HistoryItem> onRestoreRequested;
+    private final VBox contentList;
+
+    // The history read runs on this single thread, never on the FX thread, so opening the
+    // dialog cannot freeze on a contended database; rows are added when the load lands.
+    private final ExecutorService historyLoadExecutor =
+            Executors.newSingleThreadExecutor(
+                    runnable -> {
+                        Thread thread = new Thread(runnable, "taskflow-history-load");
+                        thread.setDaemon(true);
+                        return thread;
+                    });
+    private volatile boolean dialogClosed;
+
     private double dragOffsetX;
     private double dragOffsetY;
 
@@ -70,21 +91,8 @@ public class HistoryDialog {
         scrollPane.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
         VBox.setVgrow(scrollPane, javafx.scene.layout.Priority.ALWAYS);
 
-        VBox contentList = new VBox(8);
+        contentList = new VBox(8);
         contentList.setPadding(new Insets(2, 6, 2, 2));
-
-        List<HistoryItem> history = taskService.getHistory();
-        if (history.isEmpty()) {
-            Label emptyLabel = new Label(Messages.get("history.empty"));
-            emptyLabel.getStyleClass().add("history-empty");
-            emptyLabel.setAlignment(Pos.CENTER);
-            emptyLabel.setMaxWidth(Double.MAX_VALUE);
-            contentList.getChildren().add(emptyLabel);
-        } else {
-            for (HistoryItem item : history) {
-                contentList.getChildren().add(createHistoryItemRow(item));
-            }
-        }
 
         scrollPane.setContent(contentList);
         card.getChildren().addAll(header, scrollPane);
@@ -113,7 +121,52 @@ public class HistoryDialog {
 
         stage.setScene(scene);
         // Release the registered scene when the dialog closes; history is opened repeatedly.
-        stage.setOnHidden(e -> themeManager.unregisterScene(scene));
+        // A load still in flight at that point is cancelled and its result discarded.
+        stage.setOnHidden(
+                e -> {
+                    dialogClosed = true;
+                    historyLoadExecutor.shutdownNow();
+                    themeManager.unregisterScene(scene);
+                });
+
+        loadHistoryAsync();
+    }
+
+    /** Loads the history off the FX thread and populates the list when the result lands. */
+    private void loadHistoryAsync() {
+        try {
+            historyLoadExecutor.execute(
+                    () -> {
+                        List<HistoryItem> history;
+                        try {
+                            history = taskService.getHistory();
+                        } catch (RuntimeException e) {
+                            log.error("Could not load history", e);
+                            return;
+                        }
+                        Platform.runLater(() -> populateHistory(history));
+                    });
+        } catch (RejectedExecutionException e) {
+            log.warn("History load executor is shut down; history will not be loaded", e);
+        }
+    }
+
+    /** Runs on the FX thread once the background load completes. */
+    private void populateHistory(List<HistoryItem> history) {
+        if (dialogClosed) {
+            return;
+        }
+        if (history.isEmpty()) {
+            Label emptyLabel = new Label(Messages.get("history.empty"));
+            emptyLabel.getStyleClass().add("history-empty");
+            emptyLabel.setAlignment(Pos.CENTER);
+            emptyLabel.setMaxWidth(Double.MAX_VALUE);
+            contentList.getChildren().add(emptyLabel);
+        } else {
+            for (HistoryItem item : history) {
+                contentList.getChildren().add(createHistoryItemRow(item));
+            }
+        }
     }
 
     private VBox createHistoryItemRow(HistoryItem item) {
