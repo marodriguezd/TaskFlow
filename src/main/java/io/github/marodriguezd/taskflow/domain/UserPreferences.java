@@ -26,7 +26,9 @@ public record UserPreferences(
         if (language == null) {
             language = "";
         }
-        if (glassOpacity < MIN_GLASS_OPACITY || glassOpacity > MAX_GLASS_OPACITY) {
+        if (!Double.isFinite(glassOpacity)
+                || glassOpacity < MIN_GLASS_OPACITY
+                || glassOpacity > MAX_GLASS_OPACITY) {
             glassOpacity = DEFAULT_GLASS_OPACITY;
         }
     }
