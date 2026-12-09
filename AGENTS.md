@@ -20,7 +20,7 @@ Verified dependencies/tools (from `build.gradle.kts`):
 - JUnit 6 + AssertJ (tests)
 - Spotless 8.10.4 with Google Java Format 1.36.1, **AOSP style** (4-space indent)
 - `jpackage` (JDK 21) for native packaging
-- `appimagetool` (SHA-256-pinned, fetched by `tools/build-appimage.sh`) for the Linux AppImage
+- `appimagetool` (SHA-256-pinned, fetched by `tools/build-appimage.sh` into `$HOME/.cache/taskflow/appimagetool` by default) for the Linux AppImage
 
 ## 3. Architecture
 
@@ -28,12 +28,12 @@ Package root `io.github.marodriguezd.taskflow` under `src/main/java`:
 
 | Layer | Packages / classes | Responsibility |
 | --- | --- | --- |
-| Entry points | `TaskFlowApp` (JavaFX `Application`), `TaskFlowLauncher` (static `main`, required by jpackage) | Composition root: wires repositories → services → UI, runs migration on startup, closes `DatabaseManager` on stop |
+| Entry points | `TaskFlowApp` (JavaFX `Application`), `TaskFlowLauncher` (static `main`, required by jpackage), `SmokeTestSupport` | Composition root: wires repositories → services → UI, runs migration on startup, closes `DatabaseManager` on stop; `SmokeTestSupport` is the inert-by-default packaged-app smoke-test seam |
 | Domain | `domain`: `Task`, `Priority`, `HistoryItem`, `HistoryEventType`, `ThemeMode`, `UserPreferences`, `WindowGeometry` | Pure records/enums, no framework or JDBC dependencies |
 | Application services | `service`: `TaskService`, `TimerService`, `SoundService`, `PlatformService`, `ValidationException` | Business logic, timer coordination, validation, sound |
-| Persistence | `persistence`: `DatabaseManager`, `TaskRepository`/`SqliteTaskRepository`, `HistoryRepository`/`SqliteHistoryRepository`, `PreferenceRepository`/`SqlitePreferenceRepository`, `LegacyDataMigrator`, `PersistenceException` | Owns all SQLite access; repository interfaces are the only exposure |
-| UI | `ui`: `MainWindow`, `ui.component` (`HeaderView`, `TaskCardView`, `ProgressBarView`, `EmptyStateView`, `Icons`), `ui.dialog` (`AddTaskDialog`, `EditTaskDialog`, `HistoryDialog`), `ui.i18n` (`Messages`, `LocaleManager`, `Languages`, `PriorityLabels`), `ui.theme` (`ThemeManager`, `UIConstants`) | JavaFX presentation only |
-| Utilities | `util`: `DateTimeUtil`, `TimeFormatter` | Formatting/parsing helpers |
+| Persistence | `persistence`: `DatabaseManager`, `TaskRepository`/`SqliteTaskRepository`, `TaskLifecycleRepository`, `HistoryRepository`/`SqliteHistoryRepository`, `PreferenceRepository`/`SqlitePreferenceRepository`, `LegacyImportRepository`/`SqliteLegacyImportRepository`, `LegacyRecordSignature`, `LegacyDataMigrator`, `PersistenceException` | Owns all SQLite access; repository interfaces are the only exposure; `TaskLifecycleRepository` groups atomic task/history transitions, while the legacy-import types persist source provenance and build canonical record signatures |
+| UI | `ui`: `MainWindow`, `WindowGeometryResolver`, `ui.component` (`HeaderView`, `TaskCardView`, `ProgressBarView`, `EmptyStateView`, `Icons`), `ui.dialog` (`AddTaskDialog`, `EditTaskDialog`, `HistoryDialog`, `AboutDialog`, `DialogPositioning`), `ui.i18n` (`Messages`, `LocaleManager`, `Languages`, `PriorityLabels`), `ui.theme` (`ThemeManager`, `UIConstants`) | JavaFX presentation only; `WindowGeometryResolver` clamps saved geometry to a safe monitor and `DialogPositioning` provides shared monitor-aware dialog placement |
+| Utilities | `util`: `DateTimeUtil`, `TimeFormatter`, `LegacyTimestamp` | Formatting/parsing helpers; `LegacyTimestamp` preserves a legacy timestamp's canonical local value alongside its resolved instant |
 
 **Dependency direction:** `ui` → `service` → `persistence`/`domain`; `persistence` → `domain`. Never reverse it:
 
@@ -56,6 +56,7 @@ Changes must preserve these (tests pin them: `TimerServiceTest`, `TaskServiceTes
 - **Legacy migration:** runs once at startup, non-fatal on any error (startup must never be blocked), and imports every discovered source even when the target tables already contain rows. Provenance is durable: `legacy_sources` records source kind + SHA-256 of the original bytes, and imported rows carry a source id and canonical content signature; the source record, rows, and provenance commit in one transaction, and the source is renamed to `*.migrated` (never overwriting an existing backup) only after that commit. Matching is a multiset over imported rows only — application-created rows (NULL provenance) never suppress a legacy record, repeated entries within one source keep their multiplicity, and deleted rows take their provenance with them. History identity uses the canonical **local** timestamp (`LegacyTimestamp`), so retries/restores under a different JVM time zone do not duplicate records or alter the stored `event_at`; `event_at` takes precedence over `completed_at`, and unparsable values use a documented fallback that is not a reliable identity. Geometry is applied home-root first then data-directory (data wins); settings are read only from the data directory; already-processed singleton sources are not re-applied. Pre-v2 rows keep unknown provenance (see §5); legacy Spanish priority labels (`alta`/`media`/`baja`) still parse via `Priority.fromDisplayName`.
 - **Completion sound:** `SoundService` plays the user-replaceable `bell.mp3`. Before playback it probes the file synchronously with JavaFX `MediaPlayer`; when the host media backend cannot decode it (for example MP3 with an FFmpeg major newer than the bundled libav plugins), it plays the bundled `assets/bell.wav` fallback instead, so the completion still rings. The WAV fallback never replaces or overwrites the user file.
 - **User data preservation:** never delete or rewrite the user's database or legacy files as a side effect of refactoring.
+- **Log privacy:** logs record ids and metadata (such as a task name's length), never task names or absolute user paths.
 
 ## 5. Persistence
 
@@ -122,7 +123,7 @@ Workflows (`.github/workflows/`):
 - **`ci.yml`** — push/PR to `main`/`master`. 3-OS matrix (Ubuntu/Windows/macOS), JDK **21** (Temurin), `--no-daemon`, runs `spotlessCheck`, `test`, `build`, `jpackageImage`, then `tools/app_smoke_test.py` (packaged resource inventory + launch/exit smoke using the `--smoke-test` seam; Xvfb on Linux), `tools/upgrade_check.py` (v1 → v2 through packaged startup), and `tools/acceptance_check.py`/`tools/data_preservation_check.py` on Linux. Linux builds the AppImage, smoke-tests it, and verifies its removal preserves data; macOS builds the DMG, smoke-tests a copied install, and verifies removing it preserves data; Windows builds/installs/smoke-tests the MSI, verifies uninstall preserves data, then removes the MSI. Uploads `taskflow-<os>-app-image` (path glob `build/dist/TaskFlow*` because macOS emits `TaskFlow.app`).
 - **`release.yml`** — tag-driven: `push` of `v*` tags (plus `workflow_dispatch` with `validate_only`). Jobs: `validate` → `build` (3-OS matrix) → `release`.
   - Stable tags must be strict `vMAJOR.MINOR.PATCH` (no leading zeros); tag version, `build.gradle.kts` version, and built commit must all match — enforced by `tools/release_check.py --strict` in the validate job and again in the release job with `--artifacts-dir --require-platform-artifacts`.
-  - Every artifact carries a `RELEASE_VERSION` provenance stamp (written by `releaseStamp`); the validator compares it to the tag.
+  - Every platform package is accompanied in `build/dist` by a `RELEASE_VERSION` provenance stamp (written by `releaseStamp`); the validator compares it to the tag before publishing. The stamp is not part of the published downloadable artifacts.
   - **Only the `release` job has `contents: write`**; everything else is read-only.
   - Release assets are generated by the pipeline (never uploaded manually): `.msi`, `.AppImage`, `.dmg`, plus `checksums.txt` (SHA-256 of all three packages, also embedded in the release body).
   - **Release notes hygiene:** GitHub release bodies must contain ONLY the notes and highlights for that specific version plus checksums (extracted via `tools/extract_release_notes.py`). Never concatenate or accumulate previous versions' history into new release descriptions.
