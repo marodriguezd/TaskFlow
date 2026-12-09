@@ -205,6 +205,24 @@ class DatabaseManagerTest {
     }
 
     @Test
+    @DisplayName("A failed open does not leave the database file locked by a leaked connection")
+    void failedOpenReleasesDatabaseFile() throws Exception {
+        Path databaseFile = tempDir.resolve("taskflow.db");
+        byte[] garbage = "this is not a sqlite database at all".getBytes(StandardCharsets.UTF_8);
+        java.nio.file.Files.write(databaseFile, garbage);
+
+        assertThatThrownBy(() -> new DatabaseManager(databaseFile))
+                .isInstanceOf(PersistenceException.class);
+
+        // The constructor must close its anchor connection when opening fails: on Windows an
+        // open handle would block deleting or renaming the file (renaming is exactly what the
+        // quarantine in openWithRecovery needs to do). On POSIX this assertion passes either
+        // way, so the discriminating run is the Windows CI; the contract pinned here is the
+        // same on every platform.
+        assertThat(java.nio.file.Files.deleteIfExists(databaseFile)).isTrue();
+    }
+
+    @Test
     @DisplayName("A newer-than-supported schema is rejected, never quarantined")
     void newerSchemaIsNotQuarantined() throws Exception {
         Path databaseFile = tempDir.resolve("taskflow.db");
