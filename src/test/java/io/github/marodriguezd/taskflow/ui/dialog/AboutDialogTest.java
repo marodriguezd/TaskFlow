@@ -10,11 +10,13 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 import javafx.application.Platform;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Slider;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -139,6 +141,112 @@ class AboutDialogTest {
                 });
 
         future.get(5, TimeUnit.SECONDS);
+    }
+
+    private static Stage stageOf(AboutDialog dialog) throws Exception {
+        Field stageField = AboutDialog.class.getDeclaredField("stage");
+        stageField.setAccessible(true);
+        return (Stage) stageField.get(dialog);
+    }
+
+    @Test
+    @DisplayName("About dialog opens centered over its owner, 50 px below its top edge")
+    void testCenteredOverOwner() throws Exception {
+        CompletableFuture<Void> future = new CompletableFuture<>();
+
+        Platform.runLater(
+                () -> {
+                    Stage owner = new Stage();
+                    try {
+                        Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
+                        owner.setWidth(900);
+                        owner.setHeight(700);
+                        owner.setX(bounds.getMinX() + 40);
+                        owner.setY(bounds.getMinY() + 40);
+                        owner.show();
+
+                        AboutDialog dialog =
+                                new AboutDialog(owner, new ThemeManager(ThemeMode.DARK));
+                        Stage stage = stageOf(dialog);
+
+                        // Runs inside the nested event loop of showAndWait(), once the dialog
+                        // is showing at its final position.
+                        Platform.runLater(
+                                () -> {
+                                    Throwable failure = null;
+                                    try {
+                                        assertThat(stage.getX())
+                                                .isEqualTo(owner.getX() + (900 - 460) / 2);
+                                        assertThat(stage.getY()).isEqualTo(owner.getY() + 50);
+                                    } catch (Throwable t) {
+                                        failure = t;
+                                    }
+                                    stage.close();
+                                    owner.close();
+                                    if (failure == null) {
+                                        future.complete(null);
+                                    } else {
+                                        future.completeExceptionally(failure);
+                                    }
+                                });
+                        dialog.showAndWait();
+                    } catch (Throwable t) {
+                        owner.close();
+                        future.completeExceptionally(t);
+                    }
+                });
+
+        future.get(10, TimeUnit.SECONDS);
+    }
+
+    @Test
+    @DisplayName("About dialog is clamped to the screen when the owner hugs the far edges")
+    void testClampedToScreenBounds() throws Exception {
+        CompletableFuture<Void> future = new CompletableFuture<>();
+
+        Platform.runLater(
+                () -> {
+                    Stage owner = new Stage();
+                    try {
+                        Rectangle2D bounds = Screen.getPrimary().getVisualBounds();
+                        // Owner smaller than the dialog, flush with the bottom-right corner:
+                        // the naive centered position (owner left edge, +50) would push the
+                        // 460x400 dialog past both far edges of the screen.
+                        owner.setWidth(300);
+                        owner.setHeight(200);
+                        owner.setX(bounds.getMaxX() - 300);
+                        owner.setY(bounds.getMaxY() - 200);
+                        owner.show();
+
+                        AboutDialog dialog =
+                                new AboutDialog(owner, new ThemeManager(ThemeMode.DARK));
+                        Stage stage = stageOf(dialog);
+
+                        Platform.runLater(
+                                () -> {
+                                    Throwable failure = null;
+                                    try {
+                                        assertThat(stage.getX()).isEqualTo(bounds.getMaxX() - 460);
+                                        assertThat(stage.getY()).isEqualTo(bounds.getMaxY() - 400);
+                                    } catch (Throwable t) {
+                                        failure = t;
+                                    }
+                                    stage.close();
+                                    owner.close();
+                                    if (failure == null) {
+                                        future.complete(null);
+                                    } else {
+                                        future.completeExceptionally(failure);
+                                    }
+                                });
+                        dialog.showAndWait();
+                    } catch (Throwable t) {
+                        owner.close();
+                        future.completeExceptionally(t);
+                    }
+                });
+
+        future.get(10, TimeUnit.SECONDS);
     }
 
     @Test
