@@ -190,6 +190,33 @@ class SqliteTaskRepositoryTest {
     }
 
     @Test
+    @DisplayName("Restore fails and creates no task when the history row is already gone")
+    void restoreFailsWhenHistoryRowIsGone() {
+        HistoryItem item =
+                historyRepository.save(
+                        new HistoryItem(
+                                null,
+                                "Vanishing restore",
+                                Priority.HIGH,
+                                600,
+                                300,
+                                HistoryEventType.DELETED,
+                                false,
+                                Instant.now()));
+        // The row disappears between the read that produced the item and the restore itself
+        // (e.g. a second restore or a history clear): the delete inside restore() then affects
+        // 0 rows, and the move must fail instead of duplicating the entry as a task while the
+        // history copy is unaccounted for.
+        historyRepository.deleteById(item.id());
+
+        assertThatThrownBy(() -> repository.restore(item))
+                .isInstanceOf(PersistenceException.class)
+                .hasMessageContaining("history");
+        assertThat(repository.findAll()).isEmpty();
+        assertThat(historyRepository.count()).isZero();
+    }
+
+    @Test
     @DisplayName(
             "Completion archiving is idempotent: multiple calls for an expired task do not duplicate history")
     void archiveCompletionIsIdempotentForAlreadyExpiredTask() {

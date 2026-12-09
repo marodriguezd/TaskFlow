@@ -309,10 +309,23 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
                             id = keys.getLong(1);
                         }
                     }
+                    // Move semantics (AGENTS.md §4): restoring creates the task AND removes the
+                    // history row. Verify the delete really happened, like archiveAndDelete does:
+                    // if the row vanished in between, fail so the transaction rolls back instead
+                    // of duplicating the entry as both a task and a history item.
+                    int deleted;
                     try (PreparedStatement stmt =
                             conn.prepareStatement("DELETE FROM history WHERE id = ?")) {
                         stmt.setLong(1, historyItem.id());
-                        stmt.executeUpdate();
+                        deleted = stmt.executeUpdate();
+                    }
+                    if (deleted != 1) {
+                        throw new PersistenceException(
+                                "Restoring history item "
+                                        + historyItem.id()
+                                        + " failed: expected to remove exactly 1 history row"
+                                        + " but removed "
+                                        + deleted);
                     }
                     return task.withId(id);
                 });

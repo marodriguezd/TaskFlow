@@ -1,6 +1,7 @@
 package io.github.marodriguezd.taskflow.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
@@ -56,5 +57,66 @@ class HistoryItemTest {
                         Instant.now());
         Task restoredZero = completedZero.toRestoredTask();
         assertThat(restoredZero.remainingSeconds()).isEqualTo(1500);
+    }
+
+    @Test
+    @DisplayName("Durations below one minute are kept exactly, not silently raised to 60 seconds")
+    void testShortDurationsAreKeptExactly() {
+        // Deliberate behavior change (data-robustness block): the record used to clamp any
+        // totalSeconds below 60 up to 60, silently rewriting recorded history on every read.
+        HistoryItem item =
+                new HistoryItem(
+                        3L,
+                        "Quick task",
+                        Priority.LOW,
+                        30,
+                        30,
+                        HistoryEventType.COMPLETED,
+                        true,
+                        Instant.now());
+        assertThat(item.totalSeconds()).isEqualTo(30);
+        assertThat(item.toRestoredTask().totalSeconds()).isEqualTo(30);
+
+        HistoryItem oneSecond =
+                new HistoryItem(
+                        4L,
+                        "One second",
+                        Priority.LOW,
+                        1,
+                        0,
+                        HistoryEventType.DELETED,
+                        false,
+                        Instant.now());
+        assertThat(oneSecond.totalSeconds()).isEqualTo(1);
+    }
+
+    @Test
+    @DisplayName("Non-positive durations are rejected instead of clamped")
+    void testNonPositiveDurationsAreRejected() {
+        assertThatThrownBy(
+                        () ->
+                                new HistoryItem(
+                                        null,
+                                        "Zero",
+                                        Priority.LOW,
+                                        0,
+                                        0,
+                                        HistoryEventType.COMPLETED,
+                                        false,
+                                        Instant.now()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("greater than zero");
+        assertThatThrownBy(
+                        () ->
+                                new HistoryItem(
+                                        null,
+                                        "Negative",
+                                        Priority.LOW,
+                                        -30,
+                                        0,
+                                        HistoryEventType.COMPLETED,
+                                        false,
+                                        Instant.now()))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 }
