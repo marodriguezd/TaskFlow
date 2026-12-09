@@ -35,7 +35,7 @@ if [ -n "${APPIMAGETOOL_BIN:-}" ]; then
   APPIMAGETOOL="${APPIMAGETOOL_BIN}"
 else
   APPIMAGETOOL_SHA256="${APPIMAGETOOL_SHA256:?APPIMAGETOOL_SHA256 must be set (or provide APPIMAGETOOL_BIN)}"
-  APPIMAGETOOL_URL="${APPIMAGETOOL_URL:-https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage}"
+  APPIMAGETOOL_URL="${APPIMAGETOOL_URL:-https://github.com/AppImage/appimagetool/releases/download/1.9.1/appimagetool-x86_64.AppImage}"
   APPIMAGETOOL="${TOOL_DIR}/appimagetool"
 
   if [ ! -x "${APPIMAGETOOL}" ]; then
