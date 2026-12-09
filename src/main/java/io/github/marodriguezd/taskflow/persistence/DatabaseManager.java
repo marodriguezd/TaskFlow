@@ -10,6 +10,9 @@ import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
@@ -39,6 +42,8 @@ public class DatabaseManager implements AutoCloseable {
 
     private static final Logger log = LoggerFactory.getLogger(DatabaseManager.class);
     private static final int CURRENT_SCHEMA_VERSION = 2;
+    private static final int QUARANTINE_MOVE_ATTEMPTS = 10;
+    private static final long QUARANTINE_MOVE_RETRY_DELAY_MS = 50;
 
     private static final String CREATE_LEGACY_SOURCES_TABLE =
             """
@@ -87,7 +92,17 @@ public class DatabaseManager implements AutoCloseable {
             this.keepAliveConnection = DriverManager.getConnection(this.jdbcUrl);
             configurePragmas(keepAliveConnection);
         } catch (SQLException e) {
-            this.closed.set(true);
+            // A failed open must leave no trace behind:
+            // - preserveSidecars() copies the -wal/-shm sidecars aside first, because closing
+            //   the anchor connection makes SQLite delete the -wal file, and those bytes are
+            //   user data that quarantine (or manual recovery) is supposed to preserve;
+            // - close() then releases the anchor connection — leaving it open would keep the
+            //   database file locked, which on Windows also defeats quarantine/recovery — and
+            //   it never throws, so it cannot mask the original failure;
+            // - restoreSidecars() finally puts the sidecars back exactly as they were found.
+            Map<Path, Path> preservedSidecars = preserveSidecars();
+            close();
+            restoreSidecars(preservedSidecars);
             throw new PersistenceException(
                     "Could not open SQLite database connection: " + this.jdbcUrl, e);
         }
@@ -167,7 +182,7 @@ public class DatabaseManager implements AutoCloseable {
         String fileName = dbPath.getFileName().toString();
         Path target = uniqueSibling(dbPath, fileName + ".corrupt-" + timestampSuffix());
         try {
-            Files.move(dbPath, target);
+            moveDatabaseFile(dbPath, target);
         } catch (IOException e) {
             log.error("Could not quarantine unreadable database {}", dbPath, e);
             return Optional.empty();
@@ -176,6 +191,88 @@ public class DatabaseManager implements AutoCloseable {
         moveSidecar(dbPath.resolveSibling(fileName + "-shm"), Path.of(target + "-shm"));
         log.error("Quarantined unreadable database {} to {}", dbPath, target);
         return Optional.of(target);
+    }
+
+    /**
+     * Moves the database file itself, retrying briefly on failure: on Windows, a file handle
+     * released by a just-closed connection can take a moment to actually free the file, so the
+     * first move can fail transiently even though nothing is wrong. The happy path (the first
+     * attempt succeeds) is unchanged; after the bounded retries the last failure propagates to the
+     * caller exactly as a single failed move did before.
+     */
+    private static void moveDatabaseFile(Path source, Path target) throws IOException {
+        IOException lastFailure = null;
+        for (int attempt = 1; attempt <= QUARANTINE_MOVE_ATTEMPTS; attempt++) {
+            try {
+                Files.move(source, target);
+                return;
+            } catch (IOException e) {
+                lastFailure = e;
+                if (attempt == QUARANTINE_MOVE_ATTEMPTS) {
+                    break;
+                }
+                try {
+                    Thread.sleep(QUARANTINE_MOVE_RETRY_DELAY_MS);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        }
+        throw lastFailure;
+    }
+
+    /**
+     * Copies the {@code -wal}/{@code -shm} sidecars of the database file to preserved sibling
+     * names, returning original → preserved path pairs. This is needed before closing a failed
+     * open: once a pragma has engaged the WAL machinery, SQLite deletes the {@code -wal} file when
+     * the last connection to it closes, so without the copy a failed open would silently destroy
+     * sidecar bytes that belong to the user. Best effort, like the pre-migration backup: a sidecar
+     * that cannot be copied is logged and skipped, never blocking startup.
+     */
+    private Map<Path, Path> preserveSidecars() {
+        Map<Path, Path> preserved = new LinkedHashMap<>();
+        if (databaseFile == null) {
+            return preserved;
+        }
+        String fileName = databaseFile.getFileName().toString();
+        for (String suffix : List.of("-wal", "-shm")) {
+            Path sidecar = databaseFile.resolveSibling(fileName + suffix);
+            if (!Files.isRegularFile(sidecar)) {
+                continue;
+            }
+            try {
+                Path copy = uniqueSibling(databaseFile, fileName + suffix + ".preserved");
+                Files.copy(sidecar, copy);
+                preserved.put(sidecar, copy);
+            } catch (IOException e) {
+                log.warn("Could not preserve database sidecar {} before closing", sidecar, e);
+            }
+        }
+        return preserved;
+    }
+
+    /** Undoes {@link #preserveSidecars()} after the failed connection has been closed. */
+    private void restoreSidecars(Map<Path, Path> preserved) {
+        preserved.forEach(
+                (sidecar, copy) -> {
+                    try {
+                        if (Files.exists(sidecar)) {
+                            // SQLite left the sidecar in place after all; the copy is ours
+                            // and redundant, so it goes away instead of littering the folder.
+                            Files.deleteIfExists(copy);
+                        } else {
+                            Files.move(copy, sidecar);
+                        }
+                    } catch (IOException e) {
+                        log.warn(
+                                "Could not restore database sidecar {} from {}; the preserved"
+                                        + " copy is kept",
+                                sidecar,
+                                copy,
+                                e);
+                    }
+                });
     }
 
     private static void moveSidecar(Path sidecar, Path target) {
