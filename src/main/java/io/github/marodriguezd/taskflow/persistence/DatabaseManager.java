@@ -38,6 +38,7 @@ public class DatabaseManager implements AutoCloseable {
             """;
 
     private final String jdbcUrl;
+    private final String databaseName;
     private final boolean inMemory;
     private final Connection keepAliveConnection;
     private final AtomicBoolean closed = new AtomicBoolean(false);
@@ -56,6 +57,7 @@ public class DatabaseManager implements AutoCloseable {
             this.jdbcUrl = url;
             this.inMemory = url.contains("mode=memory");
         }
+        this.databaseName = databaseDisplayName(this.jdbcUrl);
 
         try {
             // Anchor connection that stays open so SQLite keeps the in-memory database alive
@@ -64,7 +66,7 @@ public class DatabaseManager implements AutoCloseable {
         } catch (SQLException e) {
             this.closed.set(true);
             throw new PersistenceException(
-                    "Could not open SQLite database connection: " + this.jdbcUrl, e);
+                    "Could not open SQLite database connection for " + this.databaseName, e);
         }
 
         initializeSchema();
@@ -74,9 +76,24 @@ public class DatabaseManager implements AutoCloseable {
         return new DatabaseManager("jdbc:sqlite::memory:");
     }
 
+    private static String databaseDisplayName(String url) {
+        if (url == null || url.contains(":memory:") || url.contains("mode=memory")) {
+            return "in-memory database";
+        }
+        String path = url.startsWith("jdbc:sqlite:") ? url.substring("jdbc:sqlite:".length()) : url;
+        int queryStart = path.indexOf('?');
+        if (queryStart >= 0) {
+            path = path.substring(0, queryStart);
+        }
+        path = path.replace('\\', '/');
+        int separator = path.lastIndexOf('/');
+        String name = separator >= 0 ? path.substring(separator + 1) : path;
+        return name.isBlank() ? "SQLite database" : name;
+    }
+
     public Connection getConnection() throws SQLException {
         if (closed.get()) {
-            throw new SQLException("DatabaseManager is closed: " + jdbcUrl);
+            throw new SQLException("DatabaseManager is closed");
         }
         Connection conn = DriverManager.getConnection(jdbcUrl);
         configurePragmas(conn);
@@ -142,14 +159,14 @@ public class DatabaseManager implements AutoCloseable {
     }
 
     private void initializeSchema() {
-        log.info("Initializing SQLite database schema at {}", jdbcUrl);
+        log.info("Initializing SQLite database schema for {}", databaseName);
         try {
             configureDatabaseMode(keepAliveConnection);
             initializeSchemaTransaction();
         } catch (SQLException e) {
             close();
             throw new PersistenceException(
-                    "Could not configure SQLite database pragmas: " + jdbcUrl, e);
+                    "Could not configure SQLite database pragmas for " + databaseName, e);
         } catch (RuntimeException e) {
             close();
             throw e;

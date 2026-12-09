@@ -127,7 +127,7 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
                 }
             }
         } catch (SQLException e) {
-            log.error("Error inserting task: {}", task, e);
+            log.error("Error inserting task id={}", task.id(), e);
             throw new PersistenceException("Could not insert task", e);
         }
     }
@@ -184,7 +184,7 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
             stmt.executeUpdate();
             return task;
         } catch (SQLException e) {
-            log.error("Error updating task: {}", task, e);
+            log.error("Error updating task id={}", task.id(), e);
             throw new PersistenceException("Could not update task", e);
         }
     }

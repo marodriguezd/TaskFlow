@@ -3,7 +3,9 @@ package io.github.marodriguezd.taskflow.service;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.nio.file.attribute.PosixFilePermission;
 import java.util.Locale;
+import java.util.Set;
 import java.util.function.Function;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,10 +36,7 @@ public class PlatformService {
                 System::getenv,
                 System.getProperty("user.home"),
                 true);
-        log.info(
-                "Initialized PlatformService. OS: {}, Data directory: {}",
-                currentOs,
-                dataDirectory);
+        log.info("Initialized PlatformService. OS: {}", currentOs);
     }
 
     /** Test seam: explicit OS, legacy directory, environment lookup, and user home. */
@@ -123,11 +122,6 @@ public class PlatformService {
         return OS.OTHER;
     }
 
-    private Path resolveDataDirectory() {
-        return resolveDataDirectory(
-                currentOs, legacyDirectory, System::getenv, System.getProperty("user.home"));
-    }
-
     static Path resolveDataDirectory(
             OS os, Path legacyDirectory, Function<String, String> envLookup, String userHome) {
         // If legacy ~/.TaskFlow already exists, prioritize keeping data in the established location
@@ -173,23 +167,44 @@ public class PlatformService {
         try {
             Path path = Paths.get(rawPath);
             if (!path.isAbsolute()) {
-                log.warn("Ignored non-absolute environment directory path: {}", rawPath);
+                log.warn("Ignored non-absolute environment directory path");
                 return null;
             }
             return path.normalize();
         } catch (Exception e) {
-            log.warn("Ignored invalid environment directory path: {}", rawPath, e);
+            log.warn("Ignored invalid environment directory path", e);
             return null;
         }
     }
 
     private void ensureDirectoryExists(Path dir) {
         try {
-            if (dir != null && !Files.exists(dir)) {
-                Files.createDirectories(dir);
+            if (dir != null) {
+                if (!Files.exists(dir)) {
+                    Files.createDirectories(dir);
+                }
+                if (Files.isDirectory(dir)) {
+                    restrictPosixDirectoryPermissions(dir);
+                }
             }
         } catch (Exception e) {
-            log.error("Failed to create application data directory: {}", dir, e);
+            log.error("Failed to create application data directory", e);
+        }
+    }
+
+    static void restrictPosixDirectoryPermissions(Path dir) {
+        if (!dir.getFileSystem().supportedFileAttributeViews().contains("posix")) {
+            return;
+        }
+        try {
+            Files.setPosixFilePermissions(
+                    dir,
+                    Set.of(
+                            PosixFilePermission.OWNER_READ,
+                            PosixFilePermission.OWNER_WRITE,
+                            PosixFilePermission.OWNER_EXECUTE));
+        } catch (Exception e) {
+            log.warn("Could not restrict application data directory permissions", e);
         }
     }
 }

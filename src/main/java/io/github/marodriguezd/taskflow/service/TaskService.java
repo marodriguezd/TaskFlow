@@ -80,9 +80,9 @@ public class TaskService {
         Task task = Task.create(name.trim(), effPriority, totalSeconds);
         Task saved = taskRepository.save(task);
         log.info(
-                "Created new task id={}, name='{}', priority={}, totalSeconds={}",
+                "Created new task id={}, nameLength={}, priority={}, totalSeconds={}",
                 saved.id(),
-                saved.name(),
+                saved.name().length(),
                 saved.priority(),
                 saved.totalSeconds());
         return saved;
@@ -117,11 +117,11 @@ public class TaskService {
                 existing.withDetails(newName.trim(), effPriority, newTotalSeconds, newRemaining);
         taskRepository.save(updated);
         timerService.invalidateSnapshot(id);
-        timerService.updateActiveTask(updated);
+        // Editing stops the timer first, so there is no active task snapshot to update here.
         log.info(
-                "Updated task id={}, name='{}', remaining={}",
+                "Updated task id={}, nameLength={}, remaining={}",
                 id,
-                updated.name(),
+                updated.name().length(),
                 updated.remainingSeconds());
         return updated;
     }
@@ -177,9 +177,9 @@ public class TaskService {
 
     private void handleTimerCompletion(Task completedTask) {
         log.info(
-                "Timer expired for task id={}, name='{}'",
+                "Timer expired for task id={}, nameLength={}",
                 completedTask.id(),
-                completedTask.name());
+                completedTask.name().length());
         try {
             timerPersistenceExecutor.execute(
                     () -> {
@@ -260,9 +260,9 @@ public class TaskService {
 
         Task saved = taskRepository.restore(historyItem);
         log.info(
-                "Restored task id={} ('{}') from history item id={}",
+                "Restored task id={}, nameLength={}, from history item id={}",
                 saved.id(),
-                saved.name(),
+                saved.name().length(),
                 historyId);
         return saved;
     }
