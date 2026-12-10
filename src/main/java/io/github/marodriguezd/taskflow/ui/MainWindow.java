@@ -25,7 +25,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
@@ -78,6 +80,19 @@ public class MainWindow {
                     });
     private ScheduledFuture<?> pendingGeometrySave;
     private long geometrySaveGeneration;
+
+    // User-initiated persistence (task CRUD, list reloads) runs on this single thread, never on
+    // the FX thread: with busy_timeout=3000 a contended database could otherwise freeze the
+    // window for seconds. Same pattern as the timer persistence executor in TaskService, but a
+    // separate executor so UI work and timer writes stay decoupled.
+    private final ExecutorService uiPersistenceExecutor =
+            Executors.newSingleThreadExecutor(
+                    runnable -> {
+                        Thread thread = new Thread(runnable, "taskflow-ui-persistence");
+                        thread.setDaemon(true);
+                        return thread;
+                    });
+    private long renderGeneration;
 
     private boolean closed = false;
     private boolean isResizing = false;
@@ -198,18 +213,72 @@ public class MainWindow {
         renderTasks();
     }
 
+    /**
+     * Requests a task-list reload. The SQLite read runs on {@link #uiPersistenceExecutor}; only the
+     * repaint touches the FX thread. Each request carries a generation so a load that was overtaken
+     * by a newer request can never paint stale data over it.
+     */
     private void renderTasks() {
+        long generation = ++renderGeneration;
+        submitUiPersistence(() -> loadAndRender(generation));
+    }
+
+    /**
+     * Runs a user-initiated write (delete, complete, create, edit, restore) on the persistence
+     * executor and reloads the list inside the same queued unit, so a write and the render that
+     * reflects it keep their cause-effect order. A failed write is logged, never swallowed, and the
+     * list still reloads from the persisted state.
+     */
+    private void runPersistenceAndRender(Runnable write) {
+        long generation = ++renderGeneration;
+        submitUiPersistence(
+                () -> {
+                    try {
+                        write.run();
+                    } catch (RuntimeException e) {
+                        log.error("Background task operation failed", e);
+                    }
+                    loadAndRender(generation);
+                });
+    }
+
+    private void submitUiPersistence(Runnable work) {
+        try {
+            uiPersistenceExecutor.execute(work);
+        } catch (RejectedExecutionException e) {
+            log.warn("UI persistence executor is shutting down; dropping background work", e);
+        }
+    }
+
+    /** Runs on {@link #uiPersistenceExecutor}: loads the persisted state and posts the repaint. */
+    private void loadAndRender(long generation) {
+        List<Task> tasks;
+        Long runningTaskId;
+        try {
+            tasks = taskService.getAllTasks();
+            runningTaskId = timerService.getRunningTaskId().orElse(null);
+        } catch (RuntimeException e) {
+            log.error("Could not load tasks for rendering", e);
+            return;
+        }
+        Platform.runLater(() -> applyTaskList(generation, tasks, runningTaskId));
+    }
+
+    /**
+     * Repaints the task list on the FX thread, unless a newer render request superseded this one.
+     */
+    private void applyTaskList(long generation, List<Task> tasks, Long runningTaskId) {
+        if (closed || generation != renderGeneration) {
+            return;
+        }
         taskList.getChildren().clear();
         cardMap.clear();
 
-        List<Task> tasks = taskService.getAllTasks();
         int count = tasks.size();
 
         headerView.updateTaskCount(count);
         scrollPane.setVisible(count > 0);
         emptyStateView.setVisible(count == 0);
-
-        Long runningTaskId = timerService.getRunningTaskId().orElse(null);
 
         for (Task task : tasks) {
             boolean isRunning = runningTaskId != null && runningTaskId.equals(task.id());
@@ -218,15 +287,9 @@ public class MainWindow {
             card.setOnPlayToggle(t -> timerService.toggle(t));
             card.setOnEdit(this::openEditTaskDialog);
             card.setOnDelete(
-                    t -> {
-                        taskService.deleteTask(t.id(), true);
-                        renderTasks();
-                    });
+                    t -> runPersistenceAndRender(() -> taskService.deleteTask(t.id(), true)));
             card.setOnComplete(
-                    t -> {
-                        taskService.completeTaskManually(t.id());
-                        renderTasks();
-                    });
+                    t -> runPersistenceAndRender(() -> taskService.completeTaskManually(t.id())));
 
             cardMap.put(task.id(), card);
             taskList.getChildren().add(card);
@@ -294,21 +357,27 @@ public class MainWindow {
         AddTaskDialog dialog = new AddTaskDialog(stage, themeManager);
         dialog.showAndWait()
                 .ifPresent(
-                        data -> {
-                            taskService.createTask(data.name(), data.priority(), data.minutes());
-                            renderTasks();
-                        });
+                        data ->
+                                runPersistenceAndRender(
+                                        () ->
+                                                taskService.createTask(
+                                                        data.name(),
+                                                        data.priority(),
+                                                        data.minutes())));
     }
 
     private void openEditTaskDialog(Task task) {
         EditTaskDialog dialog = new EditTaskDialog(stage, themeManager, task);
         dialog.showAndWait()
                 .ifPresent(
-                        data -> {
-                            taskService.updateTask(
-                                    task.id(), data.name(), data.priority(), data.minutes());
-                            renderTasks();
-                        });
+                        data ->
+                                runPersistenceAndRender(
+                                        () ->
+                                                taskService.updateTask(
+                                                        task.id(),
+                                                        data.name(),
+                                                        data.priority(),
+                                                        data.minutes())));
     }
 
     private void openHistoryDialog() {
@@ -332,8 +401,8 @@ public class MainWindow {
     }
 
     private void restoreTaskFromHistory(HistoryItem item) {
-        taskService.restoreTaskFromHistory(item.id());
-        renderTasks();
+        long historyId = item.id();
+        runPersistenceAndRender(() -> taskService.restoreTaskFromHistory(historyId));
     }
 
     private void toggleAlwaysOnTop() {
@@ -597,7 +666,26 @@ public class MainWindow {
         closed = true;
         flushGeometry();
         geometrySaver.shutdown();
+        shutdownUiPersistenceExecutor();
         timerService.pause();
+    }
+
+    /**
+     * Drains queued UI persistence work (bounded, like {@code TaskService.shutdown()}) so the last
+     * user action is persisted before {@code TaskFlowApp.stop()} closes the database. Queued work
+     * only posts repaints via {@code Platform.runLater} and never waits on the FX thread, so
+     * awaiting it here cannot deadlock.
+     */
+    private void shutdownUiPersistenceExecutor() {
+        uiPersistenceExecutor.shutdown();
+        try {
+            if (!uiPersistenceExecutor.awaitTermination(3, TimeUnit.SECONDS)) {
+                uiPersistenceExecutor.shutdownNow();
+            }
+        } catch (InterruptedException e) {
+            uiPersistenceExecutor.shutdownNow();
+            Thread.currentThread().interrupt();
+        }
     }
 
     private void closeApplication() {

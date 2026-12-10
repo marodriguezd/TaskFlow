@@ -16,9 +16,12 @@ import io.github.marodriguezd.taskflow.service.TimerService;
 import io.github.marodriguezd.taskflow.ui.MainWindow;
 import io.github.marodriguezd.taskflow.ui.i18n.Languages;
 import io.github.marodriguezd.taskflow.ui.i18n.LocaleManager;
+import io.github.marodriguezd.taskflow.ui.i18n.Messages;
 import io.github.marodriguezd.taskflow.ui.theme.ThemeManager;
 import java.io.InputStream;
+import java.nio.file.Path;
 import javafx.application.Application;
+import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
@@ -43,7 +46,10 @@ public class TaskFlowApp extends Application {
 
         try {
             PlatformService platformService = new PlatformService();
-            databaseManager = new DatabaseManager(platformService.getDatabasePath());
+            // A database that cannot be opened at all must not brick startup: it is quarantined
+            // (renamed, never deleted) and the app starts with a fresh database; the user is
+            // told below, once the UI language is known.
+            databaseManager = DatabaseManager.openWithRecovery(platformService.getDatabasePath());
 
             SqliteTaskRepository taskRepository = new SqliteTaskRepository(databaseManager);
             SqliteHistoryRepository historyRepository =
@@ -82,6 +88,8 @@ public class TaskFlowApp extends Application {
             LocaleManager localeManager = new LocaleManager(resolvedLanguage);
             ThemeManager themeManager = new ThemeManager(preferences.theme());
 
+            databaseManager.quarantinedDatabase().ifPresent(this::notifyDatabaseQuarantined);
+
             loadApplicationIcon(primaryStage);
 
             mainWindow =
@@ -100,6 +108,27 @@ public class TaskFlowApp extends Application {
         } catch (Exception e) {
             log.error("Fatal startup error in TaskFlow application", e);
             throw e;
+        }
+    }
+
+    /**
+     * Tells the user their previous database was unreadable and now lives, untouched, at the
+     * quarantined path. The error log is the guaranteed channel; the dialog is best effort (if the
+     * JavaFX toolkit cannot show it, startup continues regardless).
+     */
+    private void notifyDatabaseQuarantined(Path quarantined) {
+        log.error(
+                "The existing database could not be opened; it was quarantined to {} and TaskFlow"
+                        + " started with a new empty database. No data was deleted.",
+                quarantined);
+        try {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle(Messages.get("startup.database.title"));
+            alert.setHeaderText(Messages.get("startup.database.title"));
+            alert.setContentText(Messages.get("startup.database.message", quarantined.toString()));
+            alert.showAndWait();
+        } catch (RuntimeException e) {
+            log.warn("Could not show the database recovery dialog: {}", e.getMessage());
         }
     }
 
