@@ -429,6 +429,7 @@ public class MainWindow {
                     String.format(
                             Locale.ROOT,
                             "-fx-background-color: "
+                                    + "linear-gradient(to bottom, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.0) 22%), "
                                     + "radial-gradient(focus-distance 0%%, center 25%% 15%%, radius 65%%, rgba(138, 115, 255, 0.24), transparent), "
                                     + "radial-gradient(focus-distance 0%%, center 80%% 85%%, radius 60%%, rgba(0, 210, 255, 0.18), transparent), "
                                     + "linear-gradient(to bottom, rgba(24, 28, 46, %.3f) 0%%, rgba(14, 16, 28, %.3f) 100%%);",
@@ -439,6 +440,7 @@ public class MainWindow {
                     String.format(
                             Locale.ROOT,
                             "-fx-background-color: "
+                                    + "linear-gradient(to bottom, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.0) 22%), "
                                     + "radial-gradient(focus-distance 0%%, center 25%% 15%%, radius 65%%, rgba(138, 165, 255, 0.22), transparent), "
                                     + "radial-gradient(focus-distance 0%%, center 80%% 85%%, radius 60%%, rgba(120, 210, 255, 0.18), transparent), "
                                     + "linear-gradient(to bottom, rgba(245, 247, 252, %.3f) 0%%, rgba(235, 240, 248, %.3f) 100%%);",

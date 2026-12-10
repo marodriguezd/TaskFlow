@@ -15,6 +15,7 @@ public class ProgressBarView extends Pane {
 
     private final Rectangle trackRect;
     private final Rectangle fillRect;
+    private final Rectangle glossRect;
     private final String priorityColorHex;
     private final Color baseColor;
     private final Color darkerColor;
@@ -67,7 +68,14 @@ public class ProgressBarView extends Pane {
         fillRect.setArcHeight(4.0);
         fillRect.setFill(fillGradient);
 
-        getChildren().addAll(trackRect, fillRect);
+        // Glass gloss: a soft white sheen over the top half of the fill, Liquid Glass style.
+        glossRect = new Rectangle();
+        glossRect.setArcWidth(4.0);
+        glossRect.setArcHeight(4.0);
+        glossRect.setFill(Color.web("#ffffff", 0.28));
+        glossRect.setMouseTransparent(true);
+
+        getChildren().addAll(trackRect, fillRect, glossRect);
         updateProgress();
     }
 
@@ -92,6 +100,10 @@ public class ProgressBarView extends Pane {
         fillRect.setHeight(4.0);
 
         fillRect.setVisible(fillWidth > 0);
+
+        glossRect.setWidth(fillWidth);
+        glossRect.setHeight(2.0);
+        glossRect.setVisible(fillWidth > 0);
     }
 
     @Override
