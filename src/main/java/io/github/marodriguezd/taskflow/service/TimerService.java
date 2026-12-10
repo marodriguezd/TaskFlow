@@ -176,16 +176,6 @@ public class TimerService {
         latestSnapshots.remove(taskId);
     }
 
-    public synchronized void updateActiveTask(Task updatedTask) {
-        if (activeTask != null
-                && activeTask.id() != null
-                && activeTask.id().equals(updatedTask.id())) {
-            activeTask = updatedTask;
-            rememberSnapshot(updatedTask);
-            deadlineNanos = nanoTime.getAsLong() + updatedTask.remainingSeconds() * SECOND_NANOS;
-        }
-    }
-
     private void dispatchTick(long timerGeneration) {
         List<Runnable> notifications = new ArrayList<>();
         synchronized (this) {

@@ -68,6 +68,7 @@ public class SoundService {
                 Path parent = userSound.getParent();
                 if (parent != null) {
                     Files.createDirectories(parent);
+                    PlatformService.restrictPosixDirectoryPermissions(parent);
                 }
                 Files.copy(in, userSound, StandardCopyOption.REPLACE_EXISTING);
                 log.info("Provisioned default bell sound to {}", userSound);

@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermission;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -30,6 +32,29 @@ class PlatformServiceTest {
             assertThat(platformService.getDefaultAlwaysOnTop()).isTrue();
             assertThat(platformService.usesFramelessWindow()).isTrue();
         }
+    }
+
+    @Test
+    @DisplayName("Created data directory is restricted to its owner on POSIX filesystems")
+    void createdDataDirectoryUsesOwnerOnlyPosixPermissions() throws IOException {
+        Path xdgData = tempDir.resolve("xdg-data");
+
+        PlatformService service =
+                new PlatformService(
+                        PlatformService.OS.LINUX,
+                        tempDir.resolve("missing-legacy"),
+                        env -> xdgData.toString(),
+                        tempDir.toString(),
+                        true);
+
+        Path dataDirectory = service.getDataDirectory();
+        Assumptions.assumeTrue(
+                dataDirectory.getFileSystem().supportedFileAttributeViews().contains("posix"));
+        assertThat(Files.getPosixFilePermissions(dataDirectory))
+                .containsExactlyInAnyOrder(
+                        PosixFilePermission.OWNER_READ,
+                        PosixFilePermission.OWNER_WRITE,
+                        PosixFilePermission.OWNER_EXECUTE);
     }
 
     @Test
