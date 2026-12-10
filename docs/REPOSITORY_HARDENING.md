@@ -12,7 +12,7 @@ Configure a branch ruleset (or branch protection rule) for `main` with:
 - Require signed commits only if contributors can reliably sign commits; do not rewrite existing history to retrofit signatures.
 - Limit bypass permissions to trusted maintainers and keep release/tag permissions restricted.
 
-The release tag `v1.1.1` and its history are published artifacts; never amend or retag them as part of routine hardening.
+The currently published release tag is `v1.0.0`; it and its history are published artifacts, so never amend or retag them as part of routine hardening.
 
 ## Commit signature hygiene
 

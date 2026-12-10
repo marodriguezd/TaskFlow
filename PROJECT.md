@@ -47,6 +47,9 @@ TaskFlow follows a strict layered architecture:
 
 ## Verification (M4)
 
+**Historical M4 result:** the figures below were recorded when milestone M4 was completed. They
+are a historical verification record for that milestone, not a claim about the current code state.
+
 - `./gradlew spotlessApply` + `./gradlew spotlessCheck`: clean (Google Java Format, AOSP).
 - `./gradlew test`: 279 tests, 0 failures, 0 errors, 0 skipped.
 - `./gradlew build`: successful; JaCoCo bundle line coverage **71.3%** (threshold 45%).
@@ -55,7 +58,7 @@ TaskFlow follows a strict layered architecture:
 
 ### M3 follow-ups intentionally not implemented
 
-Items 14 (shared `BaseDialog` chrome extraction) and the `HeaderView` tooltip-reuse optimization were
+Items 14 (shared dialog-chrome extraction) and the `HeaderView` tooltip-reuse optimization were
 not part of this execution slice; they remain optional maintainability work with no behavioral
 impact. Dialog chrome continues to live in each dialog class.
 
@@ -73,13 +76,15 @@ impact. Dialog chrome continues to live in each dialog class.
 - `TimerService.addTickListener`, `addRunningStateListener`, `addCompletionListener`: Listeners are invoked outside the monitor lock (`synchronized (this)`) to guarantee zero lock inversion or UI thread stalls.
 
 ### UI Dialogs & Components
-- Dialogs encapsulate window dragging, ESC dismissal, and theme registration/unregistration through a clean helper or base class.
+- Dialogs implement window dragging, ESC dismissal, and theme registration/unregistration individually in each dialog class; `DialogPositioning` is the shared helper for monitor-aware placement. There is no dialog base class.
 - `TaskCardView` exposes lightweight time updates or avoids mutating unchanged priority CSS style classes on active countdown ticks.
 - `ProgressBarView` computes fill rectangle width using cached immutable proportional gradient.
 
 ---
 
 ## Code Layout
+- `src/main/java/io/github/marodriguezd/taskflow/` (package root)
+  - `TaskFlowApp.java`, `TaskFlowLauncher.java`, `SmokeTestSupport.java`
 - `src/main/java/io/github/marodriguezd/taskflow/persistence/`
   - `DatabaseManager.java`, `SqliteTaskRepository.java`, `SqlitePreferenceRepository.java`, `SqliteHistoryRepository.java`
 - `src/main/java/io/github/marodriguezd/taskflow/service/`
@@ -87,8 +92,8 @@ impact. Dialog chrome continues to live in each dialog class.
 - `src/main/java/io/github/marodriguezd/taskflow/domain/`
   - `Task.java`, `HistoryItem.java`, `UserPreferences.java`, `WindowGeometry.java`
 - `src/main/java/io/github/marodriguezd/taskflow/ui/`
-  - `MainWindow.java`, `TaskFlowApp.java`, `TaskFlowLauncher.java`
+  - `MainWindow.java`, `WindowGeometryResolver.java`
 - `src/main/java/io/github/marodriguezd/taskflow/ui/component/`
   - `TaskCardView.java`, `ProgressBarView.java`, `HeaderView.java`, `Icons.java`
 - `src/main/java/io/github/marodriguezd/taskflow/ui/dialog/`
-  - `AddTaskDialog.java`, `EditTaskDialog.java`, `HistoryDialog.java`, `AboutDialog.java`, `BaseDialog.java`
+  - `AddTaskDialog.java`, `EditTaskDialog.java`, `HistoryDialog.java`, `AboutDialog.java`, `DialogPositioning.java`
