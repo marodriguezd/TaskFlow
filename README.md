@@ -59,6 +59,7 @@ The codebase follows a layered structure with a clear separation between present
 io.github.marodriguezd.taskflow
 ├── TaskFlowApp           # JavaFX Application entry point
 ├── TaskFlowLauncher      # Static main() launcher
+├── SmokeTestSupport      # Inert-by-default packaged-app smoke-test seam
 ├── domain/               # Pure model classes, no framework dependencies
 │   ├── Task, Priority
 │   ├── HistoryItem, HistoryEventType
@@ -66,8 +67,11 @@ io.github.marodriguezd.taskflow
 ├── persistence/          # SQLite data access
 │   ├── DatabaseManager               # Connection & schema management
 │   ├── TaskRepository / SqliteTaskRepository
+│   ├── TaskLifecycleRepository       # Atomic task/history transitions
 │   ├── HistoryRepository / SqliteHistoryRepository
 │   ├── PreferenceRepository / SqlitePreferenceRepository
+│   ├── LegacyImportRepository / SqliteLegacyImportRepository
+│   ├── LegacyRecordSignature         # Canonical legacy-record signatures
 │   ├── LegacyDataMigrator            # Legacy JSON → SQLite import
 │   └── PersistenceException
 ├── service/              # Application/business services
@@ -78,13 +82,14 @@ io.github.marodriguezd.taskflow
 │   └── ValidationException
 ├── ui/                   # JavaFX presentation layer
 │   ├── MainWindow
+│   ├── WindowGeometryResolver  # Clamps saved geometry to a safe monitor
 │   ├── component/        # HeaderView, TaskCardView, ProgressBarView,
 │   │                     # EmptyStateView, Icons
 │   ├── dialog/           # AddTaskDialog, EditTaskDialog, HistoryDialog,
-│   │                     # AboutDialog
+│   │                     # AboutDialog, DialogPositioning
 │   ├── i18n/             # Messages, LocaleManager, Languages, PriorityLabels
 │   └── theme/            # ThemeManager, UIConstants
-└── util/                 # DateTimeUtil, TimeFormatter
+└── util/                 # DateTimeUtil, TimeFormatter, LegacyTimestamp
 ```
 
 - **`ui`** knows nothing about JDBC; it talks to **`service`**, which orchestrates **`domain`** and **`persistence`**.
@@ -147,7 +152,7 @@ Official releases are published automatically on the [GitHub Releases page](http
 1. validates the tag format, that it matches the Gradle project version, and that it points at the built commit;
 2. builds and tests the application on Windows, Linux, and macOS runners;
 3. produces the native installer for each platform with `jpackage`;
-4. verifies a `RELEASE_VERSION` provenance stamp bundled with every artifact;
+4. verifies the `RELEASE_VERSION` provenance stamp stored alongside each platform package in the release workspace before publication; the stamp is not included in the downloadable release artifacts;
 5. publishes a stable GitHub Release with the `.msi`, `.AppImage`, and `.dmg` packages plus SHA-256 `checksums.txt`.
 
 Each installer bundles a Java 21 runtime, so end users do not need Java installed.
@@ -192,9 +197,9 @@ If you used a previous version of TaskFlow that stored data as JSON, the applica
 - `taskflow_data.json` (tasks)
 - `taskflow_history.json` (history)
 - `taskflow_geometry.json` (window geometry)
-- `taskflow_settings.json` (theme and window preferences)
+- `taskflow_settings.json` (theme and window preferences; data directory only)
 
-Legacy files are looked up in the data directory and in the home directory root (`~/.taskflow_data.json`, `~/.taskflow_history.json`, `~/.taskflow_geometry.json`). Every discovered location is imported, even when another location already populated the database. Each processed file is renamed with a `.migrated` suffix (e.g. `taskflow_data.json.migrated`), never overwriting an existing backup; the original contents are preserved as a backup. Migration failures are logged and never prevent the application from starting.
+The task, history, and geometry files are looked up in both the data directory and the home directory root (`~/.taskflow_data.json`, `~/.taskflow_history.json`, `~/.taskflow_geometry.json`); `taskflow_settings.json` is looked up only in the data directory. Every discovered location is imported, even when another location already populated the database. Each processed file is renamed with a `.migrated` suffix (e.g. `taskflow_data.json.migrated`), never overwriting an existing backup; the original contents are preserved as a backup. Migration failures are logged and never prevent the application from starting.
 
 ### Import provenance and deduplication
 
