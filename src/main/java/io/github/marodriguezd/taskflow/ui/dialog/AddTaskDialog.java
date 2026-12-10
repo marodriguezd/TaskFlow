@@ -17,9 +17,7 @@ import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 import javafx.util.StringConverter;
 
 /** Modal dialog for creating a new Task. */
@@ -36,14 +34,9 @@ public class AddTaskDialog {
     protected final Label titleLabel;
 
     protected TaskFormData result;
-    private double dragOffsetX;
-    private double dragOffsetY;
 
     public AddTaskDialog(Stage owner, ThemeManager themeManager) {
-        stage = new Stage();
-        stage.initOwner(owner);
-        stage.initModality(Modality.APPLICATION_MODAL);
-        stage.initStyle(StageStyle.TRANSPARENT);
+        stage = DialogChrome.createStage(owner);
 
         VBox card = new VBox(12);
         card.getStyleClass().add("dialog-card");
@@ -115,9 +108,7 @@ public class AddTaskDialog {
 
         card.getChildren().addAll(titleLabel, nameField, optionsRow, buttonRow);
 
-        Scene scene = new Scene(card);
-        scene.setFill(javafx.scene.paint.Color.TRANSPARENT);
-        themeManager.registerScene(scene);
+        Scene scene = DialogChrome.createScene(card, stage, themeManager, null);
 
         scene.setOnKeyPressed(
                 event -> {
@@ -128,21 +119,7 @@ public class AddTaskDialog {
                     }
                 });
 
-        card.setOnMousePressed(
-                e -> {
-                    dragOffsetX = e.getSceneX();
-                    dragOffsetY = e.getSceneY();
-                });
-        card.setOnMouseDragged(
-                e -> {
-                    stage.setX(e.getScreenX() - dragOffsetX);
-                    stage.setY(e.getScreenY() - dragOffsetY);
-                });
-
-        stage.setScene(scene);
-        // Dialogs are recreated on every open; without this the theme manager would keep every
-        // closed dialog's scene (and its whole graph) reachable for the lifetime of the app.
-        stage.setOnHidden(e -> themeManager.unregisterScene(scene));
+        DialogChrome.installDrag(card, stage);
     }
 
     protected void handleConfirm() {
