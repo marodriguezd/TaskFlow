@@ -61,7 +61,9 @@ class MessagesBundleTest {
                     "about.copyright",
                     "about.warranty",
                     "about.license.button",
-                    "about.close");
+                    "about.close",
+                    "startup.database.title",
+                    "startup.database.message");
 
     @BeforeEach
     void setUp() {

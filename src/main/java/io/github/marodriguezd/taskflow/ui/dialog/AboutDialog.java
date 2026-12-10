@@ -21,6 +21,7 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import javafx.stage.Window;
 
 /** Modal dialog showing application information and TaskFlow legal notices. */
 public class AboutDialog {
@@ -178,10 +179,16 @@ public class AboutDialog {
     }
 
     public void showAndWait() {
-        if (stage.getOwner() != null) {
-            stage.setX(
-                    stage.getOwner().getX() + Math.max(0, (stage.getOwner().getWidth() - 460) / 2));
-            stage.setY(stage.getOwner().getY() + 50);
+        Window owner = stage.getOwner();
+        if (owner != null) {
+            // Same placement as before (centered over the owner, 50 px below its top edge),
+            // but routed through DialogPositioning so the result is clamped to the owner's
+            // screen instead of against absolute zero: on multi-monitor desktops a secondary
+            // screen may live at negative coordinates. The width is the card's preferred
+            // width (460); the height is its approximate rendered height (~380–400 depending
+            // on platform fonts) and is used only for clamping.
+            double centerOffsetX = Math.max(0, (owner.getWidth() - 460) / 2);
+            DialogPositioning.placeNearOwner(stage, centerOffsetX, 50, 460, 400);
         }
         stage.showAndWait();
     }
