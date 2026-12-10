@@ -18,13 +18,10 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
-import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -49,9 +46,6 @@ public class HistoryDialog {
                     });
     private volatile boolean dialogClosed;
 
-    private double dragOffsetX;
-    private double dragOffsetY;
-
     public HistoryDialog(
             Stage owner,
             ThemeManager themeManager,
@@ -60,10 +54,7 @@ public class HistoryDialog {
         this.taskService = taskService;
         this.onRestoreRequested = onRestoreRequested;
 
-        stage = new Stage();
-        stage.initOwner(owner);
-        stage.initModality(Modality.APPLICATION_MODAL);
-        stage.initStyle(StageStyle.TRANSPARENT);
+        stage = DialogChrome.createStage(owner);
 
         VBox card = new VBox(12);
         card.getStyleClass().add("dialog-card");
@@ -97,37 +88,19 @@ public class HistoryDialog {
         scrollPane.setContent(contentList);
         card.getChildren().addAll(header, scrollPane);
 
-        Scene scene = new Scene(card);
-        scene.setFill(javafx.scene.paint.Color.TRANSPARENT);
-        themeManager.registerScene(scene);
-
-        scene.setOnKeyPressed(
-                event -> {
-                    if (event.getCode() == KeyCode.ESCAPE) {
-                        stage.close();
-                    }
-                });
-
-        card.setOnMousePressed(
-                e -> {
-                    dragOffsetX = e.getSceneX();
-                    dragOffsetY = e.getSceneY();
-                });
-        card.setOnMouseDragged(
-                e -> {
-                    stage.setX(e.getScreenX() - dragOffsetX);
-                    stage.setY(e.getScreenY() - dragOffsetY);
-                });
-
-        stage.setScene(scene);
-        // Release the registered scene when the dialog closes; history is opened repeatedly.
-        // A load still in flight at that point is cancelled and its result discarded.
-        stage.setOnHidden(
-                e -> {
-                    dialogClosed = true;
-                    historyLoadExecutor.shutdownNow();
-                    themeManager.unregisterScene(scene);
-                });
+        // On hide, the shared chrome unregisters the scene; the extra teardown marks the
+        // dialog closed and cancels a history load still in flight, discarding its result.
+        Scene scene =
+                DialogChrome.createScene(
+                        card,
+                        stage,
+                        themeManager,
+                        () -> {
+                            dialogClosed = true;
+                            historyLoadExecutor.shutdownNow();
+                        });
+        DialogChrome.closeOnEscape(scene, stage);
+        DialogChrome.installDrag(card, stage);
 
         loadHistoryAsync();
     }
