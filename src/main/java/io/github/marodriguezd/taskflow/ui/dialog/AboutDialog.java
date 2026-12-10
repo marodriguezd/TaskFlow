@@ -14,13 +14,10 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.Slider;
 import javafx.scene.control.Tooltip;
-import javafx.scene.input.KeyCode;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-import javafx.stage.Modality;
 import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 import javafx.stage.Window;
 
 /** Modal dialog showing application information and TaskFlow legal notices. */
@@ -28,8 +25,6 @@ public class AboutDialog {
     private static final String GPL_URL = "https://www.gnu.org/licenses/gpl-3.0.html";
 
     private final Stage stage;
-    private double dragOffsetX;
-    private double dragOffsetY;
 
     public AboutDialog(Stage owner, ThemeManager themeManager) {
         this(owner, themeManager, UserPreferences.DEFAULT_GLASS_OPACITY, null);
@@ -40,10 +35,7 @@ public class AboutDialog {
             ThemeManager themeManager,
             double currentGlassOpacity,
             Consumer<Double> onOpacityChanged) {
-        stage = new Stage();
-        stage.initOwner(owner);
-        stage.initModality(Modality.APPLICATION_MODAL);
-        stage.initStyle(StageStyle.TRANSPARENT);
+        stage = DialogChrome.createStage(owner);
         stage.setTitle(Messages.get("about.title"));
 
         VBox card = new VBox(12);
@@ -143,28 +135,9 @@ public class AboutDialog {
                         warranty,
                         actions);
 
-        Scene scene = new Scene(card);
-        scene.setFill(javafx.scene.paint.Color.TRANSPARENT);
-        themeManager.registerScene(scene);
-        scene.setOnKeyPressed(
-                event -> {
-                    if (event.getCode() == KeyCode.ESCAPE) {
-                        stage.close();
-                    }
-                });
-        card.setOnMousePressed(
-                e -> {
-                    dragOffsetX = e.getSceneX();
-                    dragOffsetY = e.getSceneY();
-                });
-        card.setOnMouseDragged(
-                e -> {
-                    stage.setX(e.getScreenX() - dragOffsetX);
-                    stage.setY(e.getScreenY() - dragOffsetY);
-                });
-        stage.setScene(scene);
-        // Release the registered scene when the dialog closes; opening it again builds a new one.
-        stage.setOnHidden(e -> themeManager.unregisterScene(scene));
+        Scene scene = DialogChrome.createScene(card, stage, themeManager, null);
+        DialogChrome.closeOnEscape(scene, stage);
+        DialogChrome.installDrag(card, stage);
     }
 
     private void openGplPage() {
