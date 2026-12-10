@@ -1,11 +1,19 @@
 package io.github.marodriguezd.taskflow.persistence;
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -18,11 +26,24 @@ import org.slf4j.LoggerFactory;
  * columns on {@code tasks} and {@code history}). The upgrade never rewrites or drops existing rows,
  * and no pre-existing row is labelled as legacy-imported: the origin of rows written by builds
  * without provenance is unknown and must stay unknown.
+ *
+ * <p>Data safety nets around startup:
+ *
+ * <ul>
+ *   <li>Before a schema migration is applied to an existing file database, the file is copied to
+ *       {@code <name>.bak} next to it (a timestamped name if that already exists). The copy is a
+ *       safety net, never a gate: if it fails, startup continues with a warning.
+ *   <li>{@link #openWithRecovery(Path)} quarantines a database file that cannot be opened at all
+ *       (renamed to {@code <name>.corrupt-<timestamp>}, never deleted) and starts over with a new
+ *       empty database, so a corrupt file never leaves the user with an app that cannot start.
+ * </ul>
  */
 public class DatabaseManager implements AutoCloseable {
 
     private static final Logger log = LoggerFactory.getLogger(DatabaseManager.class);
     private static final int CURRENT_SCHEMA_VERSION = 2;
+    private static final int QUARANTINE_MOVE_ATTEMPTS = 10;
+    private static final long QUARANTINE_MOVE_RETRY_DELAY_MS = 50;
 
     private static final String CREATE_LEGACY_SOURCES_TABLE =
             """
@@ -40,14 +61,23 @@ public class DatabaseManager implements AutoCloseable {
     private final String jdbcUrl;
     private final String databaseName;
     private final boolean inMemory;
+    private final Path databaseFile;
     private final Connection keepAliveConnection;
     private final AtomicBoolean closed = new AtomicBoolean(false);
 
+    /** Set only by {@link #openWithRecovery(Path)} when a corrupt database was quarantined. */
+    private Path quarantinedDatabaseFile;
+
     public DatabaseManager(Path dbPath) {
-        this("jdbc:sqlite:" + dbPath.toAbsolutePath());
+        this("jdbc:sqlite:" + dbPath.toAbsolutePath(), dbPath.toAbsolutePath());
     }
 
     public DatabaseManager(String url) {
+        this(url, databaseFileForUrl(url));
+    }
+
+    private DatabaseManager(String url, Path databaseFile) {
+        this.databaseFile = databaseFile;
         if (":memory:".equals(url) || "jdbc:sqlite::memory:".equals(url)) {
             // Unique shared in-memory database URI per manager instance
             this.jdbcUrl =
@@ -64,11 +94,22 @@ public class DatabaseManager implements AutoCloseable {
             this.keepAliveConnection = DriverManager.getConnection(this.jdbcUrl);
             configurePragmas(keepAliveConnection);
         } catch (SQLException e) {
-            this.closed.set(true);
+            // A failed open must leave no trace behind:
+            // - preserveSidecars() copies the -wal/-shm sidecars aside first, because closing
+            //   the anchor connection makes SQLite delete the -wal file, and those bytes are
+            //   user data that quarantine (or manual recovery) is supposed to preserve;
+            // - close() then releases the anchor connection — leaving it open would keep the
+            //   database file locked, which on Windows also defeats quarantine/recovery — and
+            //   it never throws, so it cannot mask the original failure;
+            // - restoreSidecars() finally puts the sidecars back exactly as they were found.
+            Map<Path, Path> preservedSidecars = preserveSidecars();
+            close();
+            restoreSidecars(preservedSidecars);
             throw new PersistenceException(
                     "Could not open SQLite database connection for " + this.databaseName, e);
         }
 
+        backupDatabaseBeforeMigration();
         initializeSchema();
     }
 
@@ -89,6 +130,252 @@ public class DatabaseManager implements AutoCloseable {
         int separator = path.lastIndexOf('/');
         String name = separator >= 0 ? path.substring(separator + 1) : path;
         return name.isBlank() ? "SQLite database" : name;
+    }
+
+    /** The plain file behind a {@code jdbc:sqlite:<path>} URL, or {@code null} if not one. */
+    private static Path databaseFileForUrl(String url) {
+        if (url == null || !url.startsWith("jdbc:sqlite:")) {
+            return null;
+        }
+        String rest = url.substring("jdbc:sqlite:".length());
+        if (rest.isEmpty() || rest.equals(":memory:") || rest.startsWith("file:")) {
+            return null;
+        }
+        int queryStart = rest.indexOf('?');
+        if (queryStart >= 0) {
+            rest = rest.substring(0, queryStart);
+        }
+        return rest.isBlank() ? null : Path.of(rest);
+    }
+
+    /**
+     * Opens the database at {@code dbPath}; if it cannot be opened or initialized at all (corrupt
+     * or unreadable file), the file — plus its {@code -wal}/{@code -shm} sidecars — is quarantined
+     * by renaming (never deleted, never overwritten) and a new empty database is created in its
+     * place. The returned manager reports the quarantined file via {@link #quarantinedDatabase()}
+     * so the caller can tell the user what happened. A database that is merely newer than the
+     * supported schema is NOT quarantined: that is a version problem, not corruption, and hiding
+     * the user's data behind a fresh database would be the worst possible response.
+     */
+    public static DatabaseManager openWithRecovery(Path dbPath) {
+        try {
+            return new DatabaseManager(dbPath);
+        } catch (PersistenceException failure) {
+            if (failure.getMessage() != null
+                    && failure.getMessage().contains("newer than supported")) {
+                throw failure;
+            }
+            Optional<Path> quarantined = quarantineDatabaseFiles(dbPath);
+            if (quarantined.isEmpty()) {
+                throw failure;
+            }
+            log.error(
+                    "Database at {} could not be opened and was quarantined to {}; starting with"
+                            + " a new empty database",
+                    dbPath,
+                    quarantined.get(),
+                    failure);
+            DatabaseManager fresh = new DatabaseManager(dbPath);
+            fresh.quarantinedDatabaseFile = quarantined.get();
+            return fresh;
+        }
+    }
+
+    /** The corrupt database file this manager quarantined while opening, if any. */
+    public Optional<Path> quarantinedDatabase() {
+        return Optional.ofNullable(quarantinedDatabaseFile);
+    }
+
+    /**
+     * Renames an unopenable database file (and its {@code -wal}/{@code -shm} sidecars, if present)
+     * to {@code <name>.corrupt-<timestamp>} in the same directory, without ever overwriting an
+     * existing file. Returns the quarantined database path, or empty if there was no file to move
+     * or the move failed. The data is renamed, never deleted: the file stays recoverable by hand.
+     */
+    public static Optional<Path> quarantineDatabaseFiles(Path dbPath) {
+        if (dbPath == null || !Files.isRegularFile(dbPath)) {
+            return Optional.empty();
+        }
+        String fileName = dbPath.getFileName().toString();
+        Path target = uniqueSibling(dbPath, fileName + ".corrupt-" + timestampSuffix());
+        try {
+            moveDatabaseFile(dbPath, target);
+        } catch (IOException e) {
+            log.error("Could not quarantine unreadable database {}", dbPath, e);
+            return Optional.empty();
+        }
+        moveSidecar(dbPath.resolveSibling(fileName + "-wal"), Path.of(target + "-wal"));
+        moveSidecar(dbPath.resolveSibling(fileName + "-shm"), Path.of(target + "-shm"));
+        log.error("Quarantined unreadable database {} to {}", dbPath, target);
+        return Optional.of(target);
+    }
+
+    /**
+     * Moves the database file itself, retrying briefly on failure: on Windows, a file handle
+     * released by a just-closed connection can take a moment to actually free the file, so the
+     * first move can fail transiently even though nothing is wrong. The happy path (the first
+     * attempt succeeds) is unchanged; after the bounded retries the last failure propagates to the
+     * caller exactly as a single failed move did before.
+     */
+    private static void moveDatabaseFile(Path source, Path target) throws IOException {
+        IOException lastFailure = null;
+        for (int attempt = 1; attempt <= QUARANTINE_MOVE_ATTEMPTS; attempt++) {
+            try {
+                Files.move(source, target);
+                return;
+            } catch (IOException e) {
+                lastFailure = e;
+                if (attempt == QUARANTINE_MOVE_ATTEMPTS) {
+                    break;
+                }
+                try {
+                    Thread.sleep(QUARANTINE_MOVE_RETRY_DELAY_MS);
+                } catch (InterruptedException interrupted) {
+                    Thread.currentThread().interrupt();
+                    break;
+                }
+            }
+        }
+        throw lastFailure;
+    }
+
+    /**
+     * Copies the {@code -wal}/{@code -shm} sidecars of the database file to preserved sibling
+     * names, returning original → preserved path pairs. This is needed before closing a failed
+     * open: once a pragma has engaged the WAL machinery, SQLite deletes the {@code -wal} file when
+     * the last connection to it closes, so without the copy a failed open would silently destroy
+     * sidecar bytes that belong to the user. Best effort, like the pre-migration backup: a sidecar
+     * that cannot be copied is logged and skipped, never blocking startup.
+     */
+    private Map<Path, Path> preserveSidecars() {
+        Map<Path, Path> preserved = new LinkedHashMap<>();
+        if (databaseFile == null) {
+            return preserved;
+        }
+        String fileName = databaseFile.getFileName().toString();
+        for (String suffix : List.of("-wal", "-shm")) {
+            Path sidecar = databaseFile.resolveSibling(fileName + suffix);
+            if (!Files.isRegularFile(sidecar)) {
+                continue;
+            }
+            try {
+                Path copy = uniqueSibling(databaseFile, fileName + suffix + ".preserved");
+                Files.copy(sidecar, copy);
+                preserved.put(sidecar, copy);
+            } catch (IOException e) {
+                log.warn("Could not preserve database sidecar {} before closing", sidecar, e);
+            }
+        }
+        return preserved;
+    }
+
+    /** Undoes {@link #preserveSidecars()} after the failed connection has been closed. */
+    private void restoreSidecars(Map<Path, Path> preserved) {
+        preserved.forEach(
+                (sidecar, copy) -> {
+                    try {
+                        if (Files.exists(sidecar)) {
+                            // SQLite left the sidecar in place after all; the copy is ours
+                            // and redundant, so it goes away instead of littering the folder.
+                            Files.deleteIfExists(copy);
+                        } else {
+                            Files.move(copy, sidecar);
+                        }
+                    } catch (IOException e) {
+                        log.warn(
+                                "Could not restore database sidecar {} from {}; the preserved"
+                                        + " copy is kept",
+                                sidecar,
+                                copy,
+                                e);
+                    }
+                });
+    }
+
+    private static void moveSidecar(Path sidecar, Path target) {
+        if (!Files.exists(sidecar)) {
+            return;
+        }
+        try {
+            Path unique = target;
+            int suffix = 1;
+            while (Files.exists(unique)) {
+                unique = Path.of(target + "." + suffix);
+                suffix++;
+            }
+            Files.move(sidecar, unique);
+        } catch (IOException e) {
+            log.warn("Could not quarantine database sidecar {}", sidecar, e);
+        }
+    }
+
+    /**
+     * Copies an existing file database to {@code <name>.bak} before a schema migration runs, so a
+     * failed or unwanted upgrade always leaves the pre-migration bytes on disk. An existing {@code
+     * .bak} is never overwritten (a timestamped name is used instead). Best effort by design: any
+     * failure is logged as a warning and startup continues — the backup is a safety net, not a
+     * gate.
+     */
+    private void backupDatabaseBeforeMigration() {
+        if (inMemory || databaseFile == null || !Files.isRegularFile(databaseFile)) {
+            return;
+        }
+        try {
+            int version;
+            boolean hasTables;
+            try (Statement stmt = keepAliveConnection.createStatement()) {
+                // Flush the WAL into the main file so the copy is self-contained.
+                try {
+                    stmt.execute("PRAGMA wal_checkpoint(TRUNCATE)");
+                } catch (SQLException ignored) {
+                    // Best effort only; the copy below is still the pre-migration file.
+                }
+                try (ResultSet rs = stmt.executeQuery("PRAGMA user_version")) {
+                    version = rs.next() ? rs.getInt(1) : 0;
+                }
+                try (ResultSet rs =
+                        stmt.executeQuery(
+                                "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table'"
+                                        + " AND name NOT LIKE 'sqlite_%'")) {
+                    hasTables = rs.next() && rs.getInt(1) > 0;
+                }
+            }
+            if (version >= CURRENT_SCHEMA_VERSION || !hasTables) {
+                // Nothing to migrate (fresh installs have no tables yet; current databases
+                // migrate nothing), so a backup would only be noise on every startup.
+                return;
+            }
+            String fileName = databaseFile.getFileName().toString();
+            Path backup = uniqueSibling(databaseFile, fileName + ".bak");
+            Files.copy(databaseFile, backup);
+            log.info("Created pre-migration backup of schema v{} database at {}", version, backup);
+        } catch (Exception e) {
+            log.warn(
+                    "Could not create pre-migration backup of {}; continuing startup without it",
+                    databaseFile,
+                    e);
+        }
+    }
+
+    /**
+     * First free sibling named {@code preferredName}, else a timestamped variant, else numbered.
+     */
+    private static Path uniqueSibling(Path file, String preferredName) {
+        Path candidate = file.resolveSibling(preferredName);
+        if (!Files.exists(candidate)) {
+            return candidate;
+        }
+        candidate = file.resolveSibling(preferredName + "-" + timestampSuffix());
+        int suffix = 1;
+        while (Files.exists(candidate)) {
+            candidate = file.resolveSibling(preferredName + "-" + timestampSuffix() + "-" + suffix);
+            suffix++;
+        }
+        return candidate;
+    }
+
+    private static String timestampSuffix() {
+        return DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").format(LocalDateTime.now());
     }
 
     public Connection getConnection() throws SQLException {
