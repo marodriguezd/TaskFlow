@@ -1,3 +1,17 @@
+# TaskFlow v1.1.0 — Liquid Glass Refresh
+
+TaskFlow 1.1.0 refines the Liquid Glass interface and hardens the data layer underneath it, with no changes to how tasks, timers, or history behave day to day.
+
+## Highlights
+
+- **Refreshed Liquid Glass:** A new specular light layer, brighter glass borders, a unified corner-radius scale, and deeper, softer shadows across panels, cards, and dialogs on Windows, macOS, and Linux alike.
+- **Complete interaction states:** Buttons, fields, sliders, and cards now cover hover, pressed, focused, and disabled states consistently; history cards respond to hover for the first time, and the countdown timer renders in a modern monospace stack.
+- **Smoother interface:** Task operations, list rendering, and history loading run off the UI thread, so the window stays responsive even while the database is busy or locked.
+- **Safer data:** An automatic backup before every schema migration, quarantine recovery for unreadable databases, and row-count verification when restoring a backup.
+- **Under the hood:** One shared dialog chrome for every dialog, refreshed dependencies, and a pinned, checksum-verified AppImage build tool.
+
+---
+
 # TaskFlow v1.0.0 — Java 21 Desktop Task Manager
 
 TaskFlow 1.0.0 is a cross-platform desktop task manager featuring Pomodoro timers, local SQLite storage, translucent Liquid Glass styling, and self-contained native bundles with Java 21 included.
