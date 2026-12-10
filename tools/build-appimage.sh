@@ -4,8 +4,9 @@
 # Usage: build-appimage.sh <path-to-TaskFlow-app-image> <output-TaskFlow-x86_64.AppImage>
 #
 # Expects APPIMAGETOOL_SHA256 in the environment when APPIMAGETOOL_BIN is not
-# already provided: the tool is downloaded once into .gradle/appimagetool/ and
-# its SHA-256 is verified against the pinned digest before use.
+# already provided: the tool is downloaded once into
+# $HOME/.cache/taskflow/appimagetool/ by default and its SHA-256 is verified
+# against the pinned digest before use.
 set -euo pipefail
 
 if [ "$#" -ne 2 ]; then
