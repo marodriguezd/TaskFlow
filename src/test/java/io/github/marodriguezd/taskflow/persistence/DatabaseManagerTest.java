@@ -81,6 +81,169 @@ class DatabaseManagerTest {
     }
 
     @Test
+    @DisplayName("Upgrading a v1 file database first copies it to taskflow.db.bak")
+    void upgradeCreatesPreMigrationBackup() throws Exception {
+        Path databaseFile = tempDir.resolve("taskflow.db");
+        String url = "jdbc:sqlite:" + databaseFile.toAbsolutePath();
+        createVersionOneDatabase(url);
+
+        DatabaseManager manager = new DatabaseManager(databaseFile);
+        try {
+            assertThat(userVersion(manager)).isEqualTo(2);
+            assertPreservedV1Data(manager);
+        } finally {
+            manager.close();
+        }
+
+        Path backup = tempDir.resolve("taskflow.db.bak");
+        assertThat(backup).exists();
+        // The backup holds the pre-migration bytes: still schema v1, with the original rows.
+        try (Connection connection =
+                        DriverManager.getConnection("jdbc:sqlite:" + backup.toAbsolutePath());
+                Statement statement = connection.createStatement()) {
+            try (ResultSet result = statement.executeQuery("PRAGMA user_version")) {
+                assertThat(result.next()).isTrue();
+                assertThat(result.getInt(1)).isEqualTo(1);
+            }
+            try (ResultSet result = statement.executeQuery("SELECT name FROM tasks ORDER BY id")) {
+                assertThat(result.next()).isTrue();
+                assertThat(result.getString(1)).isEqualTo("Kept task");
+            }
+        }
+    }
+
+    @Test
+    @DisplayName("An existing .bak is never overwritten: the new backup gets a timestamped name")
+    void backupNeverOverwritesExistingBackup() throws Exception {
+        Path databaseFile = tempDir.resolve("taskflow.db");
+        String url = "jdbc:sqlite:" + databaseFile.toAbsolutePath();
+        createVersionOneDatabase(url);
+        Path existingBackup = tempDir.resolve("taskflow.db.bak");
+        java.nio.file.Files.writeString(existingBackup, "previous backup, do not touch");
+
+        DatabaseManager manager = new DatabaseManager(url);
+        manager.close();
+
+        assertThat(java.nio.file.Files.readString(existingBackup))
+                .isEqualTo("previous backup, do not touch");
+        List<Path> timestamped;
+        try (var entries = java.nio.file.Files.list(tempDir)) {
+            timestamped =
+                    entries.filter(p -> p.getFileName().toString().startsWith("taskflow.db.bak-"))
+                            .toList();
+        }
+        assertThat(timestamped).hasSize(1);
+        try (Connection connection =
+                        DriverManager.getConnection(
+                                "jdbc:sqlite:" + timestamped.getFirst().toAbsolutePath());
+                Statement statement = connection.createStatement();
+                ResultSet result = statement.executeQuery("PRAGMA user_version")) {
+            assertThat(result.next()).isTrue();
+            assertThat(result.getInt(1)).isEqualTo(1);
+        }
+    }
+
+    @Test
+    @DisplayName("Recovery opening a healthy database reports no quarantine")
+    void openWithRecoveryOnHealthyDatabase() throws Exception {
+        Path databaseFile = tempDir.resolve("taskflow.db");
+        DatabaseManager manager = DatabaseManager.openWithRecovery(databaseFile);
+        try {
+            assertThat(manager.quarantinedDatabase()).isEmpty();
+            assertThat(userVersion(manager)).isEqualTo(2);
+        } finally {
+            manager.close();
+        }
+        assertThat(DatabaseManager.quarantineDatabaseFiles(tempDir.resolve("missing.db")))
+                .isEmpty();
+    }
+
+    @Test
+    @DisplayName("No backup is created when no migration is pending")
+    void noBackupWithoutPendingMigration() throws Exception {
+        Path databaseFile = tempDir.resolve("taskflow.db");
+
+        DatabaseManager manager = new DatabaseManager(databaseFile);
+        manager.close();
+        // A fresh install creates the current schema directly: nothing was migrated.
+        assertThat(tempDir.resolve("taskflow.db.bak")).doesNotExist();
+
+        DatabaseManager reopened = new DatabaseManager(databaseFile);
+        reopened.close();
+        // Reopening an already-current database must not litter a .bak on every startup.
+        assertThat(tempDir.resolve("taskflow.db.bak")).doesNotExist();
+    }
+
+    @Test
+    @DisplayName("A corrupt database file is quarantined and replaced with a working empty one")
+    void corruptDatabaseIsQuarantinedAndRecreated() throws Exception {
+        Path databaseFile = tempDir.resolve("taskflow.db");
+        byte[] garbage = "this is not a sqlite database at all".getBytes(StandardCharsets.UTF_8);
+        java.nio.file.Files.write(databaseFile, garbage);
+        byte[] walGarbage = "stale wal bytes".getBytes(StandardCharsets.UTF_8);
+        java.nio.file.Files.write(tempDir.resolve("taskflow.db-wal"), walGarbage);
+
+        DatabaseManager manager = DatabaseManager.openWithRecovery(databaseFile);
+        try {
+            assertThat(manager.quarantinedDatabase()).isPresent();
+            Path quarantined = manager.quarantinedDatabase().orElseThrow();
+            assertThat(quarantined.getFileName().toString()).startsWith("taskflow.db.corrupt-");
+            // The original bytes survive untouched: renamed, never deleted or rewritten.
+            assertThat(java.nio.file.Files.readAllBytes(quarantined)).isEqualTo(garbage);
+            assertThat(java.nio.file.Files.readAllBytes(Path.of(quarantined + "-wal")))
+                    .isEqualTo(walGarbage);
+
+            // The replacement database is fully functional.
+            assertThat(databaseFile).exists();
+            assertThat(userVersion(manager)).isEqualTo(2);
+            SqliteTaskRepository tasks = new SqliteTaskRepository(manager);
+            tasks.save(Task.create("After recovery", Priority.HIGH, 600));
+            assertThat(tasks.count()).isEqualTo(1);
+        } finally {
+            manager.close();
+        }
+    }
+
+    @Test
+    @DisplayName("A failed open does not leave the database file locked by a leaked connection")
+    void failedOpenReleasesDatabaseFile() throws Exception {
+        Path databaseFile = tempDir.resolve("taskflow.db");
+        byte[] garbage = "this is not a sqlite database at all".getBytes(StandardCharsets.UTF_8);
+        java.nio.file.Files.write(databaseFile, garbage);
+
+        assertThatThrownBy(() -> new DatabaseManager(databaseFile))
+                .isInstanceOf(PersistenceException.class);
+
+        // The constructor must close its anchor connection when opening fails: on Windows an
+        // open handle would block deleting or renaming the file (renaming is exactly what the
+        // quarantine in openWithRecovery needs to do). On POSIX this assertion passes either
+        // way, so the discriminating run is the Windows CI; the contract pinned here is the
+        // same on every platform.
+        assertThat(java.nio.file.Files.deleteIfExists(databaseFile)).isTrue();
+    }
+
+    @Test
+    @DisplayName("A newer-than-supported schema is rejected, never quarantined")
+    void newerSchemaIsNotQuarantined() throws Exception {
+        Path databaseFile = tempDir.resolve("taskflow.db");
+        String url = "jdbc:sqlite:" + databaseFile.toAbsolutePath();
+        try (Connection connection = DriverManager.getConnection(url);
+                Statement statement = connection.createStatement()) {
+            statement.execute("PRAGMA user_version = 99");
+        }
+
+        assertThatThrownBy(() -> DatabaseManager.openWithRecovery(databaseFile))
+                .isInstanceOf(PersistenceException.class)
+                .hasMessageContaining("newer than supported");
+        // The file stays exactly where it was: a version problem is not corruption.
+        assertThat(databaseFile).exists();
+        try (var entries = java.nio.file.Files.list(tempDir)) {
+            assertThat(entries.map(p -> p.getFileName().toString()))
+                    .noneMatch(name -> name.contains(".corrupt-"));
+        }
+    }
+
+    @Test
     @DisplayName("Transactions roll back all writes when an operation fails")
     void transactionRollsBack() throws Exception {
         DatabaseManager manager = DatabaseManager.inMemory();
