@@ -179,7 +179,7 @@ class LocaleFilesTest {
 
         ResourceBundle it = localeBundle(Languages.IT);
         assertThat(it.getString("dialog.cancel")).isEqualTo("Annulla");
-        assertThat(it.getString("empty.title")).isEqualTo("Nessuna attività ancora");
+        assertThat(it.getString("empty.title")).isEqualTo("Ancora nessuna attività");
 
         ResourceBundle zh = localeBundle(Languages.ZH_HANS);
         assertThat(zh.getString("dialog.cancel")).isEqualTo("取消");
