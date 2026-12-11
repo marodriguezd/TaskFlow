@@ -21,6 +21,10 @@ tools/__pycache__/
 .DS_Store
 Thumbs.db
 
+# Internal maintainer docs (kept locally, never published)
+docs/REPOSITORY_HARDENING.md
+docs/MANUAL_ACCEPTANCE.md
+
 # Logs & temp
 *.log
 scratch/
