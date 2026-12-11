@@ -39,6 +39,14 @@ jobs:
         # gradle/actions v6.4.0
         uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
 
+      - name: Verify layering rules (AGENTS.md architecture)
+        if: runner.os != 'Windows'
+        run: python3 tools/check_layering.py
+
+      - name: Verify layering rules (AGENTS.md architecture)
+        if: runner.os == 'Windows'
+        run: python tools/check_layering.py
+
       - name: Verify code formatting (Spotless)
         run: ./gradlew --no-daemon spotlessCheck
 
