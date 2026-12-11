@@ -54,7 +54,12 @@ application {
 
 tasks.withType<JavaCompile> {
     options.encoding = "UTF-8"
-    options.compilerArgs.addAll(listOf("-Xlint:all", "-Xlint:-processing", "-Xlint:-this-escape"))
+    // Gauntlet standard (AGENTS.md): all lint warnings are errors. The two excluded
+    // categories are pre-triaged noise (annotation processing; this-escape on the
+    // JavaFX Application subclass pattern).
+    options.compilerArgs.addAll(
+        listOf("-Xlint:all", "-Xlint:-processing", "-Xlint:-this-escape", "-Werror")
+    )
 }
 
 tasks.withType<Test> {
@@ -105,6 +110,47 @@ spotless {
         trimTrailingWhitespace()
         endWithNewline()
     }
+}
+
+// ─────────────────────────────────────────────
+// The Gauntlet (AGENTS.md): one verification command, identical locally and in CI.
+// Order: source guardrails -> manual citations -> format -> compile (lint as
+// errors, via the JavaCompile configuration above) -> full test suite -> coverage
+// gate. CI runs `./gradlew gauntlet` on every PR (ci.yml) and before packaging a
+// release (release.yml).
+// ─────────────────────────────────────────────
+tasks.register<Exec>("verifyGuardrails") {
+    group = "verification"
+    description = "Deterministic source guardrails: layering, OS confinement, dialog chrome, log privacy (tools/check_guardrails.py)."
+    val python = if (OperatingSystem.current().isWindows) "python" else "python3"
+    commandLine(python, file("tools/check_guardrails.py").absolutePath)
+}
+
+tasks.register<Exec>("verifyManualRefs") {
+    group = "verification"
+    description = "Every repository path cited in AGENTS.md/ABOUT.md must exist (tools/check_manual_refs.py)."
+    val python = if (OperatingSystem.current().isWindows) "python" else "python3"
+    commandLine(python, file("tools/check_manual_refs.py").absolutePath)
+}
+
+tasks.named("spotlessCheck").configure {
+    mustRunAfter(tasks.named("verifyGuardrails"), tasks.named("verifyManualRefs"))
+}
+
+tasks.named("test").configure {
+    mustRunAfter(tasks.named("spotlessCheck"))
+}
+
+tasks.register("gauntlet") {
+    group = "verification"
+    description = "The full verification gauntlet (AGENTS.md): guardrails, manual refs, Spotless, lint-as-errors compile, full test suite, coverage gate."
+    dependsOn(
+        tasks.named("verifyGuardrails"),
+        tasks.named("verifyManualRefs"),
+        tasks.named("spotlessCheck"),
+        tasks.named("test"),
+        tasks.jacocoTestCoverageVerification
+    )
 }
 
 tasks.jar {
