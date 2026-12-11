@@ -108,6 +108,37 @@ class MessagesBundleTest {
     }
 
     @Test
+    @DisplayName("Every locale keeps the English placeholder set of each key intact")
+    void testPlaceholderParityAcrossLocales() {
+        ResourceBundle base =
+                ResourceBundle.getBundle("i18n.messages", Locale.ENGLISH, noFallbackControl());
+        for (String tag : Languages.SUPPORTED) {
+            ResourceBundle bundle =
+                    ResourceBundle.getBundle(
+                            "i18n.messages",
+                            Languages.localeOf(tag),
+                            Messages.class.getClassLoader(),
+                            noFallbackControl());
+            for (String key : CANONICAL_KEYS) {
+                assertThat(placeholders(bundle.getString(key)))
+                        .as("placeholders of '%s' in bundle '%s'", key, tag)
+                        .containsExactlyInAnyOrderElementsOf(placeholders(base.getString(key)));
+            }
+        }
+    }
+
+    /** The MessageFormat placeholder indices used by a bundle value, e.g. {0} and {2}. */
+    private static List<String> placeholders(String value) {
+        List<String> found = new ArrayList<>();
+        java.util.regex.Matcher matcher =
+                java.util.regex.Pattern.compile("\\{(\\d+)").matcher(value);
+        while (matcher.find()) {
+            found.add(matcher.group(1));
+        }
+        return found;
+    }
+
+    @Test
     @DisplayName("Missing keys deterministically return the key itself, never null")
     void testMissingKeyReturnsKeyItself() {
         assertThat(Messages.get("does.not.exist")).isEqualTo("does.not.exist");
