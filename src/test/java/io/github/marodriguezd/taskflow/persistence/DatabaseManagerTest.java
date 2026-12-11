@@ -46,6 +46,54 @@ class DatabaseManagerTest {
     }
 
     @Test
+    @DisplayName(
+            "Fresh schema matches the exact census of tables and columns (AGENTS.md guardrail)")
+    void freshSchemaMatchesExactCensus() throws Exception {
+        DatabaseManager manager = DatabaseManager.inMemory();
+        try {
+            assertThat(tableNames(manager))
+                    .containsExactlyInAnyOrder(
+                            "legacy_sources", "tasks", "history", "preferences", "sqlite_sequence");
+            assertThat(columnNames(manager, "legacy_sources"))
+                    .containsExactly(
+                            "id",
+                            "source_kind",
+                            "source_hash",
+                            "source_name",
+                            "source_size",
+                            "imported_at");
+            assertThat(columnNames(manager, "tasks"))
+                    .containsExactly(
+                            "id",
+                            "name",
+                            "priority",
+                            "total_seconds",
+                            "remaining_seconds",
+                            "created_at",
+                            "updated_at",
+                            "legacy_source_id",
+                            "legacy_signature");
+            assertThat(columnNames(manager, "history"))
+                    .containsExactly(
+                            "id",
+                            "name",
+                            "priority",
+                            "total_seconds",
+                            "remaining_seconds",
+                            "event_type",
+                            "completed_manually",
+                            "event_at",
+                            "legacy_source_id",
+                            "legacy_signature",
+                            "legacy_source_timestamp");
+            assertThat(columnNames(manager, "preferences"))
+                    .containsExactly("pref_key", "pref_value");
+        } finally {
+            manager.close();
+        }
+    }
+
+    @Test
     @DisplayName("Schema v1 upgrades to v2 additively and preserves every row and setting")
     void upgradesV1DatabaseWithoutDataLoss() throws Exception {
         Path databaseFile = tempDir.resolve("v1.db");
