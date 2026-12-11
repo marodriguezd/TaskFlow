@@ -13,12 +13,12 @@ User data is local-only: SQLite database plus a replaceable notification sound. 
 Verified dependencies/tools (from `build.gradle.kts`):
 
 - Java 21 (Gradle toolchain), JavaFX 21.0.12 (OpenJFX Gradle plugin; controls, fxml, media, graphics)
-- Gradle 9.8.1 via wrapper (`./gradlew`), Kotlin DSL (`build.gradle.kts`)
+- Gradle 9.9.3 via wrapper (`./gradlew`), Kotlin DSL (`build.gradle.kts`)
 - SQLite via `org.xerial:sqlite-jdbc` (WAL mode)
 - Jackson (`jackson-databind`, `jackson-datatype-jsr310`) — legacy JSON migration
 - SLF4J + Logback (`src/main/resources/logback.xml`)
 - JUnit 6 + AssertJ (tests)
-- Spotless 8.10.4 with Google Java Format 1.36.1, **AOSP style** (4-space indent)
+- Spotless 8.12.0 with Google Java Format 1.36.1, **AOSP style** (4-space indent)
 - `jpackage` (JDK 21) for native packaging
 - `appimagetool` (SHA-256-pinned, fetched by `tools/build-appimage.sh` into `$HOME/.cache/taskflow/appimagetool` by default) for the Linux AppImage
 
@@ -116,7 +116,7 @@ Note: Linux `jpackagePackage` needs `APPIMAGETOOL_SHA256` set (CI pins it in `re
   - domain/formatting → `domain/*Test`, `util/*Test`
   - sound → `SoundServiceTest` plus the captured-sample checks in `tools/acceptance_check.py` (enabled must write non-silent samples to the private ALSA file PCM, disabled must write none, corrupt/missing must stay stable and use the WAV fallback).
   - schema → keep `src/test/resources/schema-v1.sql` as the single v1 fixture shared by `DatabaseManagerTest` and `tools/upgrade_check.py`; never duplicate the legacy schema.
-  - packaging → verify with `jpackageImage`/`jpackagePackage` locally and `python3 tools/app_smoke_test.py` (resource inventory + launch/exit); CI runs it on all three OSes. `python3 tools/upgrade_check.py` boots the packaged app against a v1 database and verifies the v2 upgrade + data preservation. `python3 tools/data_preservation_check.py` proves the database/bell/sentinel task survive MSI uninstall, deleting a copied `.app`, or deleting the AppImage. On Linux, `python3 tools/acceptance_check.py` drives the packaged app on a private Xvfb display with a disposable profile and a private ALSA file PCM (CRUD, timers, history, theme/language/geometry persistence, captured sound samples) without touching the real desktop or sound card. Physical audibility and visual review remain manual (`docs/MANUAL_ACCEPTANCE.md`). The release validator is `tools/release_check.py` (has strict positive/negative behavior — keep it that way).
+  - packaging → verify with `jpackageImage`/`jpackagePackage` locally and `python3 tools/app_smoke_test.py` (resource inventory + launch/exit); CI runs it on all three OSes. `python3 tools/upgrade_check.py` boots the packaged app against a v1 database and verifies the v2 upgrade + data preservation. `python3 tools/data_preservation_check.py` proves the database/bell/sentinel task survive MSI uninstall, deleting a copied `.app`, or deleting the AppImage. On Linux, `python3 tools/acceptance_check.py` drives the packaged app on a private Xvfb display with a disposable profile and a private ALSA file PCM (CRUD, timers, history, theme/language/geometry persistence, captured sound samples) without touching the real desktop or sound card. Physical audibility and visual review remain manual (acceptance checklist kept locally only: `docs/MANUAL_ACCEPTANCE.md`, gitignored and not part of the repository). The release validator is `tools/release_check.py` (has strict positive/negative behavior — keep it that way).
 
 ## 9. CI/CD and release rules
 
