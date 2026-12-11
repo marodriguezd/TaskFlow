@@ -23,7 +23,7 @@ stays on your machine, in a local SQLite database you can back up by copying a s
 ## Architecture at a glance
 
 Strict layers, one-way dependencies (`ui` → `service` → `persistence`/`domain`;
-`persistence` → `domain`), enforced in CI by `tools/check_layering.py`:
+`persistence` → `domain`), enforced in CI by `tools/check_guardrails.py`:
 
 | Layer | Responsibility |
 | --- | --- |
@@ -59,7 +59,7 @@ never task names or absolute user paths.
 ## Repository map
 
 - `src/main/java/io/github/marodriguezd/taskflow/` — application code by layer.
-- `src/main/resources/` — i18n bundles (`i18n/`), themes (`css/`), bundled assets, `logback.xml`.
+- `src/main/resources/` — i18n bundles (`src/main/resources/i18n/`), themes (`src/main/resources/css/`), bundled assets, `logback.xml`.
 - `src/test/` — JUnit suite; `src/test/resources/schema-v1.sql` is the shared v1 fixture.
 - `tools/` — Python verification tooling used by CI (smoke, upgrade, acceptance, data preservation, release validation, layering).
 - `.github/workflows/` — `ci.yml` (build & test matrix) and `release.yml` (tag-driven releases).
