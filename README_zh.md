@@ -53,10 +53,10 @@ CI 流水线在 Ubuntu、Windows 与 macOS 上构建、测试、检查格式并�
 
 ## 架构
 
-代码采用分层结构，表现层、应用服务、领域模型、持久化与平台集成职责清晰。包根：`io.github.marodriguezd.taskflow`。
+代码采用分层结构，表现层、应用服务、领域模型、持久化与平台集成职责清晰。包根：`com.marodriguezd.taskflow`。
 
 ```
-io.github.marodriguezd.taskflow
+com.marodriguezd.taskflow
 ├── TaskFlowApp           # JavaFX 应用入口
 ├── TaskFlowLauncher      # 静态 main() 启动器
 ├── domain/               # 纯模型类，无框架依赖

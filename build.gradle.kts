@@ -8,7 +8,7 @@ plugins {
     id("com.diffplug.spotless") version "8.12.0"
 }
 
-group = "io.github.marodriguezd.taskflow"
+group = "com.marodriguezd.taskflow"
 version = "1.1.0"
 
 java {
@@ -49,7 +49,7 @@ application {
     // empty/invalid module name makes the :run task fail with "Module  not found".
     // TaskFlowLauncher (a plain class, not an Application subclass) starts JavaFX reliably
     // from the classpath; jpackage passes --main-class explicitly.
-    mainClass.set("io.github.marodriguezd.taskflow.TaskFlowLauncher")
+    mainClass.set("com.marodriguezd.taskflow.TaskFlowLauncher")
 }
 
 tasks.withType<JavaCompile> {
@@ -156,7 +156,7 @@ tasks.register("gauntlet") {
 tasks.jar {
     manifest {
         attributes(
-            "Main-Class" to "io.github.marodriguezd.taskflow.TaskFlowLauncher",
+            "Main-Class" to "com.marodriguezd.taskflow.TaskFlowLauncher",
             "Implementation-Title" to "TaskFlow",
             "Implementation-Version" to project.version,
             "Implementation-License" to "GPL-3.0-only"
@@ -199,7 +199,7 @@ tasks.register<Exec>("jpackageImage") {
         "--vendor", "TaskFlow",
         "--input", inputDir.get().asFile.absolutePath,
         "--main-jar", tasks.jar.get().archiveFileName.get(),
-        "--main-class", "io.github.marodriguezd.taskflow.TaskFlowLauncher",
+        "--main-class", "com.marodriguezd.taskflow.TaskFlowLauncher",
         "--dest", outputDir.get().asFile.absolutePath,
         "--icon", iconPath,
         "--java-options", "-Dfile.encoding=UTF-8"
@@ -247,7 +247,7 @@ if (currentOs.isLinux) {
             "--vendor", "TaskFlow",
             "--input", layout.buildDirectory.dir("install/${project.name}/lib").get().asFile.absolutePath,
             "--main-jar", tasks.jar.get().archiveFileName.get(),
-            "--main-class", "io.github.marodriguezd.taskflow.TaskFlowLauncher",
+            "--main-class", "com.marodriguezd.taskflow.TaskFlowLauncher",
             "--dest", appImageStagingDir.get().asFile.absolutePath,
             "--icon", file("assets/TaskFlow.png").absolutePath,
             "--java-options", "-Dfile.encoding=UTF-8"
@@ -306,7 +306,7 @@ if (currentOs.isLinux) {
             "--vendor", "TaskFlow",
             "--input", inputDir.get().asFile.absolutePath,
             "--main-jar", tasks.jar.get().archiveFileName.get(),
-            "--main-class", "io.github.marodriguezd.taskflow.TaskFlowLauncher",
+            "--main-class", "com.marodriguezd.taskflow.TaskFlowLauncher",
             "--dest", outputDir.get().asFile.absolutePath,
             "--icon", iconPath,
             "--license-file", file("LICENSE").absolutePath,

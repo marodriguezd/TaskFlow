@@ -53,10 +53,10 @@ The CI pipeline builds, tests, formats-checks, and packages the application on U
 
 ## Architecture
 
-The codebase follows a layered structure with a clear separation between presentation, application services, domain model, persistence, and platform integration. Package root: `io.github.marodriguezd.taskflow`.
+The codebase follows a layered structure with a clear separation between presentation, application services, domain model, persistence, and platform integration. Package root: `com.marodriguezd.taskflow`.
 
 ```
-io.github.marodriguezd.taskflow
+com.marodriguezd.taskflow
 ├── TaskFlowApp           # JavaFX Application entry point
 ├── TaskFlowLauncher      # Static main() launcher
 ├── SmokeTestSupport      # Inert-by-default packaged-app smoke-test seam
