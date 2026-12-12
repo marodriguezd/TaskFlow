@@ -1,0 +1,161 @@
+package com.marodriguezd.taskflow;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import com.marodriguezd.taskflow.domain.HistoryEventType;
+import com.marodriguezd.taskflow.domain.HistoryItem;
+import com.marodriguezd.taskflow.domain.Priority;
+import com.marodriguezd.taskflow.domain.Task;
+import com.marodriguezd.taskflow.domain.ThemeMode;
+import com.marodriguezd.taskflow.domain.UserPreferences;
+import com.marodriguezd.taskflow.domain.WindowGeometry;
+import com.marodriguezd.taskflow.persistence.DatabaseManager;
+import com.marodriguezd.taskflow.persistence.SqliteHistoryRepository;
+import com.marodriguezd.taskflow.persistence.SqlitePreferenceRepository;
+import com.marodriguezd.taskflow.persistence.SqliteTaskRepository;
+import com.marodriguezd.taskflow.service.PlatformService;
+import com.marodriguezd.taskflow.service.SoundService;
+import com.marodriguezd.taskflow.service.TaskService;
+import com.marodriguezd.taskflow.service.TimerService;
+import com.marodriguezd.taskflow.ui.theme.ThemeManager;
+import java.io.IOException;
+import java.nio.file.Path;
+import java.util.List;
+import java.util.Optional;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+class EndToEndFlowTest {
+
+    @TempDir Path tempDir;
+
+    @Test
+    @DisplayName(
+            "Comprehensive End-to-End User Flow: Lifecycle, Timer, Persistence, Priorities, History & Settings")
+    void testFullEndToEndLifecycle() throws IOException {
+        Path dbPath = tempDir.resolve("taskflow_e2e.db");
+
+        // 1. First Run: Startup & Database Init
+        DatabaseManager dbManager1 = new DatabaseManager(dbPath);
+        SqliteTaskRepository taskRepo1 = new SqliteTaskRepository(dbManager1);
+        SqliteHistoryRepository historyRepo1 = new SqliteHistoryRepository(dbManager1);
+        SqlitePreferenceRepository prefRepo1 = new SqlitePreferenceRepository(dbManager1);
+        PlatformService platformService = new PlatformService();
+        TimerService timerService1 = new TimerService();
+        SoundService soundService1 = new SoundService(platformService);
+        TaskService taskService1 =
+                new TaskService(taskRepo1, historyRepo1, timerService1, soundService1);
+
+        // 2. Create Tasks across different Priorities
+        Task t1 = taskService1.createTask("Task High Priority", Priority.HIGH, 25);
+        Task t2 = taskService1.createTask("Task Medium Priority", Priority.MEDIUM, 15);
+        Task t3 = taskService1.createTask("Task Low Priority", Priority.LOW, 10);
+
+        List<Task> activeList = taskService1.getAllTasks();
+        assertThat(activeList).hasSize(3);
+        assertThat(activeList.get(0).priority()).isEqualTo(Priority.HIGH);
+        assertThat(activeList.get(1).priority()).isEqualTo(Priority.MEDIUM);
+        assertThat(activeList.get(2).priority()).isEqualTo(Priority.LOW);
+
+        // 3. Pomodoro Timer: Start, Autopause & Resume
+        timerService1.start(t1);
+        assertThat(timerService1.isRunning(t1.id())).isTrue();
+        assertThat(timerService1.getRunningTaskId()).contains(t1.id());
+
+        timerService1.start(t2);
+        assertThat(timerService1.isRunning(t1.id())).isFalse();
+        assertThat(timerService1.isRunning(t2.id())).isTrue();
+        assertThat(timerService1.getRunningTaskId()).contains(t2.id());
+
+        timerService1.pause();
+        assertThat(timerService1.isRunning(t2.id())).isFalse();
+        assertThat(timerService1.getRunningTaskId()).isEmpty();
+
+        timerService1.toggle(t2);
+        assertThat(timerService1.isRunning(t2.id())).isTrue();
+
+        timerService1.pause();
+
+        // 4. Edit Task with Proportional Remaining Time
+        taskRepo1.updateRemainingSeconds(t2.id(), 450);
+        Task editedT2 =
+                taskService1.updateTask(t2.id(), "Task Medium Renamed", Priority.MEDIUM, 30);
+        assertThat(editedT2.name()).isEqualTo("Task Medium Renamed");
+        assertThat(editedT2.totalSeconds()).isEqualTo(1800);
+        assertThat(editedT2.remainingSeconds()).isEqualTo(900);
+
+        // 5. Complete Task Manually
+        taskService1.completeTaskManually(t3.id());
+        assertThat(taskService1.getAllTasks()).hasSize(2);
+
+        List<HistoryItem> historyAfterManual = taskService1.getHistory();
+        assertThat(historyAfterManual).hasSize(1);
+        assertThat(historyAfterManual.get(0).name()).isEqualTo("Task Low Priority");
+        assertThat(historyAfterManual.get(0).eventType()).isEqualTo(HistoryEventType.COMPLETED);
+        assertThat(historyAfterManual.get(0).completedManually()).isTrue();
+
+        // 6. Delete Task (tracked in History as DELETED)
+        taskService1.deleteTask(editedT2.id(), true);
+        assertThat(taskService1.getAllTasks()).hasSize(1);
+
+        List<HistoryItem> historyAfterDelete = taskService1.getHistory();
+        assertThat(historyAfterDelete).hasSize(2);
+        assertThat(historyAfterDelete.get(0).name()).isEqualTo("Task Medium Renamed");
+        assertThat(historyAfterDelete.get(0).eventType()).isEqualTo(HistoryEventType.DELETED);
+
+        // 7. Restore Task from History
+        HistoryItem toRestore = historyAfterDelete.get(0);
+        Task restored = taskService1.restoreTaskFromHistory(toRestore.id());
+        assertThat(restored.name()).isEqualTo("Task Medium Renamed");
+        assertThat(taskService1.getAllTasks()).hasSize(2);
+        assertThat(taskService1.getHistory()).hasSize(1);
+
+        // 8. Theme Switching & Window Geometry
+        UserPreferences initialPrefs = prefRepo1.loadPreferences(false);
+        assertThat(initialPrefs.theme()).isEqualTo(ThemeMode.DARK);
+
+        ThemeManager themeManager = new ThemeManager(initialPrefs.theme());
+        themeManager.toggleTheme();
+        assertThat(themeManager.getCurrentTheme()).isEqualTo(ThemeMode.LIGHT);
+        prefRepo1.savePreferences(
+                new UserPreferences(themeManager.getCurrentTheme(), true, true, ""));
+
+        WindowGeometry savedGeometry = new WindowGeometry(180, 220, 360, 580);
+        prefRepo1.saveGeometry(savedGeometry);
+
+        // 9. Audio Notification Trigger
+        soundService1.ensureDefaultSoundExists();
+        soundService1.playCompletionSound();
+
+        timerService1.shutdown();
+        dbManager1.close();
+
+        // 10. Second Run (Persistence Restart Verification)
+        DatabaseManager dbManager2 = new DatabaseManager(dbPath);
+        SqliteTaskRepository taskRepo2 = new SqliteTaskRepository(dbManager2);
+        SqliteHistoryRepository historyRepo2 = new SqliteHistoryRepository(dbManager2);
+        SqlitePreferenceRepository prefRepo2 = new SqlitePreferenceRepository(dbManager2);
+
+        List<Task> restartedTasks = taskRepo2.findAll();
+        assertThat(restartedTasks).hasSize(2);
+        assertThat(restartedTasks)
+                .extracting(Task::name)
+                .containsExactlyInAnyOrder("Task High Priority", "Task Medium Renamed");
+
+        List<HistoryItem> restartedHistory = historyRepo2.findAll();
+        assertThat(restartedHistory).hasSize(1);
+        assertThat(restartedHistory.get(0).name()).isEqualTo("Task Low Priority");
+
+        UserPreferences restartedPrefs = prefRepo2.loadPreferences(false);
+        assertThat(restartedPrefs.theme()).isEqualTo(ThemeMode.LIGHT);
+        assertThat(restartedPrefs.alwaysOnTop()).isTrue();
+
+        Optional<WindowGeometry> reloadedGeo = prefRepo2.loadGeometry();
+        assertThat(reloadedGeo).isPresent();
+        assertThat(reloadedGeo.get().x()).isEqualTo(180.0);
+        assertThat(reloadedGeo.get().width()).isEqualTo(360.0);
+
+        dbManager2.close();
+    }
+}

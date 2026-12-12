@@ -53,10 +53,10 @@ Die CI-Pipeline baut, testet, prüft die Formatierung und paketiert die Anwendun
 
 ## Architektur
 
-Die Codebasis folgt einer Schichtenstruktur mit klarer Trennung zwischen Präsentation, Anwendungsdiensten, Domänenmodell, Persistenz und Plattformintegration. Paketwurzel: `io.github.marodriguezd.taskflow`.
+Die Codebasis folgt einer Schichtenstruktur mit klarer Trennung zwischen Präsentation, Anwendungsdiensten, Domänenmodell, Persistenz und Plattformintegration. Paketwurzel: `com.marodriguezd.taskflow`.
 
 ```
-io.github.marodriguezd.taskflow
+com.marodriguezd.taskflow
 ├── TaskFlowApp           # JavaFX-Anwendungseinstiegspunkt
 ├── TaskFlowLauncher      # Statischer main()-Starter
 ├── domain/               # Reine Modellklassen, ohne Framework-Abhängigkeiten

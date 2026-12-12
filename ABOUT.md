@@ -58,7 +58,7 @@ never task names or absolute user paths.
 
 ## Repository map
 
-- `src/main/java/io/github/marodriguezd/taskflow/` — application code by layer.
+- `src/main/java/com/marodriguezd/taskflow/` — application code by layer.
 - `src/main/resources/` — i18n bundles (`src/main/resources/i18n/`), themes (`src/main/resources/css/`), bundled assets, `logback.xml`.
 - `src/test/` — JUnit suite; `src/test/resources/schema-v1.sql` is the shared v1 fixture.
 - `tools/` — Python verification tooling used by CI (smoke, upgrade, acceptance, data preservation, release validation, layering).

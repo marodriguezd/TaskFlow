@@ -21,7 +21,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "src" / "main" / "java" / "io" / "github" / "marodriguezd" / "taskflow"
+SRC = ROOT / "src" / "main" / "java" / "com" / "marodriguezd" / "taskflow"
 
 IMPORT_RE = re.compile(r"^\s*import\s+(?:static\s+)?([\w.]+)", re.MULTILINE)
 DATABASE_MANAGER_RE = re.compile(r"\bDatabaseManager\b")
@@ -53,8 +53,8 @@ def check_layering(path, rel, text):
         for imp in imports:
             if not (
                 imp.startswith("java.")
-                or imp.startswith("io.github.marodriguezd.taskflow.domain.")
-                or imp.startswith("io.github.marodriguezd.taskflow.util.")
+                or imp.startswith("com.marodriguezd.taskflow.domain.")
+                or imp.startswith("com.marodriguezd.taskflow.util.")
             ):
                 problems.append(f"imports {imp} (domain may only use java.* and taskflow.util)")
     elif layer == "util":
