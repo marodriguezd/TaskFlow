@@ -53,10 +53,10 @@ La pipeline CI compila, testa, verifica la formattazione e pacchettizza l'applic
 
 ## Architettura
 
-Il codice segue una struttura a livelli con separazione chiara tra presentazione, servizi applicativi, modello di dominio, persistenza e integrazione di piattaforma. Package radice: `io.github.marodriguezd.taskflow`.
+Il codice segue una struttura a livelli con separazione chiara tra presentazione, servizi applicativi, modello di dominio, persistenza e integrazione di piattaforma. Package radice: `com.marodriguezd.taskflow`.
 
 ```
-io.github.marodriguezd.taskflow
+com.marodriguezd.taskflow
 ├── TaskFlowApp           # Punto di ingresso dell'applicazione JavaFX
 ├── TaskFlowLauncher      # Launcher con main() statico
 ├── domain/               # Classi del modello puro, senza dipendenze dal framework

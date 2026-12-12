@@ -53,10 +53,10 @@ Le pipeline CI compile, teste, vérifie le formatage et empaquette l'application
 
 ## Architecture
 
-Le code suit une structure en couches avec séparation claire entre présentation, services applicatifs, modèle de domaine, persistance et intégration plateforme. Racine des paquets : `io.github.marodriguezd.taskflow`.
+Le code suit une structure en couches avec séparation claire entre présentation, services applicatifs, modèle de domaine, persistance et intégration plateforme. Racine des paquets : `com.marodriguezd.taskflow`.
 
 ```
-io.github.marodriguezd.taskflow
+com.marodriguezd.taskflow
 ├── TaskFlowApp           # Point d'entrée de l'application JavaFX
 ├── TaskFlowLauncher      # Lanceur avec main() statique
 ├── domain/               # Classes du modèle pur, sans dépendances framework
