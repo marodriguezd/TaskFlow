@@ -40,23 +40,23 @@ Google Java Format 1.36.1 (AOSP) · `jpackage` + SHA-256-pinned `appimagetool`
 | Formatting (Google Java Format, AOSP) | `spotlessCheck` in the gauntlet; `spotlessApply` fixes |
 | No compiler warnings: `-Xlint:all -Werror` (exclusions: `-processing`, `-this-escape`) | `build.gradle.kts` (`tasks.withType<JavaCompile>`) |
 | Every path cited in `AGENTS.md`/`ABOUT.md` exists | `tools/check_manual_refs.py` (gauntlet step 2) |
-| Schema census: exact tables/columns of schema v2; `user_version` = 2 | `src/test/java/io/github/marodriguezd/taskflow/persistence/DatabaseManagerTest.java` (`freshSchemaMatchesExactCensus`) |
+| Schema census: exact tables/columns of schema v2; `user_version` = 2 | `src/test/java/com/marodriguezd/taskflow/persistence/DatabaseManagerTest.java` (`freshSchemaMatchesExactCensus`) |
 | v1 → v2 upgrade is additive, lossless; single shared fixture | `DatabaseManagerTest` + `src/test/resources/schema-v1.sql` + `tools/upgrade_check.py` in CI |
-| Legacy migration: once, non-fatal, provenance + multiset matching, `*.migrated` rename after commit | `src/test/java/io/github/marodriguezd/taskflow/persistence/LegacyDataMigratorTest.java` |
-| Exactly six UI languages (`en`, `es`, `de`, `fr`, `it`, `zh-Hans`); key parity across bundles | `src/test/java/io/github/marodriguezd/taskflow/ui/i18n/LocaleFilesTest.java`, `src/test/java/io/github/marodriguezd/taskflow/ui/i18n/MessagesBundleTest.java`, `src/test/java/io/github/marodriguezd/taskflow/ui/i18n/LanguagesTest.java` |
+| Legacy migration: once, non-fatal, provenance + multiset matching, `*.migrated` rename after commit | `src/test/java/com/marodriguezd/taskflow/persistence/LegacyDataMigratorTest.java` |
+| Exactly six UI languages (`en`, `es`, `de`, `fr`, `it`, `zh-Hans`); key parity across bundles | `src/test/java/com/marodriguezd/taskflow/ui/i18n/LocaleFilesTest.java`, `src/test/java/com/marodriguezd/taskflow/ui/i18n/MessagesBundleTest.java`, `src/test/java/com/marodriguezd/taskflow/ui/i18n/LanguagesTest.java` |
 | Release contract: strict `vMAJOR.MINOR.PATCH` tag = `build.gradle.kts` version = tagged commit; notes section 125–250 words; all three platform artifacts present | `tools/release_check.py` (`--strict`, validate + release jobs), `tools/extract_release_notes.py` |
 | Packaged app actually works: resources, launch/exit, GUI/audio acceptance, data survives package removal | `tools/app_smoke_test.py`, `tools/acceptance_check.py`, `tools/data_preservation_check.py` (CI, after the gauntlet) |
 | Branch protection: 1 approval + required CI checks on `main` | GitHub repository settings (outside the repo) |
 
 ## 4. Behavioral invariants (pinned by the suite)
 
-- **Single active timer**, monotonic deadlines; expiry archives `COMPLETED` transactionally and zeroes the remaining time (task stays listed at 00:00) — `src/test/java/io/github/marodriguezd/taskflow/service/TimerServiceTest.java`, `src/test/java/io/github/marodriguezd/taskflow/EndToEndFlowTest.java`.
-- **No persistence on the JavaFX thread**: `MainWindow` single-thread executor (`taskflow-ui-persistence`), in-order `Platform.runLater`, generation-guarded renders; `HistoryDialog` loads on `taskflow-history-load`; background failures are logged — `src/test/java/io/github/marodriguezd/taskflow/ui/MainWindowAsyncUiTest.java`.
-- **Editing stops the timer** and rescales remaining time proportionally (expired → full new duration); durations 1–999 min; names non-empty — `src/test/java/io/github/marodriguezd/taskflow/service/TaskServiceTest.java`.
-- **History is move semantics**: complete/delete archive (`COMPLETED`/`DELETED`), restore creates a task and removes the history row — `TaskServiceTest.java`, `src/test/java/io/github/marodriguezd/taskflow/persistence/SqliteHistoryRepositoryTest.java`.
-- **Sound fallback**: undecodable user `bell.mp3` → bundled `src/main/resources/assets/bell.wav`; the user file is never overwritten — `src/test/java/io/github/marodriguezd/taskflow/service/SoundServiceTest.java` + captured samples in `tools/acceptance_check.py`.
+- **Single active timer**, monotonic deadlines; expiry archives `COMPLETED` transactionally and zeroes the remaining time (task stays listed at 00:00) — `src/test/java/com/marodriguezd/taskflow/service/TimerServiceTest.java`, `src/test/java/com/marodriguezd/taskflow/EndToEndFlowTest.java`.
+- **No persistence on the JavaFX thread**: `MainWindow` single-thread executor (`taskflow-ui-persistence`), in-order `Platform.runLater`, generation-guarded renders; `HistoryDialog` loads on `taskflow-history-load`; background failures are logged — `src/test/java/com/marodriguezd/taskflow/ui/MainWindowAsyncUiTest.java`.
+- **Editing stops the timer** and rescales remaining time proportionally (expired → full new duration); durations 1–999 min; names non-empty — `src/test/java/com/marodriguezd/taskflow/service/TaskServiceTest.java`.
+- **History is move semantics**: complete/delete archive (`COMPLETED`/`DELETED`), restore creates a task and removes the history row — `TaskServiceTest.java`, `src/test/java/com/marodriguezd/taskflow/persistence/SqliteHistoryRepositoryTest.java`.
+- **Sound fallback**: undecodable user `bell.mp3` → bundled `src/main/resources/assets/bell.wav`; the user file is never overwritten — `src/test/java/com/marodriguezd/taskflow/service/SoundServiceTest.java` + captured samples in `tools/acceptance_check.py`.
 - **Startup safety nets**: pre-migration copy `taskflow.db.bak`; unopenable DB quarantined to `taskflow.db.corrupt-<timestamp>` (never deleted); newer schema rejected — `DatabaseManagerTest.java`.
-- **Preferences persist** (theme, always-on-top, sound, language BCP 47, glass opacity 0.40–1.00, geometry); data dir per OS via `PlatformService` — `src/test/java/io/github/marodriguezd/taskflow/service/PlatformServiceTest.java`, `src/test/java/io/github/marodriguezd/taskflow/persistence/SqlitePreferenceRepositoryTest.java`.
+- **Preferences persist** (theme, always-on-top, sound, language BCP 47, glass opacity 0.40–1.00, geometry); data dir per OS via `PlatformService` — `src/test/java/com/marodriguezd/taskflow/service/PlatformServiceTest.java`, `src/test/java/com/marodriguezd/taskflow/persistence/SqlitePreferenceRepositoryTest.java`.
 - **Theme**: `ThemeManager` stacks `src/main/resources/css/base.css` + `light.css`/`dark.css` on every registered scene, live. `MainWindow.applyGlassOpacity` mirrors the panel gradient in `String.format` strings — literal `%` must be escaped as `%%` (the packaged smoke test catches violations at startup).
 
 ## 5. Commands

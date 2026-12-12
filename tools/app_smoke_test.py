@@ -39,8 +39,8 @@ REQUIRED_JAR_ENTRIES = [
     "assets/bell.mp3",
     "assets/bell.wav",
     "assets/TaskFlow.png",
-    "io/github/marodriguezd/taskflow/TaskFlowLauncher.class",
-    "io/github/marodriguezd/taskflow/TaskFlowApp.class",
+    "com/marodriguezd/taskflow/TaskFlowLauncher.class",
+    "com/marodriguezd/taskflow/TaskFlowApp.class",
 ]
 
 
@@ -97,7 +97,7 @@ def verify_image(image: Path) -> None:
         raise SmokeFailure(f"expected exactly one taskflow JAR, found {len(main_jars)}")
 
     config_text = config.read_text(encoding="utf-8", errors="replace")
-    if "io.github.marodriguezd.taskflow.TaskFlowLauncher" not in config_text:
+    if "com.marodriguezd.taskflow.TaskFlowLauncher" not in config_text:
         raise SmokeFailure("jpackage configuration does not declare TaskFlowLauncher")
 
     javafx_jars = {jar.name.split("-")[1] for jar in jars if jar.name.startswith("javafx-")}
