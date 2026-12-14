@@ -481,6 +481,20 @@ class Acceptance:
             f"{before} -> {pinned}, above={above}",
         )
 
+    def check_sound(self) -> None:
+        before = self.query("SELECT pref_value FROM preferences WHERE pref_key='sound_enabled'")[0][0]
+        _, _, w, _ = self.geometry(self.window)
+        # The sound toggle is the leftmost header control: every other header
+        # button keeps its established offset from the window's right edge.
+        self.click(w - 194, 26)
+        time.sleep(0.5)
+        after = self.query("SELECT pref_value FROM preferences WHERE pref_key='sound_enabled'")[0][0]
+        self.check("sound toggle persists", before != after, f"{before} -> {after}")
+        # Restore the default so the audio checks below run with sound on.
+        if after != "true":
+            self.click(w - 194, 26)
+            time.sleep(0.5)
+
     def check_languages(self) -> None:
         for index, tag in enumerate(LANGUAGES):
             _, _, w, _ = self.geometry(self.window)
@@ -664,6 +678,7 @@ class Acceptance:
         self.check_history()
         self.check_theme()
         self.check_pin()
+        self.check_sound()
         self.check_languages()
         self.check_geometry()
         self.check_audio()
