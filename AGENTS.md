@@ -36,7 +36,7 @@ Google Java Format 1.36.1 (AOSP) · `jpackage` + SHA-256-pinned `appimagetool`
 | Layering one-way: `ui` → `service` → `persistence`/`domain`; `persistence` → `domain`; SQL only in `Sqlite*` classes; `ui` never touches JDBC/`DatabaseManager`/`Sqlite*`; `domain`/`util` framework-free; `javafx` in `service` only in `SoundService` | `tools/check_guardrails.py` §A (gauntlet step 1) |
 | OS detection (`os.name`/`os.arch`) only in `service/PlatformService` and the `TaskFlowLauncher` entry point | `tools/check_guardrails.py` §B |
 | Stages are created only via `ui/dialog/DialogChrome` (shared stage/scene/ESC/drag) | `tools/check_guardrails.py` §C |
-| Logs never interpolate task names or filesystem paths | `tools/check_guardrails.py` §D |
+| Logs never interpolate task names or full filesystem paths (a file's base name, via `File.getName()`/`Path.getFileName()`, is allowed; a task name's length is allowed) | `tools/check_guardrails.py` §D |
 | Formatting (Google Java Format, AOSP) | `spotlessCheck` in the gauntlet; `spotlessApply` fixes |
 | No compiler warnings: `-Xlint:all -Werror` (exclusions: `-processing`, `-this-escape`) | `build.gradle.kts` (`tasks.withType<JavaCompile>`) |
 | Every path cited in `AGENTS.md`/`ABOUT.md` exists | `tools/check_manual_refs.py` (gauntlet step 2) |

@@ -54,13 +54,16 @@ final class SmokeTestSupport {
                     StandardOpenOption.CREATE,
                     StandardOpenOption.TRUNCATE_EXISTING);
         } catch (IOException e) {
-            log.error("Smoke-test startup signal could not be written to {}", markerPath, e);
+            log.error(
+                    "Smoke-test startup signal could not be written to {}",
+                    markerPath.getFileName(),
+                    e);
             // Exit so the harness fails on the missing marker instead of waiting for a timeout.
             Platform.exit();
             return;
         }
 
-        log.info("Smoke-test startup signal written to {}", markerPath);
+        log.info("Smoke-test startup signal written to {}", markerPath.getFileName());
         Platform.runLater(Platform::exit);
     }
 }

@@ -120,7 +120,7 @@ public class TaskFlowApp extends Application {
         log.error(
                 "The existing database could not be opened; it was quarantined to {} and TaskFlow"
                         + " started with a new empty database. No data was deleted.",
-                quarantined);
+                quarantined.getFileName());
         try {
             Alert alert = new Alert(Alert.AlertType.WARNING);
             alert.setTitle(Messages.get("startup.database.title"));

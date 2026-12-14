@@ -71,12 +71,15 @@ public class SoundService {
                     PlatformService.restrictPosixDirectoryPermissions(parent);
                 }
                 Files.copy(in, userSound, StandardCopyOption.REPLACE_EXISTING);
-                log.info("Provisioned default bell sound to {}", userSound);
+                log.info("Provisioned default bell sound to {}", userSound.getFileName());
             } else {
                 log.warn("Default bell.mp3 resource not found in classpath.");
             }
         } catch (Exception e) {
-            log.warn("Failed to copy default bell.mp3 to {}: {}", userSound, e.getMessage());
+            log.warn(
+                    "Failed to copy default bell.mp3 to {}: {}",
+                    userSound.getFileName(),
+                    e.getMessage());
         }
     }
 
@@ -128,7 +131,7 @@ public class SoundService {
                 }
                 cachedAudioClip.setVolume(1.0);
                 cachedAudioClip.play();
-                log.debug("Played completion sound from {}", playable);
+                log.debug("Played completion sound from {}", playable.getFileName());
                 return;
             }
         } catch (Throwable t) {
