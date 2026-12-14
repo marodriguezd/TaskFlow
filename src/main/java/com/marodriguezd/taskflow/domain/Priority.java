@@ -4,22 +4,20 @@ import java.util.Locale;
 
 /** Task priority levels with display metadata and ordering. */
 public enum Priority {
-    HIGH("High", 0, "#ff5e78", "#2a0a0a"),
-    MEDIUM("Medium", 1, "#ffb340", "#2a1a00"),
-    LOW("Low", 2, "#3ddc84", "#021a0c");
+    HIGH("High", 0, "#ff5e78"),
+    MEDIUM("Medium", 1, "#ffb340"),
+    LOW("Low", 2, "#3ddc84");
 
     private static final Priority[] VALUES = values();
 
     private final String displayName;
     private final int order;
     private final String hexColor;
-    private final String pillColor;
 
-    Priority(String displayName, int order, String hexColor, String pillColor) {
+    Priority(String displayName, int order, String hexColor) {
         this.displayName = displayName;
         this.order = order;
         this.hexColor = hexColor;
-        this.pillColor = pillColor;
     }
 
     public String getDisplayName() {
@@ -32,10 +30,6 @@ public enum Priority {
 
     public String getHexColor() {
         return hexColor;
-    }
-
-    public String getPillColor() {
-        return pillColor;
     }
 
     public static Priority fromDisplayName(String name) {
