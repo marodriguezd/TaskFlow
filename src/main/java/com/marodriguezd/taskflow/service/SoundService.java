@@ -80,11 +80,11 @@ public class SoundService {
         }
     }
 
-    /** Plays the completion chime. Safe to call from any thread or headless environments. */
     public void setSoundEnabled(boolean enabled) {
         soundEnabled = enabled;
     }
 
+    /** Plays the completion chime. Safe to call from any thread or headless environments. */
     public void playCompletionSound() {
         if (!soundEnabled) {
             log.debug("Completion sound disabled; skipping playback");
