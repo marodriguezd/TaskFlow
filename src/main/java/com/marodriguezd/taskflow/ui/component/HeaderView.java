@@ -17,6 +17,7 @@ import javafx.stage.Stage;
 public class HeaderView extends HBox {
 
     private final Label countBadge;
+    private final ToggleButton soundButton;
     private final ToggleButton pinButton;
     private final Button historyButton;
     private final Button themeButton;
@@ -31,7 +32,11 @@ public class HeaderView extends HBox {
     private double dragOffsetY;
 
     public HeaderView(
-            Stage stage, boolean isFrameless, ThemeMode initialTheme, boolean initialAlwaysOnTop) {
+            Stage stage,
+            boolean isFrameless,
+            ThemeMode initialTheme,
+            boolean initialAlwaysOnTop,
+            boolean initialSoundEnabled) {
         setPrefHeight(52.0);
         setMinHeight(52.0);
         setMaxHeight(52.0);
@@ -58,6 +63,16 @@ public class HeaderView extends HBox {
 
         // Icon-only controls need an accessible name for screen readers; tooltips alone are not
         // exposed as the accessible text.
+        // The sound toggle sits left of the pin button on purpose: the packaged acceptance
+        // clicks the header controls by fixed offsets from the window's right edge, and every
+        // existing offset must keep pointing at the same button.
+        soundButton = new ToggleButton();
+        soundButton.getStyleClass().add("icon-button");
+        soundButton.setGraphic(Icons.speaker(13));
+        soundButton.setSelected(initialSoundEnabled);
+        soundButton.setTooltip(new Tooltip(Messages.get("tooltip.sound")));
+        soundButton.setAccessibleText(Messages.get("tooltip.sound"));
+
         pinButton = new ToggleButton();
         pinButton.getStyleClass().add("icon-button");
         pinButton.setGraphic(Icons.pin(13));
@@ -95,6 +110,7 @@ public class HeaderView extends HBox {
                         titleLabel,
                         spacer,
                         countBadge,
+                        soundButton,
                         pinButton,
                         historyButton,
                         themeButton,
@@ -126,6 +142,8 @@ public class HeaderView extends HBox {
 
     /** Re-applies every localized text after a runtime language switch. */
     public void refreshTexts() {
+        soundButton.setTooltip(new Tooltip(Messages.get("tooltip.sound")));
+        soundButton.setAccessibleText(Messages.get("tooltip.sound"));
         pinButton.setTooltip(new Tooltip(Messages.get("tooltip.pin")));
         pinButton.setAccessibleText(Messages.get("tooltip.pin"));
         historyButton.setTooltip(new Tooltip(Messages.get("tooltip.history")));
@@ -146,6 +164,10 @@ public class HeaderView extends HBox {
 
     public void updateThemeIcon(ThemeMode mode) {
         themeButton.setGraphic(mode == ThemeMode.DARK ? Icons.sun(13) : Icons.moon(13));
+    }
+
+    public ToggleButton getSoundButton() {
+        return soundButton;
     }
 
     public ToggleButton getPinButton() {
