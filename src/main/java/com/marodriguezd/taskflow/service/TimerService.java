@@ -158,18 +158,8 @@ public class TimerService {
         return task.id() != null && task.equals(latestSnapshots.get(task.id()));
     }
 
-    public synchronized boolean isRunningSnapshot(Task task) {
-        return activeTask != null && activeTask.equals(task);
-    }
-
     public synchronized boolean isCompletedTask(long taskId) {
         return completedTaskIds.contains(taskId);
-    }
-
-    public synchronized boolean isTaskCurrent(Task task) {
-        return task.id() != null
-                && (activeTask != null && activeTask.id().equals(task.id())
-                        || latestSnapshots.containsKey(task.id()));
     }
 
     public synchronized void invalidateSnapshot(long taskId) {
