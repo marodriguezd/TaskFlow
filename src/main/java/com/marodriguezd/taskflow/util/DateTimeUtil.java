@@ -26,11 +26,6 @@ public final class DateTimeUtil {
         return DISPLAY_FORMATTER.format(localDateTime);
     }
 
-    /** Formats the current time using the standard display format. */
-    public static String nowFormatted() {
-        return format(Instant.now());
-    }
-
     /**
      * Parses a legacy wall-clock value without attaching a time zone. This is the canonical,
      * time-zone-independent source representation used for legacy identity. Returns empty for
