@@ -9,8 +9,16 @@ Sections:
      the TaskFlowLauncher entry point (Linux GTK backend selection).
   C. Dialog chrome — `new Stage(` only inside ui/dialog/DialogChrome.java; every
      dialog goes through the shared chrome.
-  D. Log privacy — no log statement interpolates task names or filesystem paths
-     (denylist of accessor tokens inside logger calls, checked per line).
+  D. Log privacy — no log statement interpolates task names or full filesystem
+     paths. A file's base name is fine (File.getName() / Path.getFileName() on a
+     File/Path receiver); .getName()/.name() on a domain record (the sanctioned
+     exception is .name().length(): a name's length is metadata, not content),
+     a whole Task /
+     HistoryItem / File / Path value passed as a log argument (its toString
+     leaks the name or the absolute path), and path-revealing accessors
+     (getDataDirectory, getPath(), toAbsolutePath()) are violations. Logger
+     calls are extracted as full argument spans (parenthesis matching over the
+     source with string/char literals blanked).
 
 Exit code 0 = all guardrails hold, 1 = at least one violation (listed on stdout).
 Standard library only; safe to run from any working directory.
@@ -29,7 +37,77 @@ SQLITE_RE = re.compile(r"\bSqlite\w*")
 OS_PROPERTY_RE = re.compile(r'System\.getProperty\("os\.(name|arch)"')
 NEW_STAGE_RE = re.compile(r"new\s+Stage\s*\(")
 LOG_CALL_RE = re.compile(r"\b(?:log|logger|LOGGER)\.(?:info|warn|error|debug|trace)\s*\(")
-LOG_FORBIDDEN_TOKENS = ("getName()", "getDataDirectory", "getPath()", "toAbsolutePath()")
+LOG_PATH_TOKENS = ("getDataDirectory", "getPath()", "toAbsolutePath()")
+FILE_DECL_RE = re.compile(r"\b(?:File|Path)\s+(\w+)")
+OPT_FILE_DECL_RE = re.compile(r"\bOptional<(?:File|Path)>\s+(\w+)")
+DOMAIN_DECL_RE = re.compile(r"\b(?:Task|HistoryItem)\s+(\w+)")
+GET_NAME_RE = re.compile(r"(\w+)\.getName\(\)")
+NAME_ACCESSOR_RE = re.compile(r"(\w+)\.name\(\)")
+TEXT_BLOCK_RE = re.compile(r'"""(?:\\.|[^\\])*?"""', re.DOTALL)
+STRING_LITERAL_RE = re.compile(r'"(?:\\.|[^"\\])*"')
+CHAR_LITERAL_RE = re.compile(r"'(?:\\.|[^'\\])*'")
+
+
+def blank_literal(match):
+    return "".join("\n" if c == "\n" else " " for c in match.group(0))
+
+
+def blank_literals(text):
+    text = TEXT_BLOCK_RE.sub(blank_literal, text)
+    text = STRING_LITERAL_RE.sub(blank_literal, text)
+    return CHAR_LITERAL_RE.sub(blank_literal, text)
+
+
+def check_log_privacy(text):
+    """Section D over full logger-call spans; literals are blanked first so a
+    message string can neither hide a violation nor cause a false positive."""
+    stripped = blank_literals(text)
+    file_vars = set(FILE_DECL_RE.findall(stripped))
+    opt_file_vars = set(OPT_FILE_DECL_RE.findall(stripped))
+    domain_vars = set(DOMAIN_DECL_RE.findall(stripped))
+    problems = []
+    for match in LOG_CALL_RE.finditer(stripped):
+        depth = 0
+        i = match.end() - 1  # the opening parenthesis
+        while i < len(stripped):
+            if stripped[i] == "(":
+                depth += 1
+            elif stripped[i] == ")":
+                depth -= 1
+                if depth == 0:
+                    break
+            i += 1
+        span = stripped[match.start() : i + 1]
+        lineno = stripped.count("\n", 0, match.start()) + 1
+        for token in LOG_PATH_TOKENS:
+            if token in span:
+                problems.append(f"[log] line {lineno}: log statement uses {token}")
+        for m in GET_NAME_RE.finditer(span):
+            if m.group(1) not in file_vars:
+                problems.append(
+                    f"[log] line {lineno}: .getName() on non-file receiver '{m.group(1)}'"
+                    " (task names must not be logged; file base names are allowed)"
+                )
+        for m in NAME_ACCESSOR_RE.finditer(span):
+            if m.group(1) in domain_vars and not span[m.end() :].startswith(".length()"):
+                problems.append(
+                    f"[log] line {lineno}: .name() of domain record '{m.group(1)}'"
+                    " in a log statement"
+                )
+        for var in sorted(opt_file_vars):
+            if re.search(rf"\b{re.escape(var)}\.get\(\)(?!\s*\.)", span):
+                problems.append(
+                    f"[log] line {lineno}: log statement passes whole '{var}.get()'"
+                    " (its toString leaks a full path; log the file base name instead)"
+                )
+        for var in sorted(file_vars | domain_vars):
+            if re.search(rf"\b{re.escape(var)}\b(?!\s*\.)", span):
+                problems.append(
+                    f"[log] line {lineno}: log statement passes whole '{var}'"
+                    " (its toString leaks a task name or a full path; log ids,"
+                    " event types or file base names instead)"
+                )
+    return problems
 
 OS_ALLOWED = {"service/PlatformService.java", "TaskFlowLauncher.java"}
 STAGE_ALLOWED = {"ui/dialog/DialogChrome.java"}
@@ -92,11 +170,7 @@ def check_file(path):
         problems.append("[os] reads os.name/os.arch outside PlatformService/TaskFlowLauncher")
     if NEW_STAGE_RE.search(text) and rel_posix not in STAGE_ALLOWED:
         problems.append("[dialog] creates a Stage outside DialogChrome")
-    for lineno, line in enumerate(text.splitlines(), start=1):
-        if LOG_CALL_RE.search(line):
-            for token in LOG_FORBIDDEN_TOKENS:
-                if token in line:
-                    problems.append(f"[log] line {lineno}: log statement uses {token}")
+    problems.extend(check_log_privacy(text))
     return [f"{rel_posix}: {p}" for p in problems]
 
 

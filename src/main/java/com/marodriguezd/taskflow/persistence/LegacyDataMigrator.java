@@ -200,7 +200,7 @@ public class LegacyDataMigrator {
                     skippedCount++;
                     log.warn(
                             "Skipping malformed legacy task record in {}: {}",
-                            file,
+                            file.getName(),
                             e.getMessage());
                 }
             }
@@ -217,13 +217,13 @@ public class LegacyDataMigrator {
             log.info(
                     "Migrated {} active tasks from legacy file {} ({} already present, {} invalid records skipped{})",
                     outcome.insertedTasks(),
-                    file,
+                    file.getName(),
                     outcome.skippedTasks(),
                     skippedCount,
                     outcome.sourceAlreadyProcessed() ? ", source was already processed" : "");
             renameToMigrated(file);
         } catch (IOException | RuntimeException e) {
-            log.warn("Failed to parse legacy tasks file {}: {}", file, e.getMessage());
+            log.warn("Failed to parse legacy tasks file {}: {}", file.getName(), e.getMessage());
         }
     }
 
@@ -287,7 +287,7 @@ public class LegacyDataMigrator {
                     skippedCount++;
                     log.warn(
                             "Skipping malformed legacy history record in {}: {}",
-                            file,
+                            file.getName(),
                             e.getMessage());
                 }
             }
@@ -304,13 +304,13 @@ public class LegacyDataMigrator {
             log.info(
                     "Migrated {} history items from legacy file {} ({} already present, {} invalid records skipped{})",
                     outcome.insertedHistory(),
-                    file,
+                    file.getName(),
                     outcome.skippedHistory(),
                     skippedCount,
                     outcome.sourceAlreadyProcessed() ? ", source was already processed" : "");
             renameToMigrated(file);
         } catch (IOException | RuntimeException e) {
-            log.warn("Failed to parse legacy history file {}: {}", file, e.getMessage());
+            log.warn("Failed to parse legacy history file {}: {}", file.getName(), e.getMessage());
         }
     }
 
@@ -339,11 +339,12 @@ public class LegacyDataMigrator {
                 log.info("Migrated legacy window geometry: [{}, {}, {}, {}]", x, y, width, height);
             } else {
                 log.warn(
-                        "Legacy geometry file {} has no x/y/width/height; nothing to import", file);
+                        "Legacy geometry file {} has no x/y/width/height; nothing to import",
+                        file.getName());
             }
             renameToMigrated(file);
         } catch (IOException | RuntimeException e) {
-            log.warn("Failed to parse legacy geometry file {}: {}", file, e.getMessage());
+            log.warn("Failed to parse legacy geometry file {}: {}", file.getName(), e.getMessage());
         }
     }
 
@@ -377,7 +378,7 @@ public class LegacyDataMigrator {
             log.info("Migrated legacy user settings: theme={}, alwaysOnTop={}", theme, alwaysOnTop);
             renameToMigrated(file);
         } catch (IOException | RuntimeException e) {
-            log.warn("Failed to parse legacy settings file {}: {}", file, e.getMessage());
+            log.warn("Failed to parse legacy settings file {}: {}", file.getName(), e.getMessage());
         }
     }
 
@@ -386,7 +387,7 @@ public class LegacyDataMigrator {
         if (!legacyImportRepository.isSourceProcessed(kind, sourceHash)) {
             return false;
         }
-        log.info("Legacy {} source {} was already imported; skipping", kind, file);
+        log.info("Legacy {} source {} was already imported; skipping", kind, file.getName());
         renameToMigrated(file);
         return true;
     }
@@ -407,9 +408,9 @@ public class LegacyDataMigrator {
                 suffix++;
             }
             Files.move(source, target);
-            log.debug("Renamed {} to {}", source, target);
+            log.debug("Renamed {} to {}", source.getFileName(), target.getFileName());
         } catch (IOException e) {
-            log.warn("Could not rename migrated file {}: {}", file, e.getMessage());
+            log.warn("Could not rename migrated file {}: {}", file.getName(), e.getMessage());
         }
     }
 
