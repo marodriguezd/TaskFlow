@@ -70,23 +70,17 @@ public class LegacyDataMigrator {
 
     private final Path dataDirectory;
     private final Path legacyHomeDirectory;
-    private final TaskRepository taskRepository;
-    private final HistoryRepository historyRepository;
     private final PreferenceRepository preferenceRepository;
     private final LegacyImportRepository legacyImportRepository;
     private final ZoneId zone;
 
     public LegacyDataMigrator(
             Path dataDirectory,
-            TaskRepository taskRepository,
-            HistoryRepository historyRepository,
             PreferenceRepository preferenceRepository,
             LegacyImportRepository legacyImportRepository) {
         this(
                 dataDirectory,
                 Paths.get(System.getProperty("user.home")),
-                taskRepository,
-                historyRepository,
                 preferenceRepository,
                 legacyImportRepository,
                 ZoneId.systemDefault());
@@ -96,15 +90,11 @@ public class LegacyDataMigrator {
     LegacyDataMigrator(
             Path dataDirectory,
             Path legacyHomeDirectory,
-            TaskRepository taskRepository,
-            HistoryRepository historyRepository,
             PreferenceRepository preferenceRepository,
             LegacyImportRepository legacyImportRepository,
             ZoneId zone) {
         this.dataDirectory = dataDirectory;
         this.legacyHomeDirectory = legacyHomeDirectory;
-        this.taskRepository = taskRepository;
-        this.historyRepository = historyRepository;
         this.preferenceRepository = preferenceRepository;
         this.legacyImportRepository = legacyImportRepository;
         this.zone = zone;

@@ -62,8 +62,6 @@ public class TaskFlowApp extends Application {
             LegacyDataMigrator migrator =
                     new LegacyDataMigrator(
                             platformService.getDataDirectory(),
-                            taskRepository,
-                            historyRepository,
                             preferenceRepository,
                             legacyImportRepository);
             migrator.migrateIfNecessary();
