@@ -110,7 +110,7 @@ public class SqliteHistoryRepository implements HistoryRepository {
                 }
             }
         } catch (SQLException e) {
-            log.error("Error inserting history item: {}", item, e);
+            log.error("Error inserting history item (eventType={})", item.eventType(), e);
             throw new PersistenceException("Could not insert history item", e);
         }
     }

@@ -172,8 +172,8 @@ public class DatabaseManager implements AutoCloseable {
             log.error(
                     "Database at {} could not be opened and was quarantined to {}; starting with"
                             + " a new empty database",
-                    dbPath,
-                    quarantined.get(),
+                    dbPath.getFileName(),
+                    quarantined.get().getFileName(),
                     failure);
             DatabaseManager fresh = new DatabaseManager(dbPath);
             fresh.quarantinedDatabaseFile = quarantined.get();
@@ -201,12 +201,15 @@ public class DatabaseManager implements AutoCloseable {
         try {
             moveDatabaseFile(dbPath, target);
         } catch (IOException e) {
-            log.error("Could not quarantine unreadable database {}", dbPath, e);
+            log.error("Could not quarantine unreadable database {}", dbPath.getFileName(), e);
             return Optional.empty();
         }
         moveSidecar(dbPath.resolveSibling(fileName + "-wal"), Path.of(target + "-wal"));
         moveSidecar(dbPath.resolveSibling(fileName + "-shm"), Path.of(target + "-shm"));
-        log.error("Quarantined unreadable database {} to {}", dbPath, target);
+        log.error(
+                "Quarantined unreadable database {} to {}",
+                dbPath.getFileName(),
+                target.getFileName());
         return Optional.of(target);
     }
 
@@ -263,7 +266,10 @@ public class DatabaseManager implements AutoCloseable {
                 Files.copy(sidecar, copy);
                 preserved.put(sidecar, copy);
             } catch (IOException e) {
-                log.warn("Could not preserve database sidecar {} before closing", sidecar, e);
+                log.warn(
+                        "Could not preserve database sidecar {} before closing",
+                        sidecar.getFileName(),
+                        e);
             }
         }
         return preserved;
@@ -285,8 +291,8 @@ public class DatabaseManager implements AutoCloseable {
                         log.warn(
                                 "Could not restore database sidecar {} from {}; the preserved"
                                         + " copy is kept",
-                                sidecar,
-                                copy,
+                                sidecar.getFileName(),
+                                copy.getFileName(),
                                 e);
                     }
                 });
@@ -305,7 +311,7 @@ public class DatabaseManager implements AutoCloseable {
             }
             Files.move(sidecar, unique);
         } catch (IOException e) {
-            log.warn("Could not quarantine database sidecar {}", sidecar, e);
+            log.warn("Could not quarantine database sidecar {}", sidecar.getFileName(), e);
         }
     }
 
@@ -348,11 +354,14 @@ public class DatabaseManager implements AutoCloseable {
             String fileName = databaseFile.getFileName().toString();
             Path backup = uniqueSibling(databaseFile, fileName + ".bak");
             Files.copy(databaseFile, backup);
-            log.info("Created pre-migration backup of schema v{} database at {}", version, backup);
+            log.info(
+                    "Created pre-migration backup of schema v{} database at {}",
+                    version,
+                    backup.getFileName());
         } catch (Exception e) {
             log.warn(
                     "Could not create pre-migration backup of {}; continuing startup without it",
-                    databaseFile,
+                    databaseFile.getFileName(),
                     e);
         }
     }
