@@ -63,6 +63,11 @@ public class TaskService {
                 });
     }
 
+    /** Applies the completion-sound preference at runtime (the header sound toggle). */
+    public void setSoundEnabled(boolean enabled) {
+        soundService.setSoundEnabled(enabled);
+    }
+
     public List<Task> getAllTasks() {
         return taskRepository.findAll();
     }

@@ -25,6 +25,7 @@ class MessagesBundleTest {
                     "header.tasks.one",
                     "header.tasks.other",
                     "tooltip.pin",
+                    "tooltip.sound",
                     "tooltip.history",
                     "tooltip.theme",
                     "tooltip.language",

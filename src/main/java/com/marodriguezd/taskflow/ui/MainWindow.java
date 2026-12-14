@@ -146,7 +146,13 @@ public class MainWindow {
         applyGlassOpacity(preferences.glassOpacity());
 
         headerView =
-                new HeaderView(stage, frameless, preferences.theme(), preferences.alwaysOnTop());
+                new HeaderView(
+                        stage,
+                        frameless,
+                        preferences.theme(),
+                        preferences.alwaysOnTop(),
+                        preferences.soundEnabled());
+        headerView.getSoundButton().setOnAction(e -> toggleSound());
         headerView.getPinButton().setOnAction(e -> toggleAlwaysOnTop());
         headerView.getHistoryButton().setOnAction(e -> openHistoryDialog());
         headerView.getThemeButton().setOnAction(e -> toggleTheme());
@@ -403,6 +409,13 @@ public class MainWindow {
     private void restoreTaskFromHistory(HistoryItem item) {
         long historyId = item.id();
         runPersistenceAndRender(() -> taskService.restoreTaskFromHistory(historyId));
+    }
+
+    private void toggleSound() {
+        boolean selected = headerView.getSoundButton().isSelected();
+        taskService.setSoundEnabled(selected);
+        preferences = preferences.withSoundEnabled(selected);
+        preferenceRepository.savePreferences(preferences);
     }
 
     private void toggleAlwaysOnTop() {
