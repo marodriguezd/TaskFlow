@@ -3,10 +3,7 @@ package com.marodriguezd.taskflow.domain;
 import java.time.Instant;
 import java.util.Objects;
 
-/**
- * Immutable domain model representing a task in TaskFlow. Utilizes Java 21 record features and
- * Math.clamp.
- */
+/** Immutable domain model representing a task in TaskFlow. */
 public record Task(
         Long id,
         String name,
