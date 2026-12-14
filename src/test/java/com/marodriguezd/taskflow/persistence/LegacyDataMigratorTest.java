@@ -64,13 +64,7 @@ class LegacyDataMigratorTest {
 
     private LegacyDataMigrator migratorInZone(ZoneId zone) {
         return new LegacyDataMigrator(
-                dataDir,
-                homeDir,
-                taskRepository,
-                historyRepository,
-                preferenceRepository,
-                legacyImportRepository,
-                zone);
+                dataDir, homeDir, preferenceRepository, legacyImportRepository, zone);
     }
 
     @Test
