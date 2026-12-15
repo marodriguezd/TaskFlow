@@ -10,7 +10,7 @@
 [![Latest release](https://img.shields.io/github/v/release/marodriguezd/TaskFlow)](https://github.com/marodriguezd/TaskFlow/releases/latest)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-[English](README.md) · [Español](README_es.md) · [Deutsch](README_de.md) · [Français](README_fr.md) · [Italiano](README_it.md) · 中文
+[English](README.md) · [Español](README_ES.md) · [Deutsch](README_DE.md) · [Français](README_FR.md) · [Italiano](README_IT.md) · 中文
 
 ## 截图
 
@@ -32,7 +32,7 @@
 - **置顶模式**——可切换的窗口置顶
 - **窗口几何持久化**——会话间记住窗口位置与尺寸
 - **旧数据迁移**——自动一次性导入旧版本 JSON 数据
-- **音频提醒**——计时器结束时可选铃声提醒（用户可替换；内置 WAV 副本可在系统媒体后端无法解码 MP3 时继续发声）
+- **音频提醒**——计时器结束时可选铃声提醒（用户可替换；内置 WAV 副本可在系统媒体后端无法解码 MP3 时继续发声）。标题栏的扬声器开关可开启或关闭它，选择会被保存
 
 ## 技术
 
@@ -199,5 +199,5 @@ TaskFlow 界面恰好支持六种语言：
 ## 开发
 
 - **格式**由 Spotless（Google Java Format，AOSP 风格）强制。提交前运行 `./gradlew spotlessApply`；`spotlessCheck` 违规会导致 CI 失败。
-- **测试**使用 JUnit 6 与 AssertJ：覆盖领域模型、服务、仓储、旧版迁移、国际化（包完整性、回退、语言检测）、计时器边界、schema 与事务行为、几何恢复与端到端流程。JaCoCo 强制最低 45% 行覆盖率。测试 headless 运行——无需显示器或 JavaFX toolkit。CI 校验打包镜像及其资源，并在三大平台启动/退出应用（Linux 使用 Xvfb）。`python3 tools/upgrade_check.py` 用真实 v1 数据库（fixture `src/test/resources/schema-v1.sql`）启动打包应用，验证升级到 v2、数据保留与 NULL 来源标记。`python3 tools/data_preservation_check.py` 记录数据库、`bell.mp3` 和哨兵任务，移除已安装包（MSI 卸载、复制的 `.app`、AppImage），并验证数据完好保留。在 Linux 上，`python3 tools/acceptance_check.py` 在私有 Xvfb 显示器、一次性配置和私有 ALSA 文件 PCM 中驱动打包应用，覆盖增删改查、计时器、历史、主题/语言/几何持久化，以及声音开启/关闭/损坏/缺失路径：播放时必须产生**非静音的采集样本**，关闭声音时必须静音；不使用你的桌面、鼠标或声卡。物理可听性和视觉质量仍需人工检查。
+- **测试**使用 JUnit 6 与 AssertJ：覆盖领域模型、服务、仓储、旧版迁移、国际化（包完整性、回退、语言检测）、计时器边界、schema 与事务行为、几何恢复与端到端流程。JaCoCo 强制最低 45% 行覆盖率。测试 headless 运行——无需显示器或 JavaFX toolkit。CI 校验打包镜像及其资源，并在三大平台启动/退出应用（Linux 使用 Xvfb）。`python3 tools/upgrade_check.py` 用真实 v1 数据库（fixture `src/test/resources/schema-v1.sql`）启动打包应用，验证升级到 v2、数据保留与 NULL 来源标记。`python3 tools/data_preservation_check.py` 记录数据库、`bell.mp3` 和哨兵任务，移除已安装包（MSI 卸载、复制的 `.app`、AppImage），并验证数据完好保留。在 Linux 上，`python3 tools/acceptance_check.py` 在私有 Xvfb 显示器、一次性配置和私有 ALSA 文件 PCM 中驱动打包应用，覆盖增删改查、计时器、历史、主题/语言/几何持久化、标题栏声音开关，以及声音开启/关闭/损坏/缺失路径：播放时必须产生**非静音的采集样本**，关闭声音时必须静音；不使用你的桌面、鼠标或声卡。物理可听性和视觉质量仍需人工检查。
 

@@ -10,7 +10,7 @@ Un task manager desktop leggero e multipiattaforma con timer in stile Pomodoro, 
 [![Latest release](https://img.shields.io/github/v/release/marodriguezd/TaskFlow)](https://github.com/marodriguezd/TaskFlow/releases/latest)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-[English](README.md) · [Español](README_es.md) · [Deutsch](README_de.md) · [Français](README_fr.md) · Italiano · [中文](README_zh.md)
+[English](README.md) · [Español](README_ES.md) · [Deutsch](README_DE.md) · [Français](README_FR.md) · Italiano · [中文](README_ZH.md)
 
 ## Screenshot
 
@@ -32,7 +32,7 @@ Un task manager desktop leggero e multipiattaforma con timer in stile Pomodoro, 
 - **Modalità sempre in primo piano** — fissaggio finestra commutabile
 - **Geometria persistente** — posizione e dimensione della finestra ricordate tra le sessioni
 - **Migrazione dati legacy** — importazione automatica una tantum dei dati JSON delle versioni precedenti
-- **Avviso sonoro** — una campana opzionale suona al completamento di un timer (sostituibile; una copia WAV inclusa mantiene il suono quando il backend multimediale di sistema non decodifica MP3)
+- **Avviso sonoro** — una campana opzionale suona al completamento di un timer (sostituibile; una copia WAV inclusa mantiene il suono quando il backend multimediale di sistema non decodifica MP3). L'interruttore con icona altoparlante nella barra superiore lo attiva o disattiva, e la scelta viene salvata
 
 ## Tecnologia
 
@@ -199,5 +199,5 @@ Dallo schema 2 il database conserva una provenienza durevole: `legacy_sources` r
 ## Sviluppo
 
 - **Formattazione** imposta con Spotless (Google Java Format, stile AOSP). Esegui `./gradlew spotlessApply` prima di committare; la CI fallisce su violazioni di `spotlessCheck`.
-- **Test** con JUnit 6 e AssertJ: coprono modello di dominio, servizi, repository, migrazione legacy, internazionalizzazione (completezza bundle, fallback, rilevamento lingua), casi limite dei timer, comportamento schema/transazioni, recupero geometria e un flusso end-to-end. JaCoCo esige una soglia minima del 45% di copertura righe. I test girano headless — senza display né toolkit JavaFX. La CI verifica l'immagine pacchettizzata e le sue risorse e avvia/chiude l'applicazione su tutte e tre le piattaforme (Xvfb su Linux). `python3 tools/upgrade_check.py` avvia l'app pacchettizzata con un database v1 reale (fixture `src/test/resources/schema-v1.sql`) e verifica l'aggiornamento a v2, la conservazione dei dati e la provenienza NULL. `python3 tools/data_preservation_check.py` registra database, `bell.mp3` e un'attività sentinella, rimuove il pacchetto installato (disinstallazione MSI, `.app` copiata, AppImage) e verifica che i dati sopravvivano intatti. Su Linux, `python3 tools/acceptance_check.py` guida l'applicazione pacchettizzata su un display Xvfb privato, con profilo usa-e-getta e un PCM ALSA su file privato: CRUD, timer, cronologia, persistenza di tema/lingua/geometria e i percorsi suono attivo/disattivo/corrotto/assente, richiedendo **campioni catturati non silenziosi** durante la riproduzione e silenzio con audio disattivato, senza usare desktop, mouse o scheda audio. L'udibilità fisica e la qualità visiva restano verifiche manuali.
+- **Test** con JUnit 6 e AssertJ: coprono modello di dominio, servizi, repository, migrazione legacy, internazionalizzazione (completezza bundle, fallback, rilevamento lingua), casi limite dei timer, comportamento schema/transazioni, recupero geometria e un flusso end-to-end. JaCoCo esige una soglia minima del 45% di copertura righe. I test girano headless — senza display né toolkit JavaFX. La CI verifica l'immagine pacchettizzata e le sue risorse e avvia/chiude l'applicazione su tutte e tre le piattaforme (Xvfb su Linux). `python3 tools/upgrade_check.py` avvia l'app pacchettizzata con un database v1 reale (fixture `src/test/resources/schema-v1.sql`) e verifica l'aggiornamento a v2, la conservazione dei dati e la provenienza NULL. `python3 tools/data_preservation_check.py` registra database, `bell.mp3` e un'attività sentinella, rimuove il pacchetto installato (disinstallazione MSI, `.app` copiata, AppImage) e verifica che i dati sopravvivano intatti. Su Linux, `python3 tools/acceptance_check.py` guida l'applicazione pacchettizzata su un display Xvfb privato, con profilo usa-e-getta e un PCM ALSA su file privato: CRUD, timer, cronologia, persistenza di tema/lingua/geometria, l'interruttore del suono nella barra superiore e i percorsi suono attivo/disattivo/corrotto/assente, richiedendo **campioni catturati non silenziosi** durante la riproduzione e silenzio con audio disattivato, senza usare desktop, mouse o scheda audio. L'udibilità fisica e la qualità visiva restano verifiche manuali.
 
