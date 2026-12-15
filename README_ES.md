@@ -10,7 +10,7 @@ Un gestor de tareas de escritorio ligero y multiplataforma con temporizadores de
 [![Latest release](https://img.shields.io/github/v/release/marodriguezd/TaskFlow)](https://github.com/marodriguezd/TaskFlow/releases/latest)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-[English](README.md) · Español · [Deutsch](README_de.md) · [Français](README_fr.md) · [Italiano](README_it.md) · [中文](README_zh.md)
+[English](README.md) · Español · [Deutsch](README_DE.md) · [Français](README_FR.md) · [Italiano](README_IT.md) · [中文](README_ZH.md)
 
 ## Capturas
 
@@ -32,7 +32,7 @@ Un gestor de tareas de escritorio ligero y multiplataforma con temporizadores de
 - **Modo siempre visible** — fijado de ventana conmutable
 - **Geometría persistente** — la posición y el tamaño de la ventana se recuerdan entre sesiones
 - **Migración de datos heredados** — importación automática y única de datos JSON de versiones anteriores
-- **Aviso sonoro** — una campana opcional suena al completar un temporizador (reemplazable por el usuario; incluye una copia WAV que mantiene el aviso cuando el backend multimedia del sistema no puede decodificar MP3)
+- **Aviso sonoro** — una campana opcional suena al completar un temporizador (reemplazable por el usuario; incluye una copia WAV que mantiene el aviso cuando el backend multimedia del sistema no puede decodificar MP3). El interruptor de altavoz de la cabecera lo activa o desactiva, y la elección se guarda
 
 ## Tecnología
 
@@ -199,5 +199,5 @@ Desde el esquema 2 la base de datos conserva procedencia duradera: `legacy_sourc
 ## Desarrollo
 
 - **Formato** impuesto con Spotless (Google Java Format, estilo AOSP). Ejecuta `./gradlew spotlessApply` antes de commitear; CI falla ante violaciones de `spotlessCheck`.
-- **Pruebas** con JUnit 6 y AssertJ: cubren el modelo de dominio, servicios, repositorios, migración heredada, internacionalización (completitud de bundles, reserva, detección de idioma), casos borde de temporizadores, comportamiento de esquema y transacciones, recuperación de geometría y un flujo end-to-end. JaCoCo exige un umbral mínimo del 45% de cobertura de líneas. Las pruebas corren headless — sin pantalla ni toolkit JavaFX. CI verifica la imagen empaquetada y sus recursos y arranca/cierra la aplicación en las tres plataformas (Xvfb en Linux). `python3 tools/upgrade_check.py` arranca la app empaquetada con una base v1 real (fixture `src/test/resources/schema-v1.sql`) y comprueba la actualización a v2, la conservación de datos y la procedencia NULL. `python3 tools/data_preservation_check.py` registra la base, `bell.mp3` y una tarea centinela, elimina el paquete instalado (desinstalación MSI, `.app` copiada, AppImage) y verifica que los datos sobreviven intactos. En Linux, `python3 tools/acceptance_check.py` ejecuta la app empaquetada en un Xvfb privado, con perfil desechable y un PCM ALSA de fichero privado: CRUD, temporizadores, historial, persistencia de tema/idioma/geometría y las rutas de sonido activado/desactivado/corrupto/ausente, exigiendo **muestras capturadas no silenciosas** al reproducir y silencio con el sonido desactivado, sin usar tu escritorio, ratón ni tarjeta de sonido. La audibilidad física y la calidad visual siguen requiriendo las comprobaciones manuales.
+- **Pruebas** con JUnit 6 y AssertJ: cubren el modelo de dominio, servicios, repositorios, migración heredada, internacionalización (completitud de bundles, reserva, detección de idioma), casos borde de temporizadores, comportamiento de esquema y transacciones, recuperación de geometría y un flujo end-to-end. JaCoCo exige un umbral mínimo del 45% de cobertura de líneas. Las pruebas corren headless — sin pantalla ni toolkit JavaFX. CI verifica la imagen empaquetada y sus recursos y arranca/cierra la aplicación en las tres plataformas (Xvfb en Linux). `python3 tools/upgrade_check.py` arranca la app empaquetada con una base v1 real (fixture `src/test/resources/schema-v1.sql`) y comprueba la actualización a v2, la conservación de datos y la procedencia NULL. `python3 tools/data_preservation_check.py` registra la base, `bell.mp3` y una tarea centinela, elimina el paquete instalado (desinstalación MSI, `.app` copiada, AppImage) y verifica que los datos sobreviven intactos. En Linux, `python3 tools/acceptance_check.py` ejecuta la app empaquetada en un Xvfb privado, con perfil desechable y un PCM ALSA de fichero privado: CRUD, temporizadores, historial, persistencia de tema/idioma/geometría, el interruptor de sonido de la cabecera y las rutas de sonido activado/desactivado/corrupto/ausente, exigiendo **muestras capturadas no silenciosas** al reproducir y silencio con el sonido desactivado, sin usar tu escritorio, ratón ni tarjeta de sonido. La audibilidad física y la calidad visual siguen requiriendo las comprobaciones manuales.
 
