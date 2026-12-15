@@ -10,7 +10,7 @@ Ein schlanker, plattformübergreifender Desktop-Taskmanager mit Timern im Pomodo
 [![Latest release](https://img.shields.io/github/v/release/marodriguezd/TaskFlow)](https://github.com/marodriguezd/TaskFlow/releases/latest)
 [![License: GPL-3.0-only](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
-[English](README.md) · [Español](README_es.md) · Deutsch · [Français](README_fr.md) · [Italiano](README_it.md) · [中文](README_zh.md)
+[English](README.md) · [Español](README_ES.md) · Deutsch · [Français](README_FR.md) · [Italiano](README_IT.md) · [中文](README_ZH.md)
 
 ## Screenshots
 
@@ -32,7 +32,7 @@ Ein schlanker, plattformübergreifender Desktop-Taskmanager mit Timern im Pomodo
 - **Immer-im-Vordergrund-Modus** — umschaltbares Fenster-Anheften
 - **Fenstergeometrie-Speicherung** — Fensterposition und -größe bleiben zwischen Sitzungen erhalten
 - **Legacy-Datenmigration** — automatischer einmaliger Import von JSON-Daten aus früheren Versionen
-- **Audio-Benachrichtigung** — beim Abschluss eines Timers ertönt optional ein Glockenton (austauschbar; eine mitgelieferte WAV-Kopie hält den Ton am Laufen, wenn das Medien-Backend des Systems kein MP3 dekodieren kann)
+- **Audio-Benachrichtigung** — beim Abschluss eines Timers ertönt optional ein Glockenton (austauschbar; eine mitgelieferte WAV-Kopie hält den Ton am Laufen, wenn das Medien-Backend des Systems kein MP3 dekodieren kann). Der Lautsprecher-Schalter in der Kopfzeile schaltet ihn ein oder aus, und die Wahl bleibt gespeichert
 
 ## Technologie
 
@@ -199,5 +199,5 @@ Seit Schema 2 speichert die Datenbank dauerhafte Herkunft: `legacy_sources` erfa
 ## Entwicklung
 
 - **Formatierung** wird mit Spotless (Google Java Format, AOSP-Stil) erzwungen. Vor dem Committen `./gradlew spotlessApply` ausführen; CI scheitert bei `spotlessCheck`-Verstößen.
-- **Tests** nutzen JUnit 6 mit AssertJ und decken Domänenmodell, Services, Repositories, Legacy-Migration, Internationalisierung (Bundle-Vollständigkeit, Fallback, Spracherkennung), Timer-Randfälle, Schema- und Transaktionsverhalten, Geometrie-Wiederherstellung und einen End-to-End-Anwendungsfluss ab. JaCoCo erzwingt eine Mindest-Zeilenabdeckung von 45 %. Tests laufen headless — kein Display oder JavaFX-Toolkit erforderlich. CI prüft das gepackte Abbild und seine Ressourcen und startet/beendet die Anwendung auf allen drei Plattformen (Xvfb unter Linux). `python3 tools/upgrade_check.py` startet die gepackte App mit einer echten v1-Datenbank (Fixture `src/test/resources/schema-v1.sql`) und prüft Upgrade auf v2, Datenerhalt und NULL-Provenienz. `python3 tools/data_preservation_check.py` erfasst Datenbank, `bell.mp3` und eine Sentinel-Aufgabe, entfernt das installierte Paket (MSI-Deinstallation, kopierte `.app`, AppImage) und prüft, dass die Daten unverändert überleben. Unter Linux treibt `python3 tools/acceptance_check.py` die gepackte Anwendung auf einem privaten Xvfb-Display mit Wegwerfprofil und einem privaten ALSA-Datei-PCM an: CRUD, Timer, Verlauf, Persistenz von Theme/Sprache/Geometrie sowie die Pfade Ton an/aus/korrupt/fehlend, mit **nicht stummen aufgezeichneten Samples** bei Wiedergabe und Stille bei deaktiviertem Ton — ohne Desktop, Maus oder Soundkarte zu verwenden. Physische Hörbarkeit und visuelle Qualität erfordern weiterhin manuelle Prüfungen.
+- **Tests** nutzen JUnit 6 mit AssertJ und decken Domänenmodell, Services, Repositories, Legacy-Migration, Internationalisierung (Bundle-Vollständigkeit, Fallback, Spracherkennung), Timer-Randfälle, Schema- und Transaktionsverhalten, Geometrie-Wiederherstellung und einen End-to-End-Anwendungsfluss ab. JaCoCo erzwingt eine Mindest-Zeilenabdeckung von 45 %. Tests laufen headless — kein Display oder JavaFX-Toolkit erforderlich. CI prüft das gepackte Abbild und seine Ressourcen und startet/beendet die Anwendung auf allen drei Plattformen (Xvfb unter Linux). `python3 tools/upgrade_check.py` startet die gepackte App mit einer echten v1-Datenbank (Fixture `src/test/resources/schema-v1.sql`) und prüft Upgrade auf v2, Datenerhalt und NULL-Provenienz. `python3 tools/data_preservation_check.py` erfasst Datenbank, `bell.mp3` und eine Sentinel-Aufgabe, entfernt das installierte Paket (MSI-Deinstallation, kopierte `.app`, AppImage) und prüft, dass die Daten unverändert überleben. Unter Linux treibt `python3 tools/acceptance_check.py` die gepackte Anwendung auf einem privaten Xvfb-Display mit Wegwerfprofil und einem privaten ALSA-Datei-PCM an: CRUD, Timer, Verlauf, Persistenz von Theme/Sprache/Geometrie, der Sound-Schalter in der Kopfzeile sowie die Pfade Ton an/aus/korrupt/fehlend, mit **nicht stummen aufgezeichneten Samples** bei Wiedergabe und Stille bei deaktiviertem Ton — ohne Desktop, Maus oder Soundkarte zu verwenden. Physische Hörbarkeit und visuelle Qualität erfordern weiterhin manuelle Prüfungen.
 
