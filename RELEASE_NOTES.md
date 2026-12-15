@@ -7,7 +7,7 @@ TaskFlow 1.1.0 refines the Liquid Glass interface and hardens the data layer und
 - **Refreshed Liquid Glass:** A new specular light layer, brighter glass borders, a unified corner-radius scale, and deeper, softer shadows across panels, cards, and dialogs on Windows, macOS, and Linux alike.
 - **Complete interaction states:** Buttons, fields, sliders, and cards now cover hover, pressed, focused, and disabled states consistently; history cards respond to hover for the first time, and the countdown timer renders in a modern monospace stack.
 - **Smoother interface:** Task operations, list rendering, and history loading run off the UI thread, so the window stays responsive even while the database is busy or locked.
-- **Safer data:** An automatic backup before every schema migration, quarantine recovery for unreadable databases, and row-count verification when restoring a backup.
+- **Safer data:** An automatic backup before every schema migration, and quarantine recovery for unreadable databases, which are renamed — never deleted — so the data can be recovered by hand.
 - **Under the hood:** One shared dialog chrome for every dialog, refreshed dependencies, and a pinned, checksum-verified AppImage build tool.
 
 ---
