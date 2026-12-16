@@ -140,7 +140,7 @@ TaskFlow läuft unter Windows, Linux und macOS. Die GitHub-Actions-Workflows (`.
 ### Releases
 
 > [!NOTE]
-> **Aktuell: [TaskFlow v1.0.0](https://github.com/marodriguezd/TaskFlow/releases/tag/v1.0.0)** — bietet Pomodoro-Timer, lokale SQLite-Persistenz, transluzentes Apple Liquid Glass-Design und native Pakete mit Java 21 für Windows (`.msi`), Linux (`.AppImage`) und macOS (`.dmg`, Apple Silicon), mit SHA-256-Prüfsummen zur Verifizierung jedes Downloads.
+> **Aktuell: [TaskFlow v1.1.0](https://github.com/marodriguezd/TaskFlow/releases/tag/v1.1.0)** — die Liquid Glass-Auffrischung: verfeinerte transluzente Oberfläche mit vollständigen Interaktionszuständen, Aufgabenoperationen außerhalb des UI-Threads, damit das Fenster nie einfriert, automatische Backups vor jeder Migration mit Quarantäne-Wiederherstellung und native Pakete mit Java 21 für Windows (`.msi`), Linux (`.AppImage`) und macOS (`.dmg`, Apple Silicon), mit SHA-256-Prüfsummen zur Verifizierung jedes Downloads.
 
 Offizielle Releases werden automatisch auf der [GitHub-Releases-Seite](https://github.com/marodriguezd/TaskFlow/releases) veröffentlicht, wenn ein `vMAJOR.MINOR.PATCH`-Tag gepusht wird (z. B. `v1.0.0`). Die Pipeline:
 
