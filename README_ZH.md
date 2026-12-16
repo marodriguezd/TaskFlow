@@ -140,7 +140,7 @@ TaskFlow 运行于 Windows、Linux 与 macOS。GitHub Actions 工作流（`.gith
 ### 发布
 
 > [!NOTE]
-> **最新：[TaskFlow v1.0.0](https://github.com/marodriguezd/TaskFlow/releases/tag/v1.0.0)**——具备番茄钟定时器、本地 SQLite 持久化、半透明 Apple Liquid Glass 设计，并为 Windows（`.msi`）、Linux（`.AppImage`）与 macOS（`.dmg`，Apple Silicon）捆绑完整 Java 21 运行时，附 SHA-256 校验和。
+> **最新：[TaskFlow v1.1.0](https://github.com/marodriguezd/TaskFlow/releases/tag/v1.1.0)**——Liquid Glass 焕新：更精致的半透明界面与完整的交互状态，任务操作脱离 UI 线程、窗口永不冻结，每次迁移前自动备份并支持隔离恢复，并为 Windows（`.msi`）、Linux（`.AppImage`）与 macOS（`.dmg`，Apple Silicon）捆绑完整 Java 21 运行时，附 SHA-256 校验和。
 
 推送 `v主.次.补丁` 标签（如 `v1.0.0`）时，官方发布自动发布于 [GitHub Releases 页面](https://github.com/marodriguezd/TaskFlow/releases)。流水线：
 
