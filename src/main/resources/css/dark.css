@@ -1,18 +1,22 @@
-/* Apple Liquid Glass Theme for TaskFlow */
+/* Liquid Glass mechanics with the Verdigris palette for TaskFlow.
+   Dark values are the ones sampled from Project Mountain's real render
+   (background #11131A, card #1A1B23, primary #A5D48B, secondary #85D7AE,
+   tertiary #FFB86A, primaryContainer #295017); text-lo is derived from the
+   sampled outline/onSurfaceVariant pair. */
 
 .root {
     -fx-bg-base: transparent;
-    -fx-bg-surface: rgba(26, 32, 54, 0.45);
-    -fx-bg-elevated: rgba(32, 40, 68, 0.70);
+    -fx-bg-surface: rgba(26, 27, 35, 0.45);
+    -fx-bg-elevated: rgba(36, 40, 43, 0.70);
     -fx-border: rgba(255, 255, 255, 0.15);
     -fx-border-light: rgba(255, 255, 255, 0.28);
     -fx-text-hi: #ffffff;
-    -fx-text-mid: #b8c0dc;
-    -fx-text-lo: #7882a6;
-    -fx-accent: #7c6af7;
-    -fx-accent-lt: #a898ff;
-    -fx-accent-muted: rgba(124, 106, 247, 0.28);
-    -fx-card-hover: rgba(42, 52, 82, 0.55);
+    -fx-text-mid: #c4c5d6;
+    -fx-text-lo: #83859a;
+    -fx-accent: #a5d48b;
+    -fx-accent-lt: #c0f0a5;
+    -fx-accent-muted: rgba(165, 212, 139, 0.28);
+    -fx-card-hover: rgba(36, 40, 43, 0.55);
 
     -fx-background-color: transparent;
 }
@@ -20,10 +24,10 @@
 .main-panel {
     -fx-background-color:
         linear-gradient(to bottom, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.0) 22%),
-        radial-gradient(focus-distance 0%, center 25% 15%, radius 65%, rgba(138, 115, 255, 0.24), transparent),
-        radial-gradient(focus-distance 0%, center 80% 85%, radius 60%, rgba(0, 210, 255, 0.18), transparent),
-        linear-gradient(to bottom, rgba(24, 28, 46, 0.78) 0%, rgba(14, 16, 28, 0.84) 100%);
-    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.10) 50%, rgba(138, 115, 255, 0.28) 100%);
+        radial-gradient(focus-distance 0%, center 25% 15%, radius 65%, rgba(165, 212, 139, 0.20), transparent),
+        radial-gradient(focus-distance 0%, center 80% 85%, radius 60%, rgba(133, 215, 174, 0.16), transparent),
+        linear-gradient(to bottom, rgba(17, 19, 26, 0.88) 0%, rgba(17, 19, 26, 0.94) 100%);
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.10) 50%, rgba(165, 212, 139, 0.28) 100%);
     -fx-border-width: 1px;
 }
 
@@ -36,7 +40,7 @@
 .header-bar {
     -fx-background-color:
         linear-gradient(to bottom, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.02) 100%),
-        rgba(20, 24, 40, 0.40);
+        rgba(17, 19, 26, 0.40);
     -fx-border-color: rgba(255, 255, 255, 0.10);
     -fx-border-width: 0 0 1px 0;
 }
@@ -44,7 +48,7 @@
 .footer-bar {
     -fx-background-color:
         linear-gradient(to top, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%),
-        rgba(20, 24, 40, 0.40);
+        rgba(17, 19, 26, 0.40);
     -fx-border-color: rgba(255, 255, 255, 0.08);
     -fx-border-width: 1px 0 0 0;
 }
@@ -52,7 +56,7 @@
 .badge-count {
     -fx-background-color:
         linear-gradient(to bottom, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.03) 100%),
-        rgba(42, 50, 78, 0.50);
+        rgba(36, 40, 43, 0.50);
     -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.08) 100%);
     -fx-border-radius: 12px;
     -fx-background-radius: 12px;
@@ -65,9 +69,9 @@
 .task-card {
     -fx-background-color:
         linear-gradient(to bottom, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.01) 100%),
-        rgba(28, 34, 56, 0.48);
+        rgba(26, 27, 35, 0.48);
     -fx-border-color:
-        linear-gradient(to bottom right, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.09) 50%, rgba(140, 120, 255, 0.26) 100%);
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.48) 0%, rgba(255, 255, 255, 0.09) 50%, rgba(165, 212, 139, 0.26) 100%);
     -fx-border-width: 1px;
     -fx-border-radius: 20px;
     -fx-background-radius: 20px;
@@ -77,16 +81,16 @@
 .task-card:hover {
     -fx-background-color:
         linear-gradient(to bottom, rgba(255, 255, 255, 0.30) 0%, rgba(255, 255, 255, 0.07) 55%, rgba(255, 255, 255, 0.02) 100%),
-        rgba(38, 46, 76, 0.60);
+        rgba(36, 40, 43, 0.60);
     -fx-border-color:
-        linear-gradient(to bottom right, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.15) 50%, rgba(168, 152, 255, 0.42) 100%);
-    -fx-effect: dropshadow(gaussian, rgba(124, 106, 247, 0.38), 22, 0.12, 0, 7);
+        linear-gradient(to bottom right, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.15) 50%, rgba(192, 240, 165, 0.42) 100%);
+    -fx-effect: dropshadow(gaussian, rgba(165, 212, 139, 0.32), 22, 0.12, 0, 7);
 }
 
 .history-card {
     -fx-background-color:
         linear-gradient(to bottom, rgba(255, 255, 255, 0.17) 0%, rgba(255, 255, 255, 0.03) 55%, rgba(255, 255, 255, 0.01) 100%),
-        rgba(28, 34, 56, 0.48);
+        rgba(26, 27, 35, 0.48);
     -fx-border-color:
         linear-gradient(to bottom right, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.08) 100%);
     -fx-border-width: 1px;
@@ -99,7 +103,7 @@
 .history-card:hover {
     -fx-background-color:
         linear-gradient(to bottom, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.02) 100%),
-        rgba(38, 46, 76, 0.58);
+        rgba(36, 40, 43, 0.58);
     -fx-border-color:
         linear-gradient(to bottom right, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.12) 100%);
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.30), 16, 0.10, 0, 5);
@@ -107,9 +111,9 @@
 
 .dialog-card {
     -fx-background-color:
-        radial-gradient(focus-distance 0%, center 25% 15%, radius 65%, rgba(138, 115, 255, 0.18), transparent),
-        linear-gradient(to bottom right, rgba(32, 40, 68, 0.98) 0%, rgba(20, 24, 44, 0.98) 100%);
-    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(138, 115, 255, 0.22) 100%);
+        radial-gradient(focus-distance 0%, center 25% 15%, radius 65%, rgba(165, 212, 139, 0.16), transparent),
+        linear-gradient(to bottom right, rgba(36, 40, 43, 0.98) 0%, rgba(26, 27, 35, 0.98) 100%);
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(165, 212, 139, 0.22) 100%);
     -fx-border-width: 1px;
     -fx-border-radius: 20px;
     -fx-background-radius: 20px;
@@ -121,7 +125,7 @@
 .context-menu {
     -fx-background-color:
         linear-gradient(to bottom, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.03) 100%),
-        rgba(22, 27, 46, 0.88);
+        rgba(26, 27, 35, 0.92);
     -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.08) 100%);
     -fx-border-width: 1px;
     -fx-border-radius: 16px;

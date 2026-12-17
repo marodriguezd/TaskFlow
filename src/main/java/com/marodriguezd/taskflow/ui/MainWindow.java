@@ -443,9 +443,9 @@ public class MainWindow {
                             Locale.ROOT,
                             "-fx-background-color: "
                                     + "linear-gradient(to bottom, rgba(255, 255, 255, 0.13) 0%%, rgba(255, 255, 255, 0.0) 22%%), "
-                                    + "radial-gradient(focus-distance 0%%, center 25%% 15%%, radius 65%%, rgba(138, 115, 255, 0.24), transparent), "
-                                    + "radial-gradient(focus-distance 0%%, center 80%% 85%%, radius 60%%, rgba(0, 210, 255, 0.18), transparent), "
-                                    + "linear-gradient(to bottom, rgba(24, 28, 46, %.3f) 0%%, rgba(14, 16, 28, %.3f) 100%%);",
+                                    + "radial-gradient(focus-distance 0%%, center 25%% 15%%, radius 65%%, rgba(165, 212, 139, 0.20), transparent), "
+                                    + "radial-gradient(focus-distance 0%%, center 80%% 85%%, radius 60%%, rgba(133, 215, 174, 0.16), transparent), "
+                                    + "linear-gradient(to bottom, rgba(17, 19, 26, %.3f) 0%%, rgba(17, 19, 26, %.3f) 100%%);",
                             alphaTop,
                             alphaBottom));
         } else {
@@ -454,9 +454,9 @@ public class MainWindow {
                             Locale.ROOT,
                             "-fx-background-color: "
                                     + "linear-gradient(to bottom, rgba(255, 255, 255, 0.55) 0%%, rgba(255, 255, 255, 0.0) 22%%), "
-                                    + "radial-gradient(focus-distance 0%%, center 25%% 15%%, radius 65%%, rgba(138, 165, 255, 0.22), transparent), "
-                                    + "radial-gradient(focus-distance 0%%, center 80%% 85%%, radius 60%%, rgba(120, 210, 255, 0.18), transparent), "
-                                    + "linear-gradient(to bottom, rgba(245, 247, 252, %.3f) 0%%, rgba(235, 240, 248, %.3f) 100%%);",
+                                    + "radial-gradient(focus-distance 0%%, center 25%% 15%%, radius 65%%, rgba(165, 212, 139, 0.22), transparent), "
+                                    + "radial-gradient(focus-distance 0%%, center 80%% 85%%, radius 60%%, rgba(133, 215, 174, 0.18), transparent), "
+                                    + "linear-gradient(to bottom, rgba(244, 247, 240, %.3f) 0%%, rgba(237, 241, 232, %.3f) 100%%);",
                             alphaTop,
                             alphaBottom));
         }

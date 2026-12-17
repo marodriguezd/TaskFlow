@@ -58,7 +58,7 @@ class ProgressBarViewTest {
             baseColorField.setAccessible(true);
             Color baseColor = (Color) baseColorField.get(bar);
 
-            assertThat(baseColor).isEqualTo(Color.web("#7c6af7"));
+            assertThat(baseColor).isEqualTo(Color.web("#a5d48b"));
         }
     }
 
