@@ -362,13 +362,13 @@
 
 .icon-button:selected {
     -fx-background-color: -fx-accent-muted;
-    -fx-border-color: rgba(168, 152, 255, 0.35);
+    -fx-border-color: rgba(165, 212, 139, 0.35);
     -fx-border-width: 1px;
 }
 
 .close-button:hover {
-    -fx-background-color: rgba(255, 94, 120, 0.22);
-    -fx-border-color: rgba(255, 94, 120, 0.35);
+    -fx-background-color: rgba(255, 180, 171, 0.22);
+    -fx-border-color: rgba(255, 180, 171, 0.35);
     -fx-border-width: 1px;
 }
 
@@ -399,8 +399,8 @@
 }
 
 .card-delete-button:hover {
-    -fx-background-color: rgba(255, 94, 120, 0.22);
-    -fx-border-color: rgba(255, 94, 120, 0.35);
+    -fx-background-color: rgba(255, 180, 171, 0.22);
+    -fx-border-color: rgba(255, 180, 171, 0.35);
     -fx-border-width: 1px;
 }
 
@@ -419,7 +419,7 @@
 
 .close-button:hover .icon-svg,
 .card-delete-button:hover .icon-svg {
-    -fx-fill: #ff5e78;
+    -fx-fill: #ffb4ab;
 }
 
 .card-edit-button:hover .icon-svg {
@@ -430,8 +430,8 @@
 .btn-primary {
     -fx-background-color:
         linear-gradient(to bottom, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.05) 50%, transparent 100%),
-        linear-gradient(to bottom right, #8a78ff 0%, #6351e6 100%);
-    -fx-text-fill: #ffffff;
+        linear-gradient(to bottom right, #9ed593 0%, #8cd6a6 100%);
+    -fx-text-fill: #123802;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.15) 100%);
@@ -439,24 +439,25 @@
     -fx-background-radius: 20px;
     -fx-pref-height: 40px;
     -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(124, 106, 247, 0.50), 16, 0.20, 0, 5);
+    -fx-effect: dropshadow(gaussian, rgba(165, 212, 139, 0.50), 16, 0.20, 0, 5);
 }
 
 .btn-primary:hover {
     -fx-background-color:
         linear-gradient(to bottom, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.10) 50%, transparent 100%),
-        linear-gradient(to bottom right, #9e8eff 0%, #7260f0 100%);
-    -fx-effect: dropshadow(gaussian, rgba(124, 106, 247, 0.70), 20, 0.28, 0, 6);
+        linear-gradient(to bottom right, #a5d48b 0%, #92d59f 100%);
+    -fx-effect: dropshadow(gaussian, rgba(165, 212, 139, 0.70), 20, 0.28, 0, 6);
 }
 
 .btn-primary:pressed {
-    -fx-background-color: linear-gradient(to bottom right, #6351e6 0%, #5240d4 100%);
-    -fx-effect: dropshadow(gaussian, rgba(124, 106, 247, 0.25), 8, 0.1, 0, 2);
+    -fx-background-color: #295017;
+    -fx-text-fill: #c0f0a5;
+    -fx-effect: dropshadow(gaussian, rgba(41, 80, 23, 0.35), 8, 0.1, 0, 2);
 }
 
 .btn-primary:focused {
     -fx-border-color: rgba(255, 255, 255, 0.85);
-    -fx-effect: dropshadow(gaussian, rgba(124, 106, 247, 0.65), 18, 0.25, 0, 5);
+    -fx-effect: dropshadow(gaussian, rgba(165, 212, 139, 0.65), 18, 0.25, 0, 5);
 }
 
 .btn-primary:disabled {
@@ -481,7 +482,7 @@
 
 .text-field:focused {
     -fx-border-color: linear-gradient(to right, -fx-accent-lt, -fx-accent);
-    -fx-effect: dropshadow(gaussian, rgba(124, 106, 247, 0.30), 8, 0.1, 0, 2);
+    -fx-effect: dropshadow(gaussian, rgba(165, 212, 139, 0.30), 8, 0.1, 0, 2);
 }
 
 /* Spinner */
@@ -556,7 +557,7 @@
     -fx-background-color:
         linear-gradient(to bottom right, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%),
         -fx-bg-elevated;
-    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(124, 106, 247, 0.20) 100%);
+    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(165, 212, 139, 0.20) 100%);
     -fx-border-width: 1px;
     -fx-border-radius: 20px;
     -fx-background-radius: 20px;

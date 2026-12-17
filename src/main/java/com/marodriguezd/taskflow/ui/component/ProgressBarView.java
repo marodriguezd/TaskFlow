@@ -30,13 +30,13 @@ public class ProgressBarView extends Pane {
         String hex =
                 (priorityColorHex != null && !priorityColorHex.isBlank())
                         ? priorityColorHex
-                        : "#7c6af7";
+                        : "#a5d48b";
         Color base;
         try {
             base = Color.web(hex);
         } catch (IllegalArgumentException e) {
-            base = Color.web("#7c6af7");
-            hex = "#7c6af7";
+            base = Color.web("#a5d48b");
+            hex = "#a5d48b";
         }
         this.priorityColorHex = hex;
         this.baseColor = base;
