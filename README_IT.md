@@ -140,7 +140,7 @@ TaskFlow funziona su Windows, Linux e macOS. I workflow GitHub Actions (`.github
 ### Release
 
 > [!NOTE]
-> **Ultima: [TaskFlow v1.1.0](https://github.com/marodriguezd/TaskFlow/releases/tag/v1.1.0)** — il restyling Liquid Glass: interfaccia traslucida rifinita con stati di interazione completi, operazioni sulle attività fuori dal thread dell'interfaccia così la finestra non si blocca mai, backup automatici prima di ogni migrazione con recupero tramite quarantena e pacchetti nativi con Java 21 integrato per Windows (`.msi`), Linux (`.AppImage`) e macOS (`.dmg`, Apple Silicon), con checksum SHA-256 per verificare ogni download.
+> **Ultima: [TaskFlow v1.1.1](https://github.com/marodriguezd/TaskFlow/releases/tag/v1.1.1)** — la versione Verdigris: entrambi i temi Liquid Glass ritinteggiati con la palette della casa campionata da Project Mountain (verde morbido su ardesia profonda), un pulsante altoparlante nell’intestazione per il segnale acustico del timer e tutto il restyling 1.1.0 — stati di interazione completi, operazioni sulle attività fuori dal thread dell’interfaccia, backup automatici prima di ogni migrazione con recupero tramite quarantena — in pacchetti nativi con Java 21 integrato per Windows (`.msi`), Linux (`.AppImage`) e macOS (`.dmg`, Apple Silicon), con checksum SHA-256 per verificare ogni download.
 
 Le release ufficiali sono pubblicate automaticamente nella [pagina GitHub Releases](https://github.com/marodriguezd/TaskFlow/releases) quando viene pushato un tag `vMAGGIORE.MINORE.PATCH` (es. `v1.0.0`). La pipeline:
 
