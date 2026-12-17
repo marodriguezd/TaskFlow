@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.marodriguezd.taskflow"
-version = "1.1.0"
+version = "1.1.1"
 
 java {
     toolchain {
