@@ -1,3 +1,16 @@
+# TaskFlow v1.1.1 — Verdigris
+
+TaskFlow 1.1.1 ships the header sound toggle that landed after 1.1.0 and re-tints both Liquid Glass themes to Verdigris, the house palette sampled from Project Mountain. Tasks, timers, history, and data behave exactly as before.
+
+## Highlights
+
+- **Sound toggle:** A speaker button in the header turns the timer completion chime on or off. The choice applies immediately, persists with your other preferences, and is labelled in all six languages.
+- **Verdigris dark theme:** The dark theme now uses the palette sampled from Project Mountain's real interface — a deep slate background, soft green primary, mint secondary, and warm amber tertiary — replacing the former violet and blue accents. The primary button runs from light green to mint with dark green text, and selection, hover, and focus states follow the same family.
+- **Verdigris light theme:** The light scheme follows the same family, derived from it until a light Verdigris render can be sampled. The frosted-glass mechanics, layout, and interactions are unchanged in both themes.
+- **Corrections:** Two Italian strings were fixed: the decimal comma in the glass opacity readout and the history restore label.
+
+---
+
 # TaskFlow v1.1.0 — Liquid Glass Refresh
 
 TaskFlow 1.1.0 refines the Liquid Glass interface and hardens the data layer underneath it, with no changes to how tasks, timers, or history behave day to day.
