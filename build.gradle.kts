@@ -157,10 +157,17 @@ tasks.jar {
         )
     }
 }
-
 // ─────────────────────────────────────────────
 // Native Packaging via jpackage
 // ─────────────────────────────────────────────
+//
+// Configuration-cache discipline (skills/gradle-best-practices:
+// use_configuration_cache + avoid_provider_get_outside_task_action): the
+// packaging tasks resolve NOTHING at configuration time. Providers are
+// captured as values during configuration and only resolved (.get())
+// inside doFirst, i.e. inside the task action, and the Exec command line
+// is assembled there too. Only plain values (String, File, Boolean) and
+// providers cross into the actions — never Project, layout or tasks.
 
 // OS detection on the public Java API only (org.gradle.internal.os.OperatingSystem is an
 // internal Gradle API; skills/gradle-best-practices: do_not_use_internal_apis).
@@ -176,33 +183,37 @@ tasks.register<Exec>("jpackageImage") {
 
     val inputDir = layout.buildDirectory.dir("install/${project.name}/lib")
     val outputDir = layout.buildDirectory.dir("dist")
-    val javaHome = javaToolchains.launcherFor(java.toolchain).get().metadata.installationPath.asFile.absolutePath
-    val jpackageBin = if (isWindowsOs) "$javaHome/bin/jpackage.exe" else "$javaHome/bin/jpackage"
-
-    doFirst {
-        outputDir.get().asFile.mkdirs()
-        delete(outputDir.get().dir("TaskFlow"))
-    }
-
+    val launcher = javaToolchains.launcherFor(java.toolchain)
+    val jarFileName = tasks.jar.flatMap { it.archiveFileName }
+    val appVersion = project.version.toString()
+    // Task-local copy: referencing the script-level val from inside doFirst would
+    // capture the script object, which the configuration cache cannot serialize.
+    val winOs = isWindowsOs
     val iconPath = when {
         isWindowsOs -> file("assets/taskflow.ico").absolutePath
         isMacOs -> file("assets/taskflow.icns").absolutePath
         else -> file("assets/TaskFlow.png").absolutePath
     }
 
-    commandLine(
-        jpackageBin,
-        "--type", "app-image",
-        "--name", "TaskFlow",
-        "--app-version", project.version.toString(),
-        "--vendor", "TaskFlow",
-        "--input", inputDir.get().asFile.absolutePath,
-        "--main-jar", tasks.jar.get().archiveFileName.get(),
-        "--main-class", "com.marodriguezd.taskflow.TaskFlowLauncher",
-        "--dest", outputDir.get().asFile.absolutePath,
-        "--icon", iconPath,
-        "--java-options", "-Dfile.encoding=UTF-8"
-    )
+    doFirst {
+        val javaHome = launcher.get().metadata.installationPath.asFile.absolutePath
+        val jpackageBin = if (winOs) "$javaHome/bin/jpackage.exe" else "$javaHome/bin/jpackage"
+        outputDir.get().asFile.mkdirs()
+        outputDir.get().dir("TaskFlow").asFile.deleteRecursively()
+        commandLine(
+            jpackageBin,
+            "--type", "app-image",
+            "--name", "TaskFlow",
+            "--app-version", appVersion,
+            "--vendor", "TaskFlow",
+            "--input", inputDir.get().asFile.absolutePath,
+            "--main-jar", jarFileName.get(),
+            "--main-class", "com.marodriguezd.taskflow.TaskFlowLauncher",
+            "--dest", outputDir.get().asFile.absolutePath,
+            "--icon", iconPath,
+            "--java-options", "-Dfile.encoding=UTF-8"
+        )
+    }
 }
 
 val releaseStamp = tasks.register("releaseStamp") {
@@ -212,10 +223,11 @@ val releaseStamp = tasks.register("releaseStamp") {
     // Capture at configuration time: resolving Task.project at execution time is deprecated
     // in Gradle 9 and will fail in Gradle 10.
     val stampedVersion = project.version.toString()
+    val distDir = layout.buildDirectory.dir("dist")
     doLast {
-        val distDir = layout.buildDirectory.dir("dist").get().asFile
-        distDir.mkdirs()
-        distDir.resolve("RELEASE_VERSION").writeText(stampedVersion + "\n")
+        val distFile = distDir.get().asFile
+        distFile.mkdirs()
+        distFile.resolve("RELEASE_VERSION").writeText(stampedVersion + "\n")
         println("RELEASE_VERSION stamp written: $stampedVersion")
     }
 }
@@ -225,32 +237,39 @@ val releaseStamp = tasks.register("releaseStamp") {
 // and desktop/runtime libraries (no dpkg package integration is required).
 if (isLinuxOs) {
     val appImageStagingDir = layout.buildDirectory.dir("dist/appimage-staging")
-    val linuxJavaHome =
-            javaToolchains.launcherFor(java.toolchain).get().metadata.installationPath.asFile.absolutePath
+    val linuxInputDir = layout.buildDirectory.dir("install/${project.name}/lib")
+    val distDir = layout.buildDirectory.dir("dist")
+    val appVersion = project.version.toString()
+    val appImageScript = file("tools/build-appimage.sh").absolutePath
+    val appIcon = file("assets/TaskFlow.png").absolutePath
 
     val jpackageLinuxAppImage = tasks.register<Exec>("jpackageLinuxAppImage") {
         group = "distribution"
         description = "Builds the jpackage app image used as the source for the Linux AppImage package."
         dependsOn(tasks.installDist)
 
+        val launcher = javaToolchains.launcherFor(java.toolchain)
+        val jarFileName = tasks.jar.flatMap { it.archiveFileName }
+
         doFirst {
             appImageStagingDir.get().asFile.deleteRecursively()
             appImageStagingDir.get().asFile.mkdirs()
+            val linuxJavaHome =
+                    launcher.get().metadata.installationPath.asFile.absolutePath
+            commandLine(
+                "$linuxJavaHome/bin/jpackage",
+                "--type", "app-image",
+                "--name", "TaskFlow",
+                "--app-version", appVersion,
+                "--vendor", "TaskFlow",
+                "--input", linuxInputDir.get().asFile.absolutePath,
+                "--main-jar", jarFileName.get(),
+                "--main-class", "com.marodriguezd.taskflow.TaskFlowLauncher",
+                "--dest", appImageStagingDir.get().asFile.absolutePath,
+                "--icon", appIcon,
+                "--java-options", "-Dfile.encoding=UTF-8"
+            )
         }
-
-        commandLine(
-            "$linuxJavaHome/bin/jpackage",
-            "--type", "app-image",
-            "--name", "TaskFlow",
-            "--app-version", project.version.toString(),
-            "--vendor", "TaskFlow",
-            "--input", layout.buildDirectory.dir("install/${project.name}/lib").get().asFile.absolutePath,
-            "--main-jar", tasks.jar.get().archiveFileName.get(),
-            "--main-class", "com.marodriguezd.taskflow.TaskFlowLauncher",
-            "--dest", appImageStagingDir.get().asFile.absolutePath,
-            "--icon", file("assets/TaskFlow.png").absolutePath,
-            "--java-options", "-Dfile.encoding=UTF-8"
-        )
     }
 
     tasks.register<Exec>("jpackagePackage") {
@@ -261,20 +280,18 @@ if (isLinuxOs) {
         finalizedBy(releaseStamp)
 
         doFirst {
-            layout.buildDirectory.dir("dist").get().asFile.mkdirs()
+            distDir.get().asFile.mkdirs()
+            commandLine(
+                "bash",
+                appImageScript,
+                appImageStagingDir.get().dir("TaskFlow").asFile.absolutePath,
+                distDir
+                    .get()
+                    .asFile
+                    .resolve("TaskFlow-$appVersion-x86_64.AppImage")
+                    .absolutePath
+            )
         }
-
-        commandLine(
-            "bash",
-            file("tools/build-appimage.sh").absolutePath,
-            appImageStagingDir.get().dir("TaskFlow").asFile.absolutePath,
-            layout.buildDirectory
-                .dir("dist")
-                .get()
-                .asFile
-                .resolve("TaskFlow-${project.version}-x86_64.AppImage")
-                .absolutePath
-        )
     }
 } else {
     tasks.register<Exec>("jpackagePackage") {
@@ -285,40 +302,45 @@ if (isLinuxOs) {
 
         val inputDir = layout.buildDirectory.dir("install/${project.name}/lib")
         val outputDir = layout.buildDirectory.dir("dist")
-        val javaHome = javaToolchains.launcherFor(java.toolchain).get().metadata.installationPath.asFile.absolutePath
-        val jpackageBin = if (isWindowsOs) "$javaHome/bin/jpackage.exe" else "$javaHome/bin/jpackage"
-
-        doFirst {
-            outputDir.get().asFile.mkdirs()
-        }
-
+        val launcher = javaToolchains.launcherFor(java.toolchain)
+        val jarFileName = tasks.jar.flatMap { it.archiveFileName }
+        val appVersion = project.version.toString()
+        // Task-local copy, as in jpackageImage above: no script-object capture in doFirst.
+        val winOs = isWindowsOs
+        val licensePath = file("LICENSE").absolutePath
         val iconPath = when {
             isWindowsOs -> file("assets/taskflow.ico").absolutePath
             else -> file("assets/taskflow.icns").absolutePath
         }
 
-        val argsList = mutableListOf(
-            jpackageBin,
-            "--type", if (isWindowsOs) "msi" else "dmg",
-            "--name", "TaskFlow",
-            "--app-version", project.version.toString(),
-            "--vendor", "TaskFlow",
-            "--input", inputDir.get().asFile.absolutePath,
-            "--main-jar", tasks.jar.get().archiveFileName.get(),
-            "--main-class", "com.marodriguezd.taskflow.TaskFlowLauncher",
-            "--dest", outputDir.get().asFile.absolutePath,
-            "--icon", iconPath,
-            "--license-file", file("LICENSE").absolutePath,
-            "--java-options", "-Dfile.encoding=UTF-8"
-        )
+        doFirst {
+            val javaHome = launcher.get().metadata.installationPath.asFile.absolutePath
+            val jpackageBin = if (winOs) "$javaHome/bin/jpackage.exe" else "$javaHome/bin/jpackage"
+            outputDir.get().asFile.mkdirs()
 
-        if (isWindowsOs) {
-            argsList.addAll(listOf(
-                "--win-shortcut",
-                "--win-menu"
-            ))
+            val argsList = mutableListOf(
+                jpackageBin,
+                "--type", if (winOs) "msi" else "dmg",
+                "--name", "TaskFlow",
+                "--app-version", appVersion,
+                "--vendor", "TaskFlow",
+                "--input", inputDir.get().asFile.absolutePath,
+                "--main-jar", jarFileName.get(),
+                "--main-class", "com.marodriguezd.taskflow.TaskFlowLauncher",
+                "--dest", outputDir.get().asFile.absolutePath,
+                "--icon", iconPath,
+                "--license-file", licensePath,
+                "--java-options", "-Dfile.encoding=UTF-8"
+            )
+
+            if (winOs) {
+                argsList.addAll(listOf(
+                    "--win-shortcut",
+                    "--win-menu"
+                ))
+            }
+
+            commandLine(argsList)
         }
-
-        commandLine(argsList)
     }
 }
