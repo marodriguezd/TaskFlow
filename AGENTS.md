@@ -82,3 +82,34 @@ python3 tools/check_manual_refs.py  # manual citations alone
 - **License is GPL-3.0-only** (`LICENSE`; jar manifest `Implementation-License` in `build.gradle.kts`). Do not relicense.
 - **Work focused**: no unrelated refactors, no drive-by reformatting, no new dependencies without need; keep generated output (`build/`, `.gradle/`, `dist/`, `out/`, `tools/__pycache__/`) out of commits; do not commit or push unless the user asks.
 - **Visual correctness** of themes and dialogs is human-checked; machines only prove the app starts and behaves.
+
+## 7. The project's skill set
+
+The set under `skills/` is part of this project, not an external extra
+(provenance and pins in `skills/PROVENANCE.md`). It applies as continuous
+practice:
+
+- **Java core**: `java-development` — framework-free Java with Gradle,
+  Spotless and jlink/jpackage packaging: this project's own toolchain.
+- **Testing**: `java-junit` — JUnit 6 on Gradle 9, AssertJ/Mockito
+  discipline, JaCoCo; its guardrails restate §6 (never weaken a failing
+  test to make it pass).
+- **Build**: `gradle-best-practices` (the audit catalog for
+  `build.gradle.kts`) and `gradle-wrapper-upgrade` for deliberate
+  wrapper bumps.
+- **Documentation**: `java-docs` (Javadoc that documents only what the
+  code does), `changelog-automation` (the `RELEASE_NOTES.md` practice),
+  `architecture-decision-records`, and `avoid-ai-writing` (the fleet's
+  no-slop standard for the READMEs and release notes).
+- **Process**: `code-review-excellence` and `git-advanced-workflows` —
+  under this repo's own rules: where a skill and this manual disagree,
+  this manual wins.
+
+The JavaFX layer itself has no vendored skill: the one dedicated
+collection is unlicensed (see `skills/PROVENANCE.md`). JavaFX work
+follows this manual and the codebase's own patterns.
+
+The set is updated by re-vendoring from upstream and bumping the pin in
+`skills/PROVENANCE.md`; never edit a vendored skill in place. Local
+adaptations belong in this AGENTS.md or in a project-owned skill under
+a different name.
