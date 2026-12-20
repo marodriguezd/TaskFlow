@@ -18,3 +18,4 @@ considered and the consequences accepted.
 | ADR | Title | Status |
 |---|---|---|
 | [0001](0001-adopt-architecture-decision-records.md) | Adopt architecture decision records | Accepted |
+| [0002](0002-decompose-into-layer-modules.md) | Decompose the single project into layer modules | Accepted |

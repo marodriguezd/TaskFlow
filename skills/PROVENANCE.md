@@ -27,7 +27,7 @@ Why these three sources carry the set:
   described back to it. `java-docs` adds small, honest Javadoc
   discipline from the same source.
 - `gradle-best-practices` is the Gradle organisation's own audit
-  catalog (48 practices) for `build.gradle.kts`, current against
+  catalog (48 practices) for Gradle build scripts, current against
   Gradle 9; `gradle-wrapper-upgrade` covers deliberate wrapper bumps
   from the same source.
 - The five wshobson skills are the stack-agnostic layer that maps

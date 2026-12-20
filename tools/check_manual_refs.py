@@ -4,8 +4,8 @@ backticks in those manuals must exist in the repository.
 
 A token counts as a path citation when it contains '/', has no spaces, is not a
 URL or placeholder (no '<', '>', '$'), and either ends in a known file extension,
-ends in '/', or lives under a known top-level area (src/, tools/, .github/,
-assets/, docs/, gradle/). Tokens containing '*' are glob-expanded and must match
+ends in '/', or lives under a known area (a module's src/ tree, tools/,
+.github/, docs/, gradle/). Tokens containing '*' are glob-expanded and must match
 at least one entry. Everything else (class names, commands, versions) is ignored.
 
 Exit code 0 = every cited path exists, 1 = at least one dangling citation.
@@ -23,7 +23,10 @@ EXTENSIONS = (
     ".java", ".py", ".kts", ".yml", ".yaml", ".xml", ".properties",
     ".css", ".sql", ".md", ".sh", ".txt", ".json", ".gradle",
 )
-AREAS = ("src/", "tools/", ".github/", "assets/", "docs/", "gradle/")
+AREAS = (
+    "app/src/", "domain/src/", "persistence/src/", "service/src/", "ui/src/",
+    "util/src/", "tools/", ".github/", "docs/", "gradle/",
+)
 
 
 def gitignored_entries():

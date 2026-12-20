@@ -58,10 +58,10 @@ never task names or absolute user paths.
 
 ## Repository map
 
-- `src/main/java/com/marodriguezd/taskflow/` — application code by layer.
-- `src/main/resources/` — i18n bundles (`src/main/resources/i18n/`), themes (`src/main/resources/css/`), bundled assets, `logback.xml`.
-- `src/test/` — JUnit suite; `src/test/resources/schema-v1.sql` is the shared v1 fixture.
+- Layer modules — `util/`, `domain/`, `persistence/`, `service/`, `ui/` — each with its code under `<module>/src/main/java/com/marodriguezd/taskflow/<layer>/` and its tests beside it; `app/` wires them together (entry point, `app/src/main/resources/logback.xml`, packaging icons in `app/assets/`).
+- `ui/src/main/resources/` — i18n bundles (`ui/src/main/resources/i18n/`) and themes (`ui/src/main/resources/css/`); `service/src/main/resources/assets/` — the bundled bell sounds.
+- `persistence/src/test/resources/schema-v1.sql` — the shared v1 fixture for the upgrade tests.
 - `tools/` — Python verification tooling used by CI (smoke, upgrade, acceptance, data preservation, release validation, layering).
 - `.github/workflows/` — `ci.yml` (build & test matrix) and `release.yml` (tag-driven releases).
-- `assets/` — application icons for packaging; `docs/` — README screenshots.
+- `docs/` — README screenshots and architecture decision records (`docs/adr/`).
 - [`AGENTS.md`](AGENTS.md) — the contributor/agent manual, with every rule tied to its enforcement.
