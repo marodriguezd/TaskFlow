@@ -1,5 +1,3 @@
-import org.gradle.internal.os.OperatingSystem
-
 plugins {
     application
     java
@@ -15,10 +13,6 @@ java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(21))
     }
-}
-
-repositories {
-    mavenCentral()
 }
 
 javafx {
@@ -122,14 +116,14 @@ spotless {
 tasks.register<Exec>("verifyGuardrails") {
     group = "verification"
     description = "Deterministic source guardrails: layering, OS confinement, dialog chrome, log privacy (tools/check_guardrails.py)."
-    val python = if (OperatingSystem.current().isWindows) "python" else "python3"
+    val python = if (System.getProperty("os.name").lowercase().startsWith("windows")) "python" else "python3"
     commandLine(python, file("tools/check_guardrails.py").absolutePath)
 }
 
 tasks.register<Exec>("verifyManualRefs") {
     group = "verification"
     description = "Every repository path cited in AGENTS.md/ABOUT.md must exist (tools/check_manual_refs.py)."
-    val python = if (OperatingSystem.current().isWindows) "python" else "python3"
+    val python = if (System.getProperty("os.name").lowercase().startsWith("windows")) "python" else "python3"
     commandLine(python, file("tools/check_manual_refs.py").absolutePath)
 }
 
@@ -168,7 +162,12 @@ tasks.jar {
 // Native Packaging via jpackage
 // ─────────────────────────────────────────────
 
-val currentOs = OperatingSystem.current()
+// OS detection on the public Java API only (org.gradle.internal.os.OperatingSystem is an
+// internal Gradle API; skills/gradle-best-practices: do_not_use_internal_apis).
+val osName = System.getProperty("os.name").lowercase()
+val isWindowsOs = osName.startsWith("windows")
+val isMacOs = osName.contains("mac")
+val isLinuxOs = osName.contains("linux")
 
 tasks.register<Exec>("jpackageImage") {
     group = "distribution"
@@ -178,7 +177,7 @@ tasks.register<Exec>("jpackageImage") {
     val inputDir = layout.buildDirectory.dir("install/${project.name}/lib")
     val outputDir = layout.buildDirectory.dir("dist")
     val javaHome = javaToolchains.launcherFor(java.toolchain).get().metadata.installationPath.asFile.absolutePath
-    val jpackageBin = if (currentOs.isWindows) "$javaHome/bin/jpackage.exe" else "$javaHome/bin/jpackage"
+    val jpackageBin = if (isWindowsOs) "$javaHome/bin/jpackage.exe" else "$javaHome/bin/jpackage"
 
     doFirst {
         outputDir.get().asFile.mkdirs()
@@ -186,8 +185,8 @@ tasks.register<Exec>("jpackageImage") {
     }
 
     val iconPath = when {
-        currentOs.isWindows -> file("assets/taskflow.ico").absolutePath
-        currentOs.isMacOsX -> file("assets/taskflow.icns").absolutePath
+        isWindowsOs -> file("assets/taskflow.ico").absolutePath
+        isMacOs -> file("assets/taskflow.icns").absolutePath
         else -> file("assets/TaskFlow.png").absolutePath
     }
 
@@ -206,7 +205,7 @@ tasks.register<Exec>("jpackageImage") {
     )
 }
 
-tasks.register("releaseStamp") {
+val releaseStamp = tasks.register("releaseStamp") {
     group = "distribution"
     description =
             "Writes a RELEASE_VERSION stamp into build/dist so packaged artifacts carry verifiable provenance."
@@ -224,12 +223,12 @@ tasks.register("releaseStamp") {
 // Linux: jpackage builds a plain app image, then tools/build-appimage.sh turns
 // it into an x86_64 AppImage. The bundled runtime still relies on compatible Linux userspace
 // and desktop/runtime libraries (no dpkg package integration is required).
-if (currentOs.isLinux) {
+if (isLinuxOs) {
     val appImageStagingDir = layout.buildDirectory.dir("dist/appimage-staging")
     val linuxJavaHome =
             javaToolchains.launcherFor(java.toolchain).get().metadata.installationPath.asFile.absolutePath
 
-    tasks.register<Exec>("jpackageLinuxAppImage") {
+    val jpackageLinuxAppImage = tasks.register<Exec>("jpackageLinuxAppImage") {
         group = "distribution"
         description = "Builds the jpackage app image used as the source for the Linux AppImage package."
         dependsOn(tasks.installDist)
@@ -258,8 +257,8 @@ if (currentOs.isLinux) {
         group = "distribution"
         description = "Builds the native Linux package: a portable .AppImage with a bundled Java runtime."
         dependsOn(tasks.installDist)
-        dependsOn("jpackageLinuxAppImage")
-        finalizedBy("releaseStamp")
+        dependsOn(jpackageLinuxAppImage)
+        finalizedBy(releaseStamp)
 
         doFirst {
             layout.buildDirectory.dir("dist").get().asFile.mkdirs()
@@ -282,25 +281,25 @@ if (currentOs.isLinux) {
         group = "distribution"
         description = "Builds native package (exe/msi on Windows, dmg on macOS)."
         dependsOn(tasks.installDist)
-        finalizedBy("releaseStamp")
+        finalizedBy(releaseStamp)
 
         val inputDir = layout.buildDirectory.dir("install/${project.name}/lib")
         val outputDir = layout.buildDirectory.dir("dist")
         val javaHome = javaToolchains.launcherFor(java.toolchain).get().metadata.installationPath.asFile.absolutePath
-        val jpackageBin = if (currentOs.isWindows) "$javaHome/bin/jpackage.exe" else "$javaHome/bin/jpackage"
+        val jpackageBin = if (isWindowsOs) "$javaHome/bin/jpackage.exe" else "$javaHome/bin/jpackage"
 
         doFirst {
             outputDir.get().asFile.mkdirs()
         }
 
         val iconPath = when {
-            currentOs.isWindows -> file("assets/taskflow.ico").absolutePath
+            isWindowsOs -> file("assets/taskflow.ico").absolutePath
             else -> file("assets/taskflow.icns").absolutePath
         }
 
         val argsList = mutableListOf(
             jpackageBin,
-            "--type", if (currentOs.isWindows) "msi" else "dmg",
+            "--type", if (isWindowsOs) "msi" else "dmg",
             "--name", "TaskFlow",
             "--app-version", project.version.toString(),
             "--vendor", "TaskFlow",
@@ -313,7 +312,7 @@ if (currentOs.isLinux) {
             "--java-options", "-Dfile.encoding=UTF-8"
         )
 
-        if (currentOs.isWindows) {
+        if (isWindowsOs) {
             argsList.addAll(listOf(
                 "--win-shortcut",
                 "--win-menu"
