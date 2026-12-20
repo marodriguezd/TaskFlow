@@ -29,7 +29,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "src" / "main" / "java" / "com" / "marodriguezd" / "taskflow"
+PACKAGE = Path("com") / "marodriguezd" / "taskflow"
+MODULES = ("app", "domain", "persistence", "service", "ui", "util")
+SRC_ROOTS = [ROOT / m / "src" / "main" / "java" / PACKAGE for m in MODULES]
 
 IMPORT_RE = re.compile(r"^\s*import\s+(?:static\s+)?([\w.]+)", re.MULTILINE)
 DATABASE_MANAGER_RE = re.compile(r"\bDatabaseManager\b")
@@ -160,8 +162,8 @@ def check_layering(path, rel, text):
     return problems
 
 
-def check_file(path):
-    rel = path.relative_to(SRC)
+def check_file(path, src_root):
+    rel = path.relative_to(src_root)
     rel_posix = rel.as_posix()
     text = path.read_text(encoding="utf-8")
     problems = [f"[layering] {p}" for p in check_layering(path, rel, text)]
@@ -175,13 +177,14 @@ def check_file(path):
 
 
 def main():
-    files = sorted(SRC.rglob("*.java"))
+    files = sorted(f for root in SRC_ROOTS for f in root.rglob("*.java"))
     if not files:
-        print(f"check_guardrails: no Java sources found under {SRC}")
+        print("check_guardrails: no Java sources found under any module source root")
         return 1
     violations = []
     for f in files:
-        violations.extend(check_file(f))
+        src_root = next(r for r in SRC_ROOTS if f.is_relative_to(r))
+        violations.extend(check_file(f, src_root))
     if violations:
         print(f"check_guardrails: {len(violations)} violation(s):")
         for v in violations:

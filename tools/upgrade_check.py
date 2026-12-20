@@ -2,7 +2,7 @@
 """Verify the schema v1 -> v2 upgrade through the packaged application's startup.
 
 The checker builds a genuine version-1 database from the shared
-``src/test/resources/schema-v1.sql`` fixture (the same file ``DatabaseManagerTest``
+``persistence/src/test/resources/schema-v1.sql`` fixture (the same file ``DatabaseManagerTest``
 uses), populates it with tasks, history and preferences, places it in a disposable
 per-platform data directory, and launches the *packaged* application with its
 ``--smoke-test`` seam. It then reopens the database and asserts that:
@@ -17,7 +17,7 @@ per-platform data directory, and launches the *packaged* application with its
 Only disposable directories are used, so no real user database is ever opened.
 
 Usage:
-    python3 tools/upgrade_check.py [--image build/dist/TaskFlow]
+    python3 tools/upgrade_check.py [--image app/build/dist/TaskFlow]
                                    [--timeout 120] [--keep]
 """
 
@@ -35,7 +35,7 @@ from app_profile import ProfileError, profile_environment  # noqa: E402
 from app_smoke_test import SmokeFailure, platform_layout, run_packaged_smoke  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
-SCHEMA_V1 = REPO_ROOT / "src" / "test" / "resources" / "schema-v1.sql"
+SCHEMA_V1 = REPO_ROOT / "persistence" / "src" / "test" / "resources" / "schema-v1.sql"
 
 V1_TASKS = [
     ("Kept task", "MEDIUM", 600, 300, "2026-01-01T00:00:00Z", "2026-01-01T00:00:00Z"),

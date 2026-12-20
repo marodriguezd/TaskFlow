@@ -18,7 +18,7 @@ timer autopause, history/restore, theme, language and geometry persistence,
 always-on-top, and the enabled/disabled/corrupt/missing sound scenarios.
 
 Usage:
-    python3 tools/acceptance_check.py [--image build/dist/TaskFlow]
+    python3 tools/acceptance_check.py [--image app/build/dist/TaskFlow]
                                       [--keep] [--timeout 40]
 
 Requires Linux with Xvfb, xdotool, ImageMagick's ``import``, ``xprop``
@@ -157,14 +157,20 @@ class Acceptance:
         if self._packaged_bell is not None:
             return self._packaged_bell
         app_dir = self.image / "lib" / "app"
-        jars = sorted(app_dir.glob("taskflow-*.jar"))
-        if len(jars) != 1:
-            raise Failure(f"expected exactly one taskflow JAR in {app_dir}, found {len(jars)}")
-        try:
-            with zipfile.ZipFile(jars[0]) as archive:
-                data = archive.read("assets/bell.mp3")
-        except (KeyError, zipfile.BadZipFile) as error:
-            raise Failure(f"the packaged JAR has no readable assets/bell.mp3: {error}") from error
+        # Since the layer decomposition the bell ships inside the service
+        # module's JAR: search every packaged JAR; exactly one must carry it.
+        data = None
+        for jar in sorted(app_dir.glob("*.jar")):
+            try:
+                with zipfile.ZipFile(jar) as archive:
+                    if "assets/bell.mp3" in archive.namelist():
+                        if data is not None:
+                            raise Failure("assets/bell.mp3 found in more than one packaged JAR")
+                        data = archive.read("assets/bell.mp3")
+            except zipfile.BadZipFile:
+                continue
+        if data is None:
+            raise Failure("no packaged JAR has a readable assets/bell.mp3")
         target = self.root / "packaged-bell.mp3"
         target.write_bytes(data)
         self._packaged_bell = target

@@ -105,16 +105,24 @@ def verify_image(image: Path) -> None:
         if module not in javafx_jars:
             raise SmokeFailure(f"packaged JavaFX module is missing: javafx.{module}")
 
-    with zipfile.ZipFile(main_jars[0]) as archive:
-        names = set(archive.namelist())
-        missing = [entry for entry in REQUIRED_JAR_ENTRIES if entry not in names]
-        if missing:
-            raise SmokeFailure(
-                "packaged application JAR is missing resources: " + ", ".join(missing)
-            )
-        bell = archive.getinfo("assets/bell.mp3")
-        if bell.file_size <= 1_000:
-            raise SmokeFailure("packaged bell.mp3 is empty or truncated")
+    # Since the layer decomposition the resources live in the module JARs
+    # (i18n/css in the ui JAR, the bell sounds in the service JAR, the entry
+    # point in the main JAR): verify against the union of all packaged JARs,
+    # i.e. the classpath that is actually distributed.
+    names = set()
+    bell_size = None
+    for jar in jars:
+        with zipfile.ZipFile(jar) as archive:
+            names.update(archive.namelist())
+            if "assets/bell.mp3" in archive.namelist():
+                bell_size = archive.getinfo("assets/bell.mp3").file_size
+    missing = [entry for entry in REQUIRED_JAR_ENTRIES if entry not in names]
+    if missing:
+        raise SmokeFailure(
+            "packaged application JARs are missing resources: " + ", ".join(missing)
+        )
+    if bell_size is None or bell_size <= 1_000:
+        raise SmokeFailure("packaged bell.mp3 is missing, empty or truncated")
 
     print(f"Resource verification passed: {image}")
     print(f"  launcher: {launcher}")

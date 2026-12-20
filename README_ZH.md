@@ -92,7 +92,7 @@ com.marodriguezd.taskflow
 - **`persistence`** 是唯一接触 SQLite 的层，通过仓储接口暴露。
 - **`service.PlatformService`** 隔离所有操作系统相关行为（数据目录、窗口约定、默认置顶状态）。
 
-资源位于 `src/main/resources`：CSS 主题（`css/base.css`、`css/light.css`、`css/dark.css`）、翻译包（`i18n/messages*.properties`）、应用图标（`assets/`）、默认提醒音（`assets/bell.mp3`，以及供不支持 MP3 的媒体后端使用的 `assets/bell.wav` 后备）与 Logback 配置。
+资源位于各自的层模块中：CSS 主题（`css/base.css`、`css/light.css`、`css/dark.css`）与翻译包（`i18n/messages*.properties`）在 `ui/src/main/resources`，默认提醒音（`assets/bell.mp3`，以及供不支持 MP3 的媒体后端使用的 `assets/bell.wav` 后备）在 `service/src/main/resources`，应用图标（`assets/`）与 Logback 配置在 `app/src/main/resources`。
 
 ## 上手
 
@@ -180,7 +180,7 @@ TaskFlow 界面恰好支持六种语言：
 - **实时切换**——点击顶栏地球按钮选择语言；整个 UI（含任务徽标、tooltip 等打开状态）即时重绘，无需重启。
 - **按用户持久化**——选择存于 `preferences` 表（`language` 键），为与 locale 无关的 BCP 47 标记。早期版本的旧库无需迁移：首次保存时自动添加该键。
 - **首次启动检测**——首次启动从系统 locale 检测界面语言。不支持的系统语言（含葡萄牙语及其他未随附语言）回退英语；繁体中文 locale 同样回退英语，因为仅发布简体中文。
-- **确定性英语回退**——翻译位于 `src/main/resources/i18n/messages*.properties`；缺失键解析到英语基础包，到处缺失的键按原样返回（记录一次）而非崩溃。测试套件强制恰好存在这六个包且完整（键与占位符 parity）。
+- **确定性英语回退**——翻译位于 `ui/src/main/resources/i18n/messages*.properties`；缺失键解析到英语基础包，到处缺失的键按原样返回（记录一次）而非崩溃。测试套件强制恰好存在这六个包且完整（键与占位符 parity）。
 - **不翻译**——日志输出、数据库值、优先级/历史代码与内部标识保持与 locale 无关的英语，以保证数据兼容。
 
 ## 迁移
@@ -199,5 +199,5 @@ TaskFlow 界面恰好支持六种语言：
 ## 开发
 
 - **格式**由 Spotless（Google Java Format，AOSP 风格）强制。提交前运行 `./gradlew spotlessApply`；`spotlessCheck` 违规会导致 CI 失败。
-- **测试**使用 JUnit 6 与 AssertJ：覆盖领域模型、服务、仓储、旧版迁移、国际化（包完整性、回退、语言检测）、计时器边界、schema 与事务行为、几何恢复与端到端流程。JaCoCo 强制最低 45% 行覆盖率。测试 headless 运行——无需显示器或 JavaFX toolkit。CI 校验打包镜像及其资源，并在三大平台启动/退出应用（Linux 使用 Xvfb）。`python3 tools/upgrade_check.py` 用真实 v1 数据库（fixture `src/test/resources/schema-v1.sql`）启动打包应用，验证升级到 v2、数据保留与 NULL 来源标记。`python3 tools/data_preservation_check.py` 记录数据库、`bell.mp3` 和哨兵任务，移除已安装包（MSI 卸载、复制的 `.app`、AppImage），并验证数据完好保留。在 Linux 上，`python3 tools/acceptance_check.py` 在私有 Xvfb 显示器、一次性配置和私有 ALSA 文件 PCM 中驱动打包应用，覆盖增删改查、计时器、历史、主题/语言/几何持久化、标题栏声音开关，以及声音开启/关闭/损坏/缺失路径：播放时必须产生**非静音的采集样本**，关闭声音时必须静音；不使用你的桌面、鼠标或声卡。物理可听性和视觉质量仍需人工检查。
+- **测试**使用 JUnit 6 与 AssertJ：覆盖领域模型、服务、仓储、旧版迁移、国际化（包完整性、回退、语言检测）、计时器边界、schema 与事务行为、几何恢复与端到端流程。JaCoCo 强制最低 45% 行覆盖率。测试 headless 运行——无需显示器或 JavaFX toolkit。CI 校验打包镜像及其资源，并在三大平台启动/退出应用（Linux 使用 Xvfb）。`python3 tools/upgrade_check.py` 用真实 v1 数据库（fixture `persistence/src/test/resources/schema-v1.sql`）启动打包应用，验证升级到 v2、数据保留与 NULL 来源标记。`python3 tools/data_preservation_check.py` 记录数据库、`bell.mp3` 和哨兵任务，移除已安装包（MSI 卸载、复制的 `.app`、AppImage），并验证数据完好保留。在 Linux 上，`python3 tools/acceptance_check.py` 在私有 Xvfb 显示器、一次性配置和私有 ALSA 文件 PCM 中驱动打包应用，覆盖增删改查、计时器、历史、主题/语言/几何持久化、标题栏声音开关，以及声音开启/关闭/损坏/缺失路径：播放时必须产生**非静音的采集样本**，关闭声音时必须静音；不使用你的桌面、鼠标或声卡。物理可听性和视觉质量仍需人工检查。
 

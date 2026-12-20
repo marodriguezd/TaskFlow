@@ -25,42 +25,47 @@ Packaging checks (smoke/upgrade/acceptance/data-preservation) run after it in CI
 
 Java 21 + JavaFX 21.0.12 · Gradle 9.9.3 (`gradle/wrapper/gradle-wrapper.properties`) ·
 SQLite via `org.xerial:sqlite-jdbc` (WAL) · Jackson (legacy migration only) · SLF4J +
-Logback (`src/main/resources/logback.xml`) · JUnit 6 + AssertJ · Spotless 8.12.0 /
+Logback (`app/src/main/resources/logback.xml`) · JUnit 6 + AssertJ · Spotless 8.12.0 /
 Google Java Format 1.36.1 (AOSP) · `jpackage` + SHA-256-pinned `appimagetool`
 (`tools/build-appimage.sh`). Dependency, plugin and tool versions live only in
-`gradle/libs.versions.toml`; `build.gradle.kts` consumes them through the `libs`
+`gradle/libs.versions.toml`; the build scripts consume them through the `libs`
 accessors and must not repeat a version literal. Project version: `version` in
 `build.gradle.kts` (only source).
+
+The build is multi-module: the root project carries shared settings and the
+gauntlet only, and the code lives in layer modules — `util`, `domain`,
+`persistence`, `service`, `ui` — wired by project dependencies, plus `app`
+(entry point and packaging). No sources live in the root project.
 
 ## 3. Mechanized rules
 
 | Rule | Mechanism |
 | --- | --- |
-| Layering one-way: `ui` → `service` → `persistence`/`domain`; `persistence` → `domain`; SQL only in `Sqlite*` classes; `ui` never touches JDBC/`DatabaseManager`/`Sqlite*`; `domain`/`util` framework-free; `javafx` in `service` only in `SoundService` | `tools/check_guardrails.py` §A (gauntlet step 1) |
+| Layering one-way: `ui` → `service` → `persistence`/`domain`; `persistence` → `domain`; SQL only in `Sqlite*` classes; `ui` never touches JDBC/`DatabaseManager`/`Sqlite*`; `domain`/`util` framework-free; `javafx` in `service` only in `SoundService` | The module graph in `settings.gradle.kts` (project dependencies make the one-way rule a compile boundary) + `tools/check_guardrails.py` §A (gauntlet step 1) |
 | OS detection (`os.name`/`os.arch`) only in `service/PlatformService` and the `TaskFlowLauncher` entry point | `tools/check_guardrails.py` §B |
 | Stages are created only via `ui/dialog/DialogChrome` (shared stage/scene/ESC/drag) | `tools/check_guardrails.py` §C |
 | Logs never interpolate task names or full filesystem paths (a file's base name, via `File.getName()`/`Path.getFileName()`, is allowed; a task name's length is allowed) | `tools/check_guardrails.py` §D |
 | Formatting (Google Java Format, AOSP) | `spotlessCheck` in the gauntlet; `spotlessApply` fixes |
 | No compiler warnings: `-Xlint:all -Werror` (exclusions: `-processing`, `-this-escape`) | `build.gradle.kts` (`tasks.withType<JavaCompile>`) |
 | Every path cited in `AGENTS.md`/`ABOUT.md` exists | `tools/check_manual_refs.py` (gauntlet step 2) |
-| Schema census: exact tables/columns of schema v2; `user_version` = 2 | `src/test/java/com/marodriguezd/taskflow/persistence/DatabaseManagerTest.java` (`freshSchemaMatchesExactCensus`) |
-| v1 → v2 upgrade is additive, lossless; single shared fixture | `DatabaseManagerTest` + `src/test/resources/schema-v1.sql` + `tools/upgrade_check.py` in CI |
-| Legacy migration: once, non-fatal, provenance + multiset matching, `*.migrated` rename after commit | `src/test/java/com/marodriguezd/taskflow/persistence/LegacyDataMigratorTest.java` |
-| Exactly six UI languages (`en`, `es`, `de`, `fr`, `it`, `zh-Hans`); key parity across bundles | `src/test/java/com/marodriguezd/taskflow/ui/i18n/LocaleFilesTest.java`, `src/test/java/com/marodriguezd/taskflow/ui/i18n/MessagesBundleTest.java`, `src/test/java/com/marodriguezd/taskflow/ui/i18n/LanguagesTest.java` |
+| Schema census: exact tables/columns of schema v2; `user_version` = 2 | `persistence/src/test/java/com/marodriguezd/taskflow/persistence/DatabaseManagerTest.java` (`freshSchemaMatchesExactCensus`) |
+| v1 → v2 upgrade is additive, lossless; single shared fixture | `DatabaseManagerTest` + `persistence/src/test/resources/schema-v1.sql` + `tools/upgrade_check.py` in CI |
+| Legacy migration: once, non-fatal, provenance + multiset matching, `*.migrated` rename after commit | `persistence/src/test/java/com/marodriguezd/taskflow/persistence/LegacyDataMigratorTest.java` |
+| Exactly six UI languages (`en`, `es`, `de`, `fr`, `it`, `zh-Hans`); key parity across bundles | `ui/src/test/java/com/marodriguezd/taskflow/ui/i18n/LocaleFilesTest.java`, `ui/src/test/java/com/marodriguezd/taskflow/ui/i18n/MessagesBundleTest.java`, `ui/src/test/java/com/marodriguezd/taskflow/ui/i18n/LanguagesTest.java` |
 | Release contract: strict `vMAJOR.MINOR.PATCH` tag = `build.gradle.kts` version = tagged commit; notes section 125–250 words; all three platform artifacts present | `tools/release_check.py` (`--strict`, validate + release jobs), `tools/extract_release_notes.py` |
 | Packaged app actually works: resources, launch/exit, GUI/audio acceptance, data survives package removal | `tools/app_smoke_test.py`, `tools/acceptance_check.py`, `tools/data_preservation_check.py` (CI, after the gauntlet) |
 | Branch protection: 1 approval + required CI checks on `main` | GitHub repository settings (outside the repo) |
 
 ## 4. Behavioral invariants (pinned by the suite)
 
-- **Single active timer**, monotonic deadlines; expiry archives `COMPLETED` transactionally and zeroes the remaining time (task stays listed at 00:00) — `src/test/java/com/marodriguezd/taskflow/service/TimerServiceTest.java`, `src/test/java/com/marodriguezd/taskflow/EndToEndFlowTest.java`.
-- **No persistence on the JavaFX thread**: `MainWindow` single-thread executor (`taskflow-ui-persistence`), in-order `Platform.runLater`, generation-guarded renders; `HistoryDialog` loads on `taskflow-history-load`; background failures are logged — `src/test/java/com/marodriguezd/taskflow/ui/MainWindowAsyncUiTest.java`.
-- **Editing stops the timer** and rescales remaining time proportionally (expired → full new duration); durations 1–999 min; names non-empty — `src/test/java/com/marodriguezd/taskflow/service/TaskServiceTest.java`.
-- **History is move semantics**: complete/delete archive (`COMPLETED`/`DELETED`), restore creates a task and removes the history row — `TaskServiceTest.java`, `src/test/java/com/marodriguezd/taskflow/persistence/SqliteHistoryRepositoryTest.java`.
-- **Sound fallback**: undecodable user `bell.mp3` → bundled `src/main/resources/assets/bell.wav`; the user file is never overwritten — `src/test/java/com/marodriguezd/taskflow/service/SoundServiceTest.java` + captured samples in `tools/acceptance_check.py`.
+- **Single active timer**, monotonic deadlines; expiry archives `COMPLETED` transactionally and zeroes the remaining time (task stays listed at 00:00) — `service/src/test/java/com/marodriguezd/taskflow/service/TimerServiceTest.java`, `app/src/test/java/com/marodriguezd/taskflow/EndToEndFlowTest.java`.
+- **No persistence on the JavaFX thread**: `MainWindow` single-thread executor (`taskflow-ui-persistence`), in-order `Platform.runLater`, generation-guarded renders; `HistoryDialog` loads on `taskflow-history-load`; background failures are logged — `ui/src/test/java/com/marodriguezd/taskflow/ui/MainWindowAsyncUiTest.java`.
+- **Editing stops the timer** and rescales remaining time proportionally (expired → full new duration); durations 1–999 min; names non-empty — `service/src/test/java/com/marodriguezd/taskflow/service/TaskServiceTest.java`.
+- **History is move semantics**: complete/delete archive (`COMPLETED`/`DELETED`), restore creates a task and removes the history row — `TaskServiceTest.java`, `persistence/src/test/java/com/marodriguezd/taskflow/persistence/SqliteHistoryRepositoryTest.java`.
+- **Sound fallback**: undecodable user `bell.mp3` → bundled `src/main/resources/assets/bell.wav`; the user file is never overwritten — `service/src/test/java/com/marodriguezd/taskflow/service/SoundServiceTest.java` + captured samples in `tools/acceptance_check.py`.
 - **Startup safety nets**: pre-migration copy `taskflow.db.bak`; unopenable DB quarantined to `taskflow.db.corrupt-<timestamp>` (never deleted); newer schema rejected — `DatabaseManagerTest.java`.
-- **Preferences persist** (theme, always-on-top, sound, language BCP 47, glass opacity 0.40–1.00, geometry); data dir per OS via `PlatformService` — `src/test/java/com/marodriguezd/taskflow/service/PlatformServiceTest.java`, `src/test/java/com/marodriguezd/taskflow/persistence/SqlitePreferenceRepositoryTest.java`.
-- **Theme**: `ThemeManager` stacks `src/main/resources/css/base.css` + `light.css`/`dark.css` on every registered scene, live. `MainWindow.applyGlassOpacity` mirrors the panel gradient in `String.format` strings — literal `%` must be escaped as `%%` (the packaged smoke test catches violations at startup).
+- **Preferences persist** (theme, always-on-top, sound, language BCP 47, glass opacity 0.40–1.00, geometry); data dir per OS via `PlatformService` — `service/src/test/java/com/marodriguezd/taskflow/service/PlatformServiceTest.java`, `persistence/src/test/java/com/marodriguezd/taskflow/persistence/SqlitePreferenceRepositoryTest.java`.
+- **Theme**: `ThemeManager` stacks `ui/src/main/resources/css/base.css` + `light.css`/`dark.css` on every registered scene, live. `MainWindow.applyGlassOpacity` mirrors the panel gradient in `String.format` strings — literal `%` must be escaped as `%%` (the packaged smoke test catches violations at startup).
 
 ## 5. Commands
 
@@ -77,12 +82,12 @@ python3 tools/check_manual_refs.py  # manual citations alone
 ## 6. Discipline only (no machine checks these)
 
 - **Never weaken, delete, or `@Disabled` a test to make CI pass.** Fix the code; if a test is genuinely wrong, say why and change it deliberately.
-- **Never translate**: log messages, SQL, preference keys, enum names/codes, class/package names, exception messages, legacy-migrator data defaults. UI text lives only in `src/main/resources/i18n/messages.properties` and its five locale siblings.
+- **Never translate**: log messages, SQL, preference keys, enum names/codes, class/package names, exception messages, legacy-migrator data defaults. UI text lives only in `ui/src/main/resources/i18n/messages.properties` and its five locale siblings.
 - **Schema changes stay additive** (the §3 census detects any change; choosing to only add is on you): never rename/drop columns; keep `CREATE TABLE IF NOT EXISTS` idempotent.
 - **Never delete or rewrite the user's database or legacy files** as a side effect of refactoring.
 - **Docs tell the truth**: `README.md` + translations, `ABOUT.md`, `RELEASE_NOTES.md` describe only what exists; update them in the same change when a contract they describe changes — this manual included.
 - **Releases/tags are the owner's**: agents must not create, modify, delete, or retag them without an explicit owner request. Everything publishes as a **pre-release** until the owner has tested it (owner policy; since 2026-12-16 the owner's desktop tests on Linux are delegated to the agent, whose packaged-app pass counts as the test); published stable is 1.1.1 (promoted 2026-12-17 on the owner’s order after the delegated Linux render-verified pass on the packaged build), and the six READMEs advertise 1.1.1 as *Latest*. The old `1.2.x` line is history in `RELEASE_NOTES.md` — never recreate its tags.
-- **License is GPL-3.0-only** (`LICENSE`; jar manifest `Implementation-License` in `build.gradle.kts`). Do not relicense.
+- **License is GPL-3.0-only** (`LICENSE`; jar manifest `Implementation-License` in `app/build.gradle.kts`). Do not relicense.
 - **Work focused**: no unrelated refactors, no drive-by reformatting, no new dependencies without need; keep generated output (`build/`, `.gradle/`, `dist/`, `out/`, `tools/__pycache__/`) out of commits; do not commit or push unless the user asks.
 - **Visual correctness** of themes and dialogs is human-checked; machines only prove the app starts and behaves.
 
@@ -97,8 +102,8 @@ practice:
 - **Testing**: `java-junit` — JUnit 6 on Gradle 9, AssertJ/Mockito
   discipline, JaCoCo; its guardrails restate §6 (never weaken a failing
   test to make it pass).
-- **Build**: `gradle-best-practices` (the audit catalog for
-  `build.gradle.kts`) and `gradle-wrapper-upgrade` for deliberate
+- **Build**: `gradle-best-practices` (the audit catalog for the
+  build scripts) and `gradle-wrapper-upgrade` for deliberate
   wrapper bumps.
 - **Documentation**: `java-docs` (Javadoc that documents only what the
   code does), `changelog-automation` (the `RELEASE_NOTES.md` practice),

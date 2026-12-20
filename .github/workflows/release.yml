@@ -133,28 +133,28 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p release-assets
-          STAMP="$(tr -d '[:space:]' < build/dist/RELEASE_VERSION)"
+          STAMP="$(tr -d '[:space:]' < app/build/dist/RELEASE_VERSION)"
           echo "Build produced version stamp: ${STAMP}"
           case "${RUNNER_OS}" in
             Windows)
-              find build/dist -maxdepth 1 -name '*.msi' -exec cp {} release-assets/ \;
+              find app/build/dist -maxdepth 1 -name '*.msi' -exec cp {} release-assets/ \;
               EXT="msi"
               ;;
             macOS)
-              find build/dist -maxdepth 1 -name '*.dmg' -exec cp {} release-assets/ \;
+              find app/build/dist -maxdepth 1 -name '*.dmg' -exec cp {} release-assets/ \;
               EXT="dmg"
               ;;
             Linux)
-              find build/dist -maxdepth 1 -name '*.AppImage' -exec cp {} release-assets/ \;
+              find app/build/dist -maxdepth 1 -name '*.AppImage' -exec cp {} release-assets/ \;
               EXT="AppImage"
               ;;
           esac
           COUNT=$(find release-assets -type f -name "*.${EXT}" | wc -l)
           if [[ "${COUNT}" -lt 1 ]]; then
-            echo "::error::No .${EXT} package found in build/dist"
+            echo "::error::No .${EXT} package found in app/build/dist"
             exit 1
           fi
-          cp build/dist/RELEASE_VERSION release-assets/RELEASE_VERSION
+          cp app/build/dist/RELEASE_VERSION release-assets/RELEASE_VERSION
           ls -la release-assets
 
       - name: Upload platform package artifact
