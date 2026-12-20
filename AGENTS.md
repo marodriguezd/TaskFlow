@@ -21,13 +21,16 @@ full JUnit suite → JaCoCo coverage gate (≥ 45 % bundle lines). CI runs it on
 release (`.github/workflows/release.yml`). A change is done when the gauntlet is green.
 Packaging checks (smoke/upgrade/acceptance/data-preservation) run after it in CI.
 
-## 2. Stack (single source: `build.gradle.kts`)
+## 2. Stack (single source of versions: `gradle/libs.versions.toml`)
 
 Java 21 + JavaFX 21.0.12 · Gradle 9.9.3 (`gradle/wrapper/gradle-wrapper.properties`) ·
 SQLite via `org.xerial:sqlite-jdbc` (WAL) · Jackson (legacy migration only) · SLF4J +
 Logback (`src/main/resources/logback.xml`) · JUnit 6 + AssertJ · Spotless 8.12.0 /
 Google Java Format 1.36.1 (AOSP) · `jpackage` + SHA-256-pinned `appimagetool`
-(`tools/build-appimage.sh`). Project version: `version` in `build.gradle.kts` (only source).
+(`tools/build-appimage.sh`). Dependency, plugin and tool versions live only in
+`gradle/libs.versions.toml`; `build.gradle.kts` consumes them through the `libs`
+accessors and must not repeat a version literal. Project version: `version` in
+`build.gradle.kts` (only source).
 
 ## 3. Mechanized rules
 

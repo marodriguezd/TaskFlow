@@ -2,8 +2,8 @@ plugins {
     application
     java
     jacoco
-    id("org.openjfx.javafxplugin") version "0.1.0"
-    id("com.diffplug.spotless") version "8.12.0"
+    alias(libs.plugins.openjfx.javafx)
+    alias(libs.plugins.spotless)
 }
 
 group = "com.marodriguezd.taskflow"
@@ -15,27 +15,31 @@ java {
     }
 }
 
+// libs.versions.javafx is a version GROUP (the javafx-plugin version shares its
+// prefix), so the javafx version itself is reached via asProvider().
+val javafxVersion = libs.versions.javafx.asProvider().get()
+
 javafx {
-    version = "21.0.12"
+    version = javafxVersion
     modules("javafx.controls", "javafx.fxml", "javafx.media", "javafx.graphics")
 }
 
 dependencies {
     // SQLite local persistence
-    implementation("org.xerial:sqlite-jdbc:3.54.1.0")
+    implementation(libs.sqlite.jdbc)
 
     // Logging: SLF4J + Logback
-    implementation("org.slf4j:slf4j-api:2.0.20")
-    implementation("ch.qos.logback:logback-classic:1.6.6")
+    implementation(libs.slf4j.api)
+    implementation(libs.logback.classic)
 
     // Jackson for legacy JSON migration & config
-    implementation("com.fasterxml.jackson.core:jackson-databind:2.22.4")
-    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.23.0")
+    implementation(libs.jackson.databind)
+    implementation(libs.jackson.datatype.jsr310)
 
     // Testing
-    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
-    testImplementation("org.assertj:assertj-core:3.27.7")
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+    testImplementation(libs.assertj.core)
 }
 
 application {
@@ -65,7 +69,7 @@ tasks.withType<Test> {
 }
 
 jacoco {
-    toolVersion = "0.8.15"
+    toolVersion = libs.versions.jacoco.get()
 }
 
 tasks.jacocoTestReport {
@@ -99,7 +103,7 @@ tasks.named("build") {
 
 spotless {
     java {
-        googleJavaFormat("1.36.1").aosp()
+        googleJavaFormat(libs.versions.google.java.format.get()).aosp()
         removeUnusedImports()
         trimTrailingWhitespace()
         endWithNewline()
