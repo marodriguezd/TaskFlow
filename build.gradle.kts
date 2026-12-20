@@ -186,6 +186,9 @@ tasks.register<Exec>("jpackageImage") {
     val launcher = javaToolchains.launcherFor(java.toolchain)
     val jarFileName = tasks.jar.flatMap { it.archiveFileName }
     val appVersion = project.version.toString()
+    // Task-local copy: referencing the script-level val from inside doFirst would
+    // capture the script object, which the configuration cache cannot serialize.
+    val winOs = isWindowsOs
     val iconPath = when {
         isWindowsOs -> file("assets/taskflow.ico").absolutePath
         isMacOs -> file("assets/taskflow.icns").absolutePath
@@ -194,7 +197,7 @@ tasks.register<Exec>("jpackageImage") {
 
     doFirst {
         val javaHome = launcher.get().metadata.installationPath.asFile.absolutePath
-        val jpackageBin = if (isWindowsOs) "$javaHome/bin/jpackage.exe" else "$javaHome/bin/jpackage"
+        val jpackageBin = if (winOs) "$javaHome/bin/jpackage.exe" else "$javaHome/bin/jpackage"
         outputDir.get().asFile.mkdirs()
         outputDir.get().dir("TaskFlow").asFile.deleteRecursively()
         commandLine(
@@ -302,6 +305,8 @@ if (isLinuxOs) {
         val launcher = javaToolchains.launcherFor(java.toolchain)
         val jarFileName = tasks.jar.flatMap { it.archiveFileName }
         val appVersion = project.version.toString()
+        // Task-local copy, as in jpackageImage above: no script-object capture in doFirst.
+        val winOs = isWindowsOs
         val licensePath = file("LICENSE").absolutePath
         val iconPath = when {
             isWindowsOs -> file("assets/taskflow.ico").absolutePath
@@ -310,12 +315,12 @@ if (isLinuxOs) {
 
         doFirst {
             val javaHome = launcher.get().metadata.installationPath.asFile.absolutePath
-            val jpackageBin = if (isWindowsOs) "$javaHome/bin/jpackage.exe" else "$javaHome/bin/jpackage"
+            val jpackageBin = if (winOs) "$javaHome/bin/jpackage.exe" else "$javaHome/bin/jpackage"
             outputDir.get().asFile.mkdirs()
 
             val argsList = mutableListOf(
                 jpackageBin,
-                "--type", if (isWindowsOs) "msi" else "dmg",
+                "--type", if (winOs) "msi" else "dmg",
                 "--name", "TaskFlow",
                 "--app-version", appVersion,
                 "--vendor", "TaskFlow",
@@ -328,7 +333,7 @@ if (isLinuxOs) {
                 "--java-options", "-Dfile.encoding=UTF-8"
             )
 
-            if (isWindowsOs) {
+            if (winOs) {
                 argsList.addAll(listOf(
                     "--win-shortcut",
                     "--win-menu"
