@@ -47,17 +47,6 @@ class TaskCardViewTest {
     }
 
     @Test
-    @DisplayName("Countdown ticks preserve the hover highlight")
-    void tickKeepsHoverState() {
-        TaskCardView card = new TaskCardView(task(Priority.MEDIUM, 600), true);
-        card.getStyleClass().add("task-card-hover");
-
-        card.updateTask(task(Priority.MEDIUM, 599));
-
-        assertThat(card.getStyleClass()).contains("task-card-hover");
-    }
-
-    @Test
     @DisplayName("Expiry adds the expired style and revival removes it")
     void expiredStyleFollowsTaskState() {
         TaskCardView card = new TaskCardView(task(Priority.MEDIUM, 5), true);

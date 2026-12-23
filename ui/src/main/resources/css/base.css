@@ -207,24 +207,26 @@
     -fx-cursor: hand;
 }
 
-.task-card-hover,
 .task-card-expired {
     -fx-border-width: 1px;
     -fx-border-radius: 20px;
     -fx-background-radius: 20px;
 }
 
-.task-card-hover.priority-high {
+/* Card hover is the CSS :hover state, not a class toggled from mouse
+   listeners: these variants carry the priority-tinted border and shadow,
+   layered over the theme's own .task-card:hover background. */
+.task-card.priority-high:hover {
     -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.55) 0%, rgba(255, 94, 120, 0.40) 50%, rgba(255, 94, 120, 0.18) 100%);
     -fx-effect: dropshadow(gaussian, rgba(255, 94, 120, 0.25), 16, 0.1, 0, 4);
 }
 
-.task-card-hover.priority-medium {
+.task-card.priority-medium:hover {
     -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.55) 0%, rgba(255, 179, 64, 0.40) 50%, rgba(255, 179, 64, 0.18) 100%);
     -fx-effect: dropshadow(gaussian, rgba(255, 179, 64, 0.25), 16, 0.1, 0, 4);
 }
 
-.task-card-hover.priority-low {
+.task-card.priority-low:hover {
     -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.55) 0%, rgba(61, 220, 132, 0.40) 50%, rgba(61, 220, 132, 0.18) 100%);
     -fx-effect: dropshadow(gaussian, rgba(61, 220, 132, 0.25), 16, 0.1, 0, 4);
 }
@@ -238,6 +240,21 @@
 }
 
 .task-card-expired.priority-low {
+    -fx-border-color: rgba(61, 220, 132, 0.25);
+}
+
+/* Expired cards keep the muted border while hovered: without these, the
+   priority :hover rules above would repaint the border bright. The hover
+   shadow is re-asserted per theme next to its .task-card:hover rule. */
+.task-card-expired.priority-high:hover {
+    -fx-border-color: rgba(255, 94, 120, 0.25);
+}
+
+.task-card-expired.priority-medium:hover {
+    -fx-border-color: rgba(255, 179, 64, 0.25);
+}
+
+.task-card-expired.priority-low:hover {
     -fx-border-color: rgba(61, 220, 132, 0.25);
 }
 
