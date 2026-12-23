@@ -77,6 +77,31 @@ public final class Icons {
         return createSvg(INFO_PATH, size);
     }
 
+    private static final String PLAY_PATH = "M8 5v14l11-7z";
+
+    public static SVGPath play(double size) {
+        return createSvg(PLAY_PATH, size);
+    }
+
+    private static final String PAUSE_PATH = "M6 19h4V5H6v14zm8-14v14h4V5h-4z";
+
+    public static SVGPath pause(double size) {
+        return createSvg(PAUSE_PATH, size);
+    }
+
+    private static final String CHECK_PATH = "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z";
+
+    public static SVGPath check(double size) {
+        return createSvg(CHECK_PATH, size);
+    }
+
+    private static final String CLOCK_PATH =
+            "M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z";
+
+    public static SVGPath clock(double size) {
+        return createSvg(CLOCK_PATH, size);
+    }
+
     private static SVGPath createSvg(String content, double targetSize) {
         SVGPath path = new SVGPath();
         path.setContent(content);

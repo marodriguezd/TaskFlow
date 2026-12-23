@@ -20,9 +20,11 @@
 }
 
 .header-icon {
-    -fx-text-fill: -fx-accent-lt;
-    -fx-font-size: 16px;
     -fx-background-color: transparent;
+}
+
+.header-icon .icon-svg {
+    -fx-fill: -fx-accent-lt;
 }
 
 .header-title {
@@ -159,8 +161,6 @@
 }
 
 .complete-button {
-    -fx-font-size: 12px;
-    -fx-font-weight: bold;
     -fx-background-radius: 9px;
     -fx-border-radius: 9px;
     -fx-border-width: 1px;
@@ -179,21 +179,11 @@
 }
 
 .play-button {
-    -fx-font-weight: 900;
     -fx-background-radius: 13px;
     -fx-border-radius: 13px;
     -fx-border-width: 1px;
     -fx-cursor: hand;
-    -fx-padding: 0 0 0 2px;
-}
-
-.play-button-running {
-    -fx-font-size: 13px;
     -fx-padding: 0;
-}
-
-.play-button-paused {
-    -fx-font-size: 15px;
 }
 
 .play-button-expired {
@@ -201,10 +191,11 @@
     -fx-border-color: rgba(255, 255, 255, 0.15);
     -fx-border-radius: 13px;
     -fx-background-radius: 13px;
-    -fx-text-fill: -fx-text-lo;
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
     -fx-cursor: hand;
+}
+
+.play-button-expired .icon-svg {
+    -fx-fill: -fx-text-lo;
 }
 
 .task-card-expired {
@@ -304,6 +295,23 @@
         linear-gradient(to bottom, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.0) 100%),
         rgba(61, 220, 132, 0.18);
     -fx-border-color: rgba(61, 220, 132, 0.35);
+}
+
+/* The play and complete buttons carry SVG graphics, not text: their icons
+   take the same priority colors the grouped rules above give the text. */
+.complete-button.priority-high .icon-svg,
+.play-button.priority-high .icon-svg {
+    -fx-fill: #ff5e78;
+}
+
+.complete-button.priority-medium .icon-svg,
+.play-button.priority-medium .icon-svg {
+    -fx-fill: #ffb340;
+}
+
+.complete-button.priority-low .icon-svg,
+.play-button.priority-low .icon-svg {
+    -fx-fill: #3ddc84;
 }
 
 /* ScrollPane custom minimal scrollbar */

@@ -44,7 +44,8 @@ public class HeaderView extends HBox {
         setAlignment(Pos.CENTER_LEFT);
         getStyleClass().add("header-bar");
 
-        Label iconLabel = new Label("⏱");
+        Label iconLabel = new Label();
+        iconLabel.setGraphic(Icons.clock(16));
         iconLabel.getStyleClass().add("header-icon");
 
         Label titleLabel = new Label("TaskFlow");
