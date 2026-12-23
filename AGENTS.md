@@ -65,7 +65,7 @@ gauntlet only, and the code lives in layer modules — `util`, `domain`,
 - **Sound fallback**: undecodable user `bell.mp3` → bundled `src/main/resources/assets/bell.wav`; the user file is never overwritten — `service/src/test/java/com/marodriguezd/taskflow/service/SoundServiceTest.java` + captured samples in `tools/acceptance_check.py`.
 - **Startup safety nets**: pre-migration copy `taskflow.db.bak`; unopenable DB quarantined to `taskflow.db.corrupt-<timestamp>` (never deleted); newer schema rejected — `DatabaseManagerTest.java`.
 - **Preferences persist** (theme, always-on-top, sound, language BCP 47, glass opacity 0.40–1.00, geometry); data dir per OS via `PlatformService` — `service/src/test/java/com/marodriguezd/taskflow/service/PlatformServiceTest.java`, `persistence/src/test/java/com/marodriguezd/taskflow/persistence/SqlitePreferenceRepositoryTest.java`.
-- **Theme**: `ThemeManager` stacks `ui/src/main/resources/css/base.css` + `light.css`/`dark.css` on every registered scene, live. `MainWindow.applyGlassOpacity` mirrors the panel gradient in `String.format` strings — literal `%` must be escaped as `%%` (the packaged smoke test catches violations at startup).
+- **Theme**: `ThemeManager` stacks `ui/src/main/resources/css/base.css` + `light.css`/`dark.css` on every registered scene, live. the main panel's glass gradient lives only in `MainWindow.applyGlassOpacity` (its alpha is the user's glass-opacity preference, which JavaFX CSS cannot parameterize; the themes' `.main-panel` rules carry the border only) and is built with `String.format` strings — literal `%` must be escaped as `%%` (the packaged smoke test catches violations at startup).
 
 ## 5. Commands
 
