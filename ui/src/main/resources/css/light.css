@@ -87,6 +87,12 @@
     -fx-effect: dropshadow(gaussian, rgba(64, 104, 45, 0.26), 20, 0.08, 0, 6);
 }
 
+/* An expired card keeps the plain hover shadow too: the priority :hover
+   rules in base.css would otherwise swap in the priority-tinted one. */
+.task-card-expired:hover {
+    -fx-effect: dropshadow(gaussian, rgba(64, 104, 45, 0.26), 20, 0.08, 0, 6);
+}
+
 .history-card {
     -fx-background-color:
         linear-gradient(to bottom, rgba(255, 255, 255, 0.80) 0%, rgba(255, 255, 255, 0.40) 55%, rgba(255, 255, 255, 0.32) 100%),

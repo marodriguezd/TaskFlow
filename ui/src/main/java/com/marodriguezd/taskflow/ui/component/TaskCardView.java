@@ -147,8 +147,6 @@ public class TaskCardView extends HBox {
 
         inner.getChildren().addAll(row1, row2, progressBar);
         getChildren().addAll(sideBar, inner);
-
-        setupHoverEffects();
     }
 
     public Task getTask() {
@@ -172,7 +170,6 @@ public class TaskCardView extends HBox {
         updatePlayButtonStyle();
 
         if (wasExpired != task.isExpired()) {
-            // The hover class is deliberately left untouched: a countdown tick must not drop it.
             getStyleClass().remove("task-card-expired");
             if (task.isExpired()) {
                 getStyleClass().add("task-card-expired");
@@ -239,22 +236,6 @@ public class TaskCardView extends HBox {
                             "priority-" + pri.name().toLowerCase(),
                             isRunning ? "play-button-running" : "play-button-paused");
         }
-    }
-
-    private void setupHoverEffects() {
-        setOnMouseEntered(
-                e -> {
-                    if (!task.isExpired()) {
-                        getStyleClass().add("task-card-hover");
-                    }
-                });
-
-        setOnMouseExited(
-                e -> {
-                    if (!task.isExpired()) {
-                        getStyleClass().remove("task-card-hover");
-                    }
-                });
     }
 
     public void setOnPlayToggle(Consumer<Task> onPlayToggle) {
