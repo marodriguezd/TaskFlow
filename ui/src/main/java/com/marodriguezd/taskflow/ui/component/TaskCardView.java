@@ -108,7 +108,8 @@ public class TaskCardView extends HBox {
         timerLabel.setMaxWidth(Double.MAX_VALUE);
         HBox.setHgrow(timerLabel, javafx.scene.layout.Priority.ALWAYS);
 
-        doneButton = new Button("✓");
+        doneButton = new Button();
+        doneButton.setGraphic(Icons.check(12));
         doneButton.setMinSize(24, 24);
         doneButton.setMaxSize(24, 24);
         doneButton.setTooltip(new Tooltip(Messages.get("tooltip.done")));
@@ -207,34 +208,21 @@ public class TaskCardView extends HBox {
         }
         playButtonStyleState = state;
         if (task.isExpired()) {
-            playButton.setText("✓");
+            playButton.setGraphic(Icons.check(15));
             playButton.getStyleClass().remove("play-button");
             playButton
                     .getStyleClass()
-                    .removeAll(
-                            "priority-high",
-                            "priority-medium",
-                            "priority-low",
-                            "play-button-running");
-            playButton.getStyleClass().remove("play-button-paused");
+                    .removeAll("priority-high", "priority-medium", "priority-low");
             playButton.getStyleClass().add("play-button-expired");
         } else {
-            playButton.setText(isRunning ? "❚❚" : "▶");
+            playButton.setGraphic(isRunning ? Icons.pause(13) : Icons.play(15));
             playButton.getStyleClass().remove("play-button-expired");
             playButton
                     .getStyleClass()
-                    .removeAll(
-                            "priority-high",
-                            "priority-medium",
-                            "priority-low",
-                            "play-button-running",
-                            "play-button-paused");
+                    .removeAll("priority-high", "priority-medium", "priority-low");
             playButton
                     .getStyleClass()
-                    .addAll(
-                            "play-button",
-                            "priority-" + pri.name().toLowerCase(),
-                            isRunning ? "play-button-running" : "play-button-paused");
+                    .addAll("play-button", "priority-" + pri.name().toLowerCase());
         }
     }
 
