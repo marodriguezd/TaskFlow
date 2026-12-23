@@ -65,6 +65,13 @@
     -fx-pref-height: 32px;
 }
 
+/* The dialog confirm is shorter than the footer primary (32px vs 40px), so it
+   takes a smaller squircle radius than .btn-primary's 14px. */
+.btn-primary.dialog-confirm-small {
+    -fx-border-radius: 12px;
+    -fx-background-radius: 12px;
+}
+
 .history-dialog-title {
     -fx-text-fill: -fx-text-hi;
     -fx-font-size: 17px;
@@ -154,8 +161,8 @@
 .complete-button {
     -fx-font-size: 12px;
     -fx-font-weight: bold;
-    -fx-background-radius: 14px;
-    -fx-border-radius: 14px;
+    -fx-background-radius: 9px;
+    -fx-border-radius: 9px;
     -fx-border-width: 1px;
     -fx-cursor: hand;
     -fx-padding: 0;
@@ -173,8 +180,8 @@
 
 .play-button {
     -fx-font-weight: 900;
-    -fx-background-radius: 18px;
-    -fx-border-radius: 18px;
+    -fx-background-radius: 13px;
+    -fx-border-radius: 13px;
     -fx-border-width: 1px;
     -fx-cursor: hand;
     -fx-padding: 0 0 0 2px;
@@ -192,8 +199,8 @@
 .play-button-expired {
     -fx-background-color: rgba(255, 255, 255, 0.08);
     -fx-border-color: rgba(255, 255, 255, 0.15);
-    -fx-border-radius: 18px;
-    -fx-background-radius: 18px;
+    -fx-border-radius: 13px;
+    -fx-background-radius: 13px;
     -fx-text-fill: -fx-text-lo;
     -fx-font-size: 14px;
     -fx-font-weight: bold;
@@ -332,8 +339,8 @@
 /* Icon Buttons (Header actions) */
 .icon-button {
     -fx-background-color: transparent;
-    -fx-background-radius: 14px;
-    -fx-border-radius: 14px;
+    -fx-background-radius: 10px;
+    -fx-border-radius: 10px;
     -fx-min-width: 28px;
     -fx-min-height: 28px;
     -fx-max-width: 28px;
@@ -375,8 +382,8 @@
 /* Card Action Buttons (Edit / Delete) */
 .card-action-button {
     -fx-background-color: transparent;
-    -fx-background-radius: 12px;
-    -fx-border-radius: 12px;
+    -fx-background-radius: 8px;
+    -fx-border-radius: 8px;
     -fx-min-width: 24px;
     -fx-min-height: 24px;
     -fx-max-width: 24px;
@@ -435,8 +442,8 @@
     -fx-font-size: 13px;
     -fx-font-weight: bold;
     -fx-border-color: linear-gradient(to bottom, rgba(255, 255, 255, 0.50) 0%, rgba(255, 255, 255, 0.15) 100%);
-    -fx-border-radius: 20px;
-    -fx-background-radius: 20px;
+    -fx-border-radius: 14px;
+    -fx-background-radius: 14px;
     -fx-pref-height: 40px;
     -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(165, 212, 139, 0.50), 16, 0.20, 0, 5);
