@@ -577,17 +577,9 @@
 }
 
 /* Dialog Backdrop & Cards */
-.dialog-card {
-    -fx-background-color:
-        linear-gradient(to bottom right, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.02) 100%),
-        -fx-bg-elevated;
-    -fx-border-color: linear-gradient(to bottom right, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.08) 50%, rgba(165, 212, 139, 0.20) 100%);
-    -fx-border-width: 1px;
-    -fx-border-radius: 20px;
-    -fx-background-radius: 20px;
-    -fx-padding: 20px;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.55), 28, 0.2, 0, 10);
-}
+/* The dialog card's recipe (background, border, geometry) lives in the theme
+   files: light.css and dark.css each define .dialog-card in full. Nothing is
+   declared here so the recipe exists exactly once per theme. */
 
 .btn-secondary {
     -fx-background-color:
