@@ -19,6 +19,11 @@ It runs, in order: source guardrails (`tools/check_guardrails.py`) → manual ci
 full JUnit suite → JaCoCo coverage gate (≥ 45 % bundle lines). CI runs it on every PR
 (`.github/workflows/ci.yml`, step “Run the gauntlet (AGENTS.md)”) and before packaging a
 release (`.github/workflows/release.yml`). A change is done when the gauntlet is green.
+Every run also leaves a timestamped phase log (start/end line per phase, in the root
+build directory): the build script's phase actions write it, and both workflows upload
+it as a CI artifact on every run, failures included, so a stopped run shows the phase
+it stopped in. The log only observes the gauntlet — the command, its checks, their
+order and the verdict are unchanged.
 Packaging checks (smoke/upgrade/acceptance/data-preservation) run after it in CI.
 
 ## 2. Stack (single source of versions: `gradle/libs.versions.toml`)

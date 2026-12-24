@@ -122,6 +122,17 @@ jobs:
       - name: Run the gauntlet (AGENTS.md)
         run: ./gradlew --no-daemon gauntlet
 
+      # The gauntlet's timestamped phase log, uploaded always: a failed run
+      # still shows the phase it stopped in.
+      - name: Upload gauntlet phase log
+        if: always()
+        # actions/upload-artifact v7.0.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: gauntlet-log-${{ runner.os }}
+          path: build/gauntlet.log
+          if-no-files-found: ignore
+
       - name: Build native package (jpackage)
         run: ./gradlew --no-daemon jpackagePackage
         env:

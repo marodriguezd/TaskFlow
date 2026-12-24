@@ -11,6 +11,41 @@ plugins {
     alias(libs.plugins.openjfx.javafx) apply false
 }
 
+// ─────────────────────────────────────────────
+// Gauntlet phase log (fleet standard, 2026-12-24): no long process is a
+// black box. Each gauntlet phase appends timestamped start/end lines to a
+// log in the root build directory; a run is alive while its last line is
+// recent, and a failed run shows the phase it stopped in. CI uploads the
+// log as an artifact on every run, including failures (both workflows).
+// The log only OBSERVES the gauntlet: the command, its checks, their order
+// and the verdict do not change. A phase task restored from the build
+// cache or up-to-date executes no actions, so it leaves no lines; the init
+// header and the gauntlet's verdict line bound every run.
+// ─────────────────────────────────────────────
+val gauntletLogFile = layout.buildDirectory.file("gauntlet.log")
+
+val gauntletLogInit = tasks.register("gauntletLogInit") {
+    group = "verification"
+    description = "Starts a fresh gauntlet phase log for this run."
+    val log = gauntletLogFile
+    doLast {
+        val file = log.get().asFile
+        file.parentFile.mkdirs()
+        file.writeText("${java.time.Instant.now()} gauntlet run started\n")
+    }
+}
+
+/** Appends timestamped start/end lines for [phase] to the gauntlet phase log. */
+fun Task.logGauntletPhase(phase: String) {
+    val log = gauntletLogFile
+    doFirst {
+        log.get().asFile.appendText("${java.time.Instant.now()} phase=$phase task=$path event=start\n")
+    }
+    doLast {
+        log.get().asFile.appendText("${java.time.Instant.now()} phase=$phase task=$path event=end\n")
+    }
+}
+
 subprojects {
     group = "com.marodriguezd.taskflow"
     version = "1.1.1"
@@ -20,6 +55,10 @@ subprojects {
             toolchain {
                 languageVersion.set(JavaLanguageVersion.of(21))
             }
+        }
+        tasks.withType<JavaCompile>().configureEach {
+            logGauntletPhase("compile")
+            dependsOn(rootProject.tasks.named("gauntletLogInit"))
         }
     }
     tasks.withType<JavaCompile> {
@@ -59,12 +98,16 @@ subprojects {
     // module applies java before spotless, so `test` exists at this point.
     pluginManager.withPlugin("com.diffplug.spotless") {
         tasks.named("spotlessCheck").configure {
+            logGauntletPhase("format")
+            dependsOn(rootProject.tasks.named("gauntletLogInit"))
             mustRunAfter(
                 rootProject.tasks.named("verifyGuardrails"),
                 rootProject.tasks.named("verifyManualRefs")
             )
         }
         tasks.named("test").configure {
+            logGauntletPhase("tests")
+            dependsOn(rootProject.tasks.named("gauntletLogInit"))
             mustRunAfter(tasks.named("spotlessCheck"))
         }
     }
@@ -82,6 +125,8 @@ tasks.register<Exec>("verifyGuardrails") {
     description = "Deterministic source guardrails: layering, OS confinement, dialog chrome, log privacy (tools/check_guardrails.py)."
     val python = if (System.getProperty("os.name").lowercase().startsWith("windows")) "python" else "python3"
     commandLine(python, file("tools/check_guardrails.py").absolutePath)
+    logGauntletPhase("guardrails")
+    dependsOn(gauntletLogInit)
 }
 
 tasks.register<Exec>("verifyManualRefs") {
@@ -89,6 +134,8 @@ tasks.register<Exec>("verifyManualRefs") {
     description = "Every repository path cited in AGENTS.md/ABOUT.md must exist (tools/check_manual_refs.py)."
     val python = if (System.getProperty("os.name").lowercase().startsWith("windows")) "python" else "python3"
     commandLine(python, file("tools/check_manual_refs.py").absolutePath)
+    logGauntletPhase("manual-refs")
+    dependsOn(gauntletLogInit)
 }
 
 // Aggregated coverage over all modules, wired from their providers: each
@@ -118,6 +165,8 @@ val jacocoAggregateCoverageVerification =
     tasks.register<JacocoCoverageVerification>("jacocoAggregateCoverageVerification") {
         group = "verification"
         description = "Aggregated JaCoCo line-coverage gate over every module (bundle >= 0.45)."
+        logGauntletPhase("coverage-gate")
+        dependsOn(gauntletLogInit)
         executionData.setFrom(jacocoAggregateReport.map { it.executionData })
         classDirectories.setFrom(jacocoAggregateReport.map { it.classDirectories })
         violationRules {
@@ -135,6 +184,10 @@ val jacocoAggregateCoverageVerification =
 tasks.register("gauntlet") {
     group = "verification"
     description = "The full verification gate (AGENTS.md): guardrails, manual refs, format, compile, tests, coverage."
+    val log = gauntletLogFile
+    doLast {
+        log.get().asFile.appendText("${java.time.Instant.now()} gauntlet verdict=passed\n")
+    }
     dependsOn(tasks.named("verifyGuardrails"), tasks.named("verifyManualRefs"))
     dependsOn(subprojects.map { it.tasks.named("spotlessCheck") })
     dependsOn(subprojects.map { it.tasks.named("test") })
