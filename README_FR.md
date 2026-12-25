@@ -31,7 +31,6 @@ Un gestionnaire de tâches de bureau léger et multiplateforme avec minuteurs de
 - **Bascule de thème** — thèmes clair et sombre avec style Apple Liquid Glass et translucidité native des fenêtres
 - **Mode toujours visible** — épinglage de fenêtre commutable
 - **Géométrie persistante** — la position et la taille de la fenêtre sont mémorisées entre sessions
-- **Migration des données héritées** — import automatique unique des données JSON des versions précédentes
 - **Notification sonore** — une cloche optionnelle retentit à la fin d'un minuteur (remplaçable ; une copie WAV intégrée maintient la sonnerie lorsque le backend multimédia du système ne sait pas décoder le MP3). Le bouton haut-parleur de l'en-tête l'active ou la coupe, et le choix est conservé
 
 ## Technologie
@@ -46,7 +45,6 @@ Un gestionnaire de tâches de bureau léger et multiplateforme avec minuteurs de
 | Style de code | Spotless avec Google Java Format |
 | Empaquetage | `jpackage` avec runtime Java 21 embarqué |
 | Journalisation | SLF4J + Logback |
-| Migration héritée | Jackson (JSON) |
 | Internationalisation | `ResourceBundle` Java (UTF-8, 6 locales) |
 
 Le pipeline CI compile, teste, vérifie le formatage et empaquette l'application sur Ubuntu, Windows et macOS.
@@ -68,7 +66,6 @@ com.marodriguezd.taskflow
 │   ├── TaskRepository / SqliteTaskRepository
 │   ├── HistoryRepository / SqliteHistoryRepository
 │   ├── PreferenceRepository / SqlitePreferenceRepository
-│   ├── LegacyDataMigrator            # Import JSON hérité → SQLite
 │   └── PersistenceException
 ├── service/              # Services applicatifs/métier
 │   ├── TaskService       # Cas d'usage et validation des tâches
@@ -185,19 +182,10 @@ L'interface TaskFlow existe en exactement six langues :
 
 ## Migration
 
-Si vous utilisiez une version précédente de TaskFlow qui stockait les données en JSON, l'application détecte les fichiers hérités au premier lancement et les importe automatiquement dans SQLite :
-
-- `taskflow_data.json` (tâches)
-- `taskflow_history.json` (historique)
-- `taskflow_geometry.json` (géométrie de fenêtre)
-- `taskflow_settings.json` (thème et préférences de fenêtre)
-
-Les fichiers hérités sont cherchés dans le répertoire de données et à la racine du home (`~/.taskflow_data.json`, `~/.taskflow_history.json`, `~/.taskflow_geometry.json`). Chaque fichier traité est renommé avec le suffixe `.migrated` (p. ex. `taskflow_data.json.migrated`) ; le contenu original est conservé comme sauvegarde. Les échecs de migration sont journalisés et n'empêchent jamais le démarrage.
-
-Depuis le schéma 2, la base conserve une provenance durable : `legacy_sources` enregistre le type de source et le SHA-256 des octets d'origine, et les lignes importées portent l'identifiant de source et une signature canonique. La source, les lignes et leur provenance sont validées dans une seule transaction, puis le fichier est renommé. Les reprises, restaurations et copies identiques ne créent donc pas de doublons. Seules les lignes importées participent à la déduplication : une ligne créée par l'application ne supprime jamais un enregistrement hérité. Les entrées identiques d'un même fichier gardent leur multiplicité et les instantanés qui se chevauchent n'importent chaque enregistrement commun qu'une fois. L'identité de l'historique utilise l'heure locale canonique du fichier, pas un instant résolu : un changement de fuseau horaire ne duplique rien et ne modifie pas l'heure stockée. `event_at` est prioritaire, puis `completed_at` ; les valeurs illisibles reçoivent une heure de secours qui n'identifie pas les enregistrements. La géométrie de la racine du home est appliquée avant celle du répertoire de données (cette dernière gagne) ; les réglages ne sont lus que dans le répertoire de données. La mise à niveau du schéma est additive et préserve toutes les données ; les lignes antérieures au schéma 2 ne sont pas étiquetées comme importées, car leur origine n'est pas démontrable.
+**Mise à niveau du schéma.** La version 2 du schéma est une mise à niveau additive : elle crée la table registre `legacy_sources` et ajoute des colonnes de provenance nullables et des index à `tasks` et `history`. Les tâches, l’historique, les préférences, la géométrie, la langue et le son existants sont préservés sans changement, et la mise à niveau est idempotente. Les lignes écrites avant la version 2 conservent une provenance `NULL`, car leur origine n’est pas démontrable. Le registre et les colonnes restent dans le schéma pour que les bases écrites par les versions antérieures continuent de fonctionner sans changement ; les versions actuelles n’importent plus les fichiers de données JSON antérieurs à la 2.0.
 
 ## Développement
 
 - **Formatage** imposé avec Spotless (Google Java Format, style AOSP). Exécutez `./gradlew spotlessApply` avant de commiter ; la CI échoue sur violations de `spotlessCheck`.
-- **Tests** avec JUnit 6 et AssertJ : couvrent le modèle de domaine, les services, les dépôts, la migration héritée, l'internationalisation (complétude des bundles, repli, détection de langue), les cas limites des minuteurs, le comportement schéma/transactions, la récupération de géométrie et un flux applicatif de bout en bout. JaCoCo exige un seuil minimum de 45 % de couverture de lignes. Les tests tournent headless — sans écran ni toolkit JavaFX. La CI vérifie l'image empaquetée et ses ressources et démarre/arrête l'application sur les trois plateformes (Xvfb sous Linux). `python3 tools/upgrade_check.py` démarre l'application empaquetée avec une vraie base v1 (fixture `persistence/src/test/resources/schema-v1.sql`) et vérifie la mise à niveau v2, la conservation des données et la provenance NULL. `python3 tools/data_preservation_check.py` enregistre la base, `bell.mp3` et une tâche sentinelle, supprime le paquet installé (désinstallation MSI, `.app` copiée, AppImage) et vérifie que les données survivent intactes. Sous Linux, `python3 tools/acceptance_check.py` pilote l'application empaquetée sur un affichage Xvfb privé, avec profil jetable et un PCM ALSA fichier privé : CRUD, minuteurs, historique, persistance du thème/de la langue/géométrie, le bouton de son de l'en-tête et les chemins son activé/désactivé/corrompu/absent, en exigeant des **échantillons capturés non silencieux** à la lecture et le silence lorsque le son est désactivé, sans utiliser votre bureau, votre souris ni votre carte son. L'audibilité physique et la qualité visuelle restent des vérifications manuelles.
+- **Tests** avec JUnit 6 et AssertJ : couvrent le modèle de domaine, les services, les dépôts, l'internationalisation (complétude des bundles, repli, détection de langue), les cas limites des minuteurs, le comportement schéma/transactions, la récupération de géométrie et un flux applicatif de bout en bout. JaCoCo exige un seuil minimum de 45 % de couverture de lignes. Les tests tournent headless — sans écran ni toolkit JavaFX. La CI vérifie l'image empaquetée et ses ressources et démarre/arrête l'application sur les trois plateformes (Xvfb sous Linux). `python3 tools/upgrade_check.py` démarre l'application empaquetée avec une vraie base v1 (fixture `persistence/src/test/resources/schema-v1.sql`) et vérifie la mise à niveau v2, la conservation des données et la provenance NULL. `python3 tools/data_preservation_check.py` enregistre la base, `bell.mp3` et une tâche sentinelle, supprime le paquet installé (désinstallation MSI, `.app` copiée, AppImage) et vérifie que les données survivent intactes. Sous Linux, `python3 tools/acceptance_check.py` pilote l'application empaquetée sur un affichage Xvfb privé, avec profil jetable et un PCM ALSA fichier privé : CRUD, minuteurs, historique, persistance du thème/de la langue/géométrie, le bouton de son de l'en-tête et les chemins son activé/désactivé/corrompu/absent, en exigeant des **échantillons capturés non silencieux** à la lecture et le silence lorsque le son est désactivé, sans utiliser votre bureau, votre souris ni votre carte son. L'audibilité physique et la qualité visuelle restent des vérifications manuelles.
 

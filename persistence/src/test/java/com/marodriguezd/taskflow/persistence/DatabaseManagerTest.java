@@ -34,7 +34,6 @@ class DatabaseManagerTest {
             assertThat(userVersion(manager)).isEqualTo(2);
             new SqliteTaskRepository(manager).count();
             new SqliteHistoryRepository(manager).count();
-            new SqliteLegacyImportRepository(manager).isSourceProcessed("tasks", "no-such-hash");
             assertThat(columnNames(manager, "tasks"))
                     .contains("legacy_source_id", "legacy_signature");
             assertThat(columnNames(manager, "history"))

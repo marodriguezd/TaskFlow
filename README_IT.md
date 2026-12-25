@@ -31,7 +31,6 @@ Un task manager desktop leggero e multipiattaforma con timer in stile Pomodoro, 
 - **Cambio tema** — temi chiaro e scuro con stile Apple Liquid Glass e traslucenza nativa delle finestre
 - **Modalità sempre in primo piano** — fissaggio finestra commutabile
 - **Geometria persistente** — posizione e dimensione della finestra ricordate tra le sessioni
-- **Migrazione dati legacy** — importazione automatica una tantum dei dati JSON delle versioni precedenti
 - **Avviso sonoro** — una campana opzionale suona al completamento di un timer (sostituibile; una copia WAV inclusa mantiene il suono quando il backend multimediale di sistema non decodifica MP3). L'interruttore con icona altoparlante nella barra superiore lo attiva o disattiva, e la scelta viene salvata
 
 ## Tecnologia
@@ -46,7 +45,6 @@ Un task manager desktop leggero e multipiattaforma con timer in stile Pomodoro, 
 | Stile codice | Spotless con Google Java Format |
 | Packaging | `jpackage` con runtime Java 21 incluso |
 | Logging | SLF4J + Logback |
-| Migrazione legacy | Jackson (JSON) |
 | Internazionalizzazione | `ResourceBundle` Java (UTF-8, 6 locale) |
 
 La pipeline CI compila, testa, verifica la formattazione e pacchettizza l'applicazione su Ubuntu, Windows e macOS.
@@ -68,7 +66,6 @@ com.marodriguezd.taskflow
 │   ├── TaskRepository / SqliteTaskRepository
 │   ├── HistoryRepository / SqliteHistoryRepository
 │   ├── PreferenceRepository / SqlitePreferenceRepository
-│   ├── LegacyDataMigrator            # Import JSON legacy → SQLite
 │   └── PersistenceException
 ├── service/              # Servizi applicativi/business
 │   ├── TaskService       # Casi d'uso e validazione attività
@@ -185,19 +182,10 @@ L'interfaccia TaskFlow esiste in esattamente sei lingue:
 
 ## Migrazione
 
-Se usavi una versione precedente di TaskFlow che salvava i dati come JSON, l'applicazione rileva i file legacy al primo avvio e li importa automaticamente in SQLite:
-
-- `taskflow_data.json` (attività)
-- `taskflow_history.json` (cronologia)
-- `taskflow_geometry.json` (geometria finestra)
-- `taskflow_settings.json` (tema e preferenze finestra)
-
-I file legacy sono cercati nella directory dati e nella radice della home (`~/.taskflow_data.json`, `~/.taskflow_history.json`, `~/.taskflow_geometry.json`). Ogni file elaborato è rinominato con suffisso `.migrated` (es. `taskflow_data.json.migrated`); il contenuto originale è conservato come backup. I fallimenti di migrazione sono loggati e non impediscono mai l'avvio dell'applicazione.
-
-Dallo schema 2 il database conserva una provenienza durevole: `legacy_sources` registra il tipo di sorgente e lo SHA-256 dei byte originali, mentre le righe importate portano l'id della sorgente e una firma canonica. Sorgente, righe e provenienza vengono confermate in un'unica transazione; solo dopo il file viene rinominato. Ripetizioni, ripristini e copie identiche non creano quindi duplicati. Solo le righe importate partecipano alla deduplicazione: una riga creata dall'applicazione non sopprime mai un record legacy. Le voci identiche dentro un file mantengono la loro molteplicità e gli snapshot sovrapposti importano ogni record condiviso una volta. L'identità della cronologia usa l'ora locale canonica del file, non un istante risolto: un cambio di fuso orario non duplica nulla e non altera l'ora salvata. `event_at` ha precedenza, poi `completed_at`; i valori illeggibili ricevono un orario di riserva che non identifica i record. La geometria dalla radice della home viene applicata prima di quella della directory dati (quest'ultima vince); le impostazioni sono lette solo dalla directory dati. L'aggiornamento dello schema è additivo e preserva tutti i dati; le righe precedenti allo schema 2 non vengono etichettate come importate perché la loro origine non è dimostrabile.
+**Aggiornamento dello schema.** La versione 2 dello schema è un aggiornamento additivo: crea la tabella registro `legacy_sources` e aggiunge colonne di provenienza nullable e indici a `tasks` e `history`. Attività, cronologia, preferenze, geometria, lingua e suono esistenti sono conservati senza modifiche, e l’aggiornamento è idempotente. Le righe scritte prima della versione 2 mantengono provenienza `NULL`, perché la loro origine non è dimostrabile. Registro e colonne restano parte dello schema, così i database scritti dalle versioni precedenti continuano a funzionare senza modifiche; le versioni attuali non importano più i file di dati JSON precedenti alla 2.0.
 
 ## Sviluppo
 
 - **Formattazione** imposta con Spotless (Google Java Format, stile AOSP). Esegui `./gradlew spotlessApply` prima di committare; la CI fallisce su violazioni di `spotlessCheck`.
-- **Test** con JUnit 6 e AssertJ: coprono modello di dominio, servizi, repository, migrazione legacy, internazionalizzazione (completezza bundle, fallback, rilevamento lingua), casi limite dei timer, comportamento schema/transazioni, recupero geometria e un flusso end-to-end. JaCoCo esige una soglia minima del 45% di copertura righe. I test girano headless — senza display né toolkit JavaFX. La CI verifica l'immagine pacchettizzata e le sue risorse e avvia/chiude l'applicazione su tutte e tre le piattaforme (Xvfb su Linux). `python3 tools/upgrade_check.py` avvia l'app pacchettizzata con un database v1 reale (fixture `persistence/src/test/resources/schema-v1.sql`) e verifica l'aggiornamento a v2, la conservazione dei dati e la provenienza NULL. `python3 tools/data_preservation_check.py` registra database, `bell.mp3` e un'attività sentinella, rimuove il pacchetto installato (disinstallazione MSI, `.app` copiata, AppImage) e verifica che i dati sopravvivano intatti. Su Linux, `python3 tools/acceptance_check.py` guida l'applicazione pacchettizzata su un display Xvfb privato, con profilo usa-e-getta e un PCM ALSA su file privato: CRUD, timer, cronologia, persistenza di tema/lingua/geometria, l'interruttore del suono nella barra superiore e i percorsi suono attivo/disattivo/corrotto/assente, richiedendo **campioni catturati non silenziosi** durante la riproduzione e silenzio con audio disattivato, senza usare desktop, mouse o scheda audio. L'udibilità fisica e la qualità visiva restano verifiche manuali.
+- **Test** con JUnit 6 e AssertJ: coprono modello di dominio, servizi, repository, internazionalizzazione (completezza bundle, fallback, rilevamento lingua), casi limite dei timer, comportamento schema/transazioni, recupero geometria e un flusso end-to-end. JaCoCo esige una soglia minima del 45% di copertura righe. I test girano headless — senza display né toolkit JavaFX. La CI verifica l'immagine pacchettizzata e le sue risorse e avvia/chiude l'applicazione su tutte e tre le piattaforme (Xvfb su Linux). `python3 tools/upgrade_check.py` avvia l'app pacchettizzata con un database v1 reale (fixture `persistence/src/test/resources/schema-v1.sql`) e verifica l'aggiornamento a v2, la conservazione dei dati e la provenienza NULL. `python3 tools/data_preservation_check.py` registra database, `bell.mp3` e un'attività sentinella, rimuove il pacchetto installato (disinstallazione MSI, `.app` copiata, AppImage) e verifica che i dati sopravvivano intatti. Su Linux, `python3 tools/acceptance_check.py` guida l'applicazione pacchettizzata su un display Xvfb privato, con profilo usa-e-getta e un PCM ALSA su file privato: CRUD, timer, cronologia, persistenza di tema/lingua/geometria, l'interruttore del suono nella barra superiore e i percorsi suono attivo/disattivo/corrotto/assente, richiedendo **campioni catturati non silenziosi** durante la riproduzione e silenzio con audio disattivato, senza usare desktop, mouse o scheda audio. L'udibilità fisica e la qualità visiva restano verifiche manuali.
 
