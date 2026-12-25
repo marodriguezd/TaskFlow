@@ -25,10 +25,4 @@ public final class TimeFormatter {
         return sb.toString();
     }
 
-    /**
-     * Converts a whole number of minutes into seconds, clamping non-positive input to one minute.
-     *
-     * @param minutes duration in minutes
-     * @return the equivalent duration in seconds ({@code minutes * 60}, at least 60)
-     */
 }
