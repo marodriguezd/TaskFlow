@@ -123,10 +123,9 @@ public class MainWindow {
         this.preferences =
                 preferenceRepository.loadPreferences(platformService.getDefaultAlwaysOnTop());
 
-        boolean frameless = platformService.usesFramelessWindow();
-        if (frameless) {
-            stage.initStyle(StageStyle.TRANSPARENT);
-        }
+        // The floating liquid glass panel is always frameless: transparent stage, custom
+        // drag header and edge resize instead of native window chrome.
+        stage.initStyle(StageStyle.TRANSPARENT);
 
         stage.setTitle("TaskFlow");
         stage.setAlwaysOnTop(preferences.alwaysOnTop());
@@ -140,15 +139,12 @@ public class MainWindow {
 
         root = new VBox();
         root.getStyleClass().add("main-panel");
-        if (frameless) {
-            root.getStyleClass().add("main-panel-frameless");
-        }
+        root.getStyleClass().add("main-panel-frameless");
         applyGlassOpacity(preferences.glassOpacity());
 
         headerView =
                 new HeaderView(
                         stage,
-                        frameless,
                         preferences.theme(),
                         preferences.alwaysOnTop(),
                         preferences.soundEnabled());
@@ -158,9 +154,7 @@ public class MainWindow {
         headerView.getThemeButton().setOnAction(e -> toggleTheme());
         headerView.getLanguageButton().setOnAction(e -> openLanguageMenu());
         headerView.getInfoButton().setOnAction(e -> openAboutDialog());
-        if (headerView.getCloseButton() != null) {
-            headerView.getCloseButton().setOnAction(e -> closeApplication());
-        }
+        headerView.getCloseButton().setOnAction(e -> closeApplication());
 
         StackPane centerStack = new StackPane();
         VBox.setVgrow(centerStack, javafx.scene.layout.Priority.ALWAYS);
@@ -182,9 +176,7 @@ public class MainWindow {
         footer.setPadding(new Insets(10, 12, 10, 12));
         footer.setPrefHeight(58.0);
         footer.getStyleClass().add("footer-bar");
-        if (frameless) {
-            footer.getStyleClass().add("footer-bar-frameless");
-        }
+        footer.getStyleClass().add("footer-bar-frameless");
 
         addButton = new Button(Messages.get("footer.newTask"));
         addButton.getStyleClass().add("btn-primary");
@@ -196,9 +188,7 @@ public class MainWindow {
         root.getChildren().addAll(headerView, centerStack, footer);
 
         Scene scene = new Scene(root);
-        if (frameless) {
-            scene.setFill(javafx.scene.paint.Color.TRANSPARENT);
-        }
+        scene.setFill(javafx.scene.paint.Color.TRANSPARENT);
         themeManager.registerScene(scene);
         stage.setScene(scene);
 
@@ -212,9 +202,7 @@ public class MainWindow {
         // Runtime language switching: re-render every localized text in place
         localeManager.addLocaleChangeListener(tag -> refreshLanguageUi());
 
-        if (frameless) {
-            setupFramelessEdgeResize(scene, root);
-        }
+        setupFramelessEdgeResize(scene, root);
 
         renderTasks();
     }

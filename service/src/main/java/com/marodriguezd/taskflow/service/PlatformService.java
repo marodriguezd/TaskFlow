@@ -83,11 +83,6 @@ public class PlatformService {
         return !isWindows();
     }
 
-    public boolean usesFramelessWindow() {
-        // Floating liquid glass panel uses frameless transparent styling with custom drag header
-        return true;
-    }
-
     public Path getDataDirectory() {
         return dataDirectory;
     }

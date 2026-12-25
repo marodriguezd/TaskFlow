@@ -27,10 +27,8 @@ class PlatformServiceTest {
 
         if (platformService.isWindows()) {
             assertThat(platformService.getDefaultAlwaysOnTop()).isFalse();
-            assertThat(platformService.usesFramelessWindow()).isTrue();
         } else if (platformService.isLinux()) {
             assertThat(platformService.getDefaultAlwaysOnTop()).isTrue();
-            assertThat(platformService.usesFramelessWindow()).isTrue();
         }
     }
 
@@ -209,7 +207,6 @@ class PlatformServiceTest {
                         false);
         assertThat(winService.isWindows()).isTrue();
         assertThat(winService.getDefaultAlwaysOnTop()).isFalse();
-        assertThat(winService.usesFramelessWindow()).isTrue();
 
         PlatformService linuxService =
                 new PlatformService(
@@ -220,7 +217,6 @@ class PlatformServiceTest {
                         false);
         assertThat(linuxService.isLinux()).isTrue();
         assertThat(linuxService.getDefaultAlwaysOnTop()).isTrue();
-        assertThat(linuxService.usesFramelessWindow()).isTrue();
 
         PlatformService macService =
                 new PlatformService(
@@ -231,6 +227,5 @@ class PlatformServiceTest {
                         false);
         assertThat(macService.isMac()).isTrue();
         assertThat(macService.getDefaultAlwaysOnTop()).isTrue();
-        assertThat(macService.usesFramelessWindow()).isTrue();
     }
 }
