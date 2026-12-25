@@ -173,7 +173,9 @@ public class SqliteHistoryRepository implements HistoryRepository {
         int remainingSeconds = rs.getInt("remaining_seconds");
         HistoryEventType eventType = HistoryEventType.fromCode(rs.getString("event_type"));
         boolean completedManually = rs.getInt("completed_manually") == 1;
-        Instant eventAt = parseInstantSafe(rs.getString("event_at"), "event_at");
+        Instant eventAt =
+                SqliteInstantParsing.parseOrNow(
+                        rs.getString("event_at"), "event_at", "history", log);
 
         return new HistoryItem(
                 id,
@@ -184,21 +186,5 @@ public class SqliteHistoryRepository implements HistoryRepository {
                 eventType,
                 completedManually,
                 eventAt);
-    }
-
-    private Instant parseInstantSafe(String text, String column) {
-        if (text == null || text.isBlank()) {
-            return Instant.now();
-        }
-        try {
-            return Instant.parse(text);
-        } catch (Exception e) {
-            log.warn(
-                    "Malformed {} value in history table: '{}'; defaulting to current time: {}",
-                    column,
-                    text,
-                    e.getMessage());
-            return Instant.now();
-        }
     }
 }
