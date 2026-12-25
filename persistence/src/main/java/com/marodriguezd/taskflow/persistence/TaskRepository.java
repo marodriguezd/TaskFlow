@@ -13,7 +13,7 @@ public interface TaskRepository extends TaskLifecycleRepository {
 
     Task save(Task task);
 
-    /** Imports all tasks in a single transaction, used by legacy migration. */
+    /** Imports all tasks in a single transaction. */
     void saveAll(List<Task> tasks);
 
     void deleteById(long id);

@@ -29,7 +29,7 @@ Packaging checks (smoke/upgrade/acceptance/data-preservation) run after it in CI
 ## 2. Stack (single source of versions: `gradle/libs.versions.toml`)
 
 Java 21 + JavaFX 21.0.12 · Gradle 9.9.3 (`gradle/wrapper/gradle-wrapper.properties`) ·
-SQLite via `org.xerial:sqlite-jdbc` (WAL) · Jackson (legacy migration only) · SLF4J +
+SQLite via `org.xerial:sqlite-jdbc` (WAL) · SLF4J +
 Logback (`app/src/main/resources/logback.xml`) · JUnit 6 + AssertJ · Spotless 8.12.0 /
 Google Java Format 1.36.1 (AOSP) · `jpackage` + SHA-256-pinned `appimagetool`
 (`tools/build-appimage.sh`). Dependency, plugin and tool versions live only in
@@ -55,7 +55,6 @@ gauntlet only, and the code lives in layer modules — `util`, `domain`,
 | Every path cited in `AGENTS.md`/`ABOUT.md` exists | `tools/check_manual_refs.py` (gauntlet step 2) |
 | Schema census: exact tables/columns of schema v2; `user_version` = 2 | `persistence/src/test/java/com/marodriguezd/taskflow/persistence/DatabaseManagerTest.java` (`freshSchemaMatchesExactCensus`) |
 | v1 → v2 upgrade is additive, lossless; single shared fixture | `DatabaseManagerTest` + `persistence/src/test/resources/schema-v1.sql` + `tools/upgrade_check.py` in CI |
-| Legacy migration: once, non-fatal, provenance + multiset matching, `*.migrated` rename after commit | `persistence/src/test/java/com/marodriguezd/taskflow/persistence/LegacyDataMigratorTest.java` |
 | Exactly six UI languages (`en`, `es`, `de`, `fr`, `it`, `zh-Hans`); key parity across bundles | `ui/src/test/java/com/marodriguezd/taskflow/ui/i18n/LocaleFilesTest.java`, `ui/src/test/java/com/marodriguezd/taskflow/ui/i18n/MessagesBundleTest.java`, `ui/src/test/java/com/marodriguezd/taskflow/ui/i18n/LanguagesTest.java` |
 | Release contract: strict `vMAJOR.MINOR.PATCH` tag = `build.gradle.kts` version = tagged commit; notes section 125–250 words; all three platform artifacts present | `tools/release_check.py` (`--strict`, validate + release jobs), `tools/extract_release_notes.py` |
 | Packaged app actually works: resources, launch/exit, GUI/audio acceptance, data survives package removal | `tools/app_smoke_test.py`, `tools/acceptance_check.py`, `tools/data_preservation_check.py` (CI, after the gauntlet) |
@@ -87,7 +86,7 @@ python3 tools/check_manual_refs.py  # manual citations alone
 ## 6. Discipline only (no machine checks these)
 
 - **Never weaken, delete, or `@Disabled` a test to make CI pass.** Fix the code; if a test is genuinely wrong, say why and change it deliberately.
-- **Never translate**: log messages, SQL, preference keys, enum names/codes, class/package names, exception messages, legacy-migrator data defaults. UI text lives only in `ui/src/main/resources/i18n/messages.properties` and its five locale siblings.
+- **Never translate**: log messages, SQL, preference keys, enum names/codes, class/package names, exception messages. UI text lives only in `ui/src/main/resources/i18n/messages.properties` and its five locale siblings.
 - **Schema changes stay additive** (the §3 census detects any change; choosing to only add is on you): never rename/drop columns; keep `CREATE TABLE IF NOT EXISTS` idempotent.
 - **Never delete or rewrite the user's database or legacy files** as a side effect of refactoring.
 - **Docs tell the truth**: `README.md` + translations, `ABOUT.md`, `RELEASE_NOTES.md` describe only what exists; update them in the same change when a contract they describe changes — this manual included.

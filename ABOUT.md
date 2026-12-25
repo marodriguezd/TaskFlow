@@ -18,7 +18,7 @@ stays on your machine, in a local SQLite database you can back up by copying a s
 - **Liquid Glass interface:** frameless translucent window with adjustable glass opacity, light/dark themes that switch live across all windows.
 - **Six UI languages:** English, Spanish, German, French, Italian, Simplified Chinese — detected from the OS on first run and switchable at runtime without restart.
 - **Preferences that persist:** theme, always-on-top, sound on/off, language, glass opacity, and window geometry across restarts.
-- **Data safety:** automatic backup copy before any schema migration, quarantine (never deletion) of an unopenable database, and an idempotent, provenance-tracked migration of pre-2.0 legacy JSON data.
+- **Data safety:** automatic backup copy before any schema migration, quarantine (never deletion) of an unopenable database.
 
 ## Architecture at a glance
 
@@ -29,9 +29,9 @@ Strict layers, one-way dependencies (`ui` → `service` → `persistence`/`domai
 | --- | --- |
 | `domain` | Pure immutable records and enums (`Task`, `Priority`, `HistoryItem`, `UserPreferences`, …); no framework dependencies. |
 | `service` | Business logic: task operations, timer coordination, sound, validation, platform resolution (`TaskService`, `TimerService`, `SoundService`, `PlatformService`). |
-| `persistence` | All SQLite access behind repository interfaces (`TaskRepository`, `HistoryRepository`, `PreferenceRepository`, `TaskLifecycleRepository`); `DatabaseManager` owns the schema; `LegacyDataMigrator` imports pre-2.0 data with durable provenance. |
+| `persistence` | All SQLite access behind repository interfaces (`TaskRepository`, `HistoryRepository`, `PreferenceRepository`, `TaskLifecycleRepository`); `DatabaseManager` owns the schema. |
 | `ui` | JavaFX presentation: `MainWindow`, task cards, dialogs (shared chrome in `ui.dialog.DialogChrome`), theming (`ui.theme.ThemeManager`), i18n (`ui.i18n`). |
-| `util` | Time formatting/parsing helpers, including `LegacyTimestamp` for legacy-data identity. |
+| `util` | Time formatting helpers. |
 
 Key contracts:
 
@@ -42,7 +42,7 @@ Key contracts:
 
 ## Technology
 
-Java 21 + JavaFX 21, Gradle (Kotlin DSL), SQLite via JDBC, Jackson (legacy migration only),
+Java 21 + JavaFX 21, Gradle (Kotlin DSL), SQLite via JDBC,
 SLF4J/Logback, JUnit 6 + AssertJ with a JaCoCo coverage gate, Spotless (Google Java Format),
 and `jpackage` for native packaging. Verification is end-to-end in GitHub Actions: unit tests,
 packaged-app smoke tests, a v1 → v2 upgrade check, GUI/audio acceptance on Linux, and

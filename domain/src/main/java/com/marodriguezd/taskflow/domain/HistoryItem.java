@@ -27,8 +27,7 @@ public record HistoryItem(
         // No silent minimum: a duration is data, not a suggestion. Short durations (1–59 s, e.g.
         // from legacy imports) are kept exactly as recorded; a non-positive duration is not a
         // plausible history entry at all, so it is rejected like a blank name. Callers that read
-        // untrusted rows (repositories, the legacy migrator) already skip records whose
-        // construction throws.
+        // untrusted rows (the repositories) already skip records whose construction throws.
         if (totalSeconds <= 0) {
             throw new IllegalArgumentException(
                     "Total seconds must be greater than zero: " + totalSeconds);

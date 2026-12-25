@@ -2,11 +2,8 @@ package com.marodriguezd.taskflow;
 
 import com.marodriguezd.taskflow.domain.UserPreferences;
 import com.marodriguezd.taskflow.persistence.DatabaseManager;
-import com.marodriguezd.taskflow.persistence.LegacyDataMigrator;
-import com.marodriguezd.taskflow.persistence.LegacyImportRepository;
 import com.marodriguezd.taskflow.persistence.PreferenceRepository;
 import com.marodriguezd.taskflow.persistence.SqliteHistoryRepository;
-import com.marodriguezd.taskflow.persistence.SqliteLegacyImportRepository;
 import com.marodriguezd.taskflow.persistence.SqlitePreferenceRepository;
 import com.marodriguezd.taskflow.persistence.SqliteTaskRepository;
 import com.marodriguezd.taskflow.service.PlatformService;
@@ -56,15 +53,6 @@ public class TaskFlowApp extends Application {
                     new SqliteHistoryRepository(databaseManager);
             PreferenceRepository preferenceRepository =
                     new SqlitePreferenceRepository(databaseManager);
-
-            LegacyImportRepository legacyImportRepository =
-                    new SqliteLegacyImportRepository(databaseManager);
-            LegacyDataMigrator migrator =
-                    new LegacyDataMigrator(
-                            platformService.getDataDirectory(),
-                            preferenceRepository,
-                            legacyImportRepository);
-            migrator.migrateIfNecessary();
 
             UserPreferences preferences =
                     preferenceRepository.loadPreferences(platformService.getDefaultAlwaysOnTop());
