@@ -181,7 +181,10 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
             stmt.setString(5, Instant.now().toString());
             stmt.setLong(6, task.id());
 
-            stmt.executeUpdate();
+            int updated = stmt.executeUpdate();
+            if (updated == 0) {
+                log.warn("Skipping update for task id={} because it no longer exists", task.id());
+            }
             return task;
         } catch (SQLException e) {
             log.error("Error updating task id={}", task.id(), e);
@@ -195,7 +198,10 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
         try (Connection conn = databaseManager.getConnection();
                 PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setLong(1, id);
-            stmt.executeUpdate();
+            int deleted = stmt.executeUpdate();
+            if (deleted == 0) {
+                log.warn("Skipping delete for task id={} because it no longer exists", id);
+            }
         } catch (SQLException e) {
             log.error("Error deleting task with id: {}", id, e);
             throw new PersistenceException("Could not delete task with id " + id, e);
@@ -210,7 +216,13 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
             stmt.setInt(1, remainingSeconds);
             stmt.setString(2, Instant.now().toString());
             stmt.setLong(3, id);
-            stmt.executeUpdate();
+            int updated = stmt.executeUpdate();
+            if (updated == 0) {
+                log.warn(
+                        "Skipping remaining-seconds update for task id={} because it no longer"
+                                + " exists",
+                        id);
+            }
         } catch (SQLException e) {
             log.error("Error updating remaining seconds for task id: {}", id, e);
             throw new PersistenceException("Could not update remaining seconds for id " + id, e);
