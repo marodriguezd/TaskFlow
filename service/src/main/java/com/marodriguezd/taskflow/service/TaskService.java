@@ -72,10 +72,6 @@ public class TaskService {
         return taskRepository.findAll();
     }
 
-    public Optional<Task> getTaskById(long id) {
-        return taskRepository.findById(id);
-    }
-
     public Task createTask(String name, Priority priority, int minutes) {
         validateName(name);
         validateMinutes(minutes);
@@ -274,11 +270,6 @@ public class TaskService {
 
     public List<HistoryItem> getHistory() {
         return historyRepository.findAll();
-    }
-
-    public void clearHistory() {
-        historyRepository.clearAll();
-        log.info("Cleared all history records");
     }
 
     private void validateName(String name) {

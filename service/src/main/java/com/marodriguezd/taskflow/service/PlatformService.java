@@ -92,10 +92,6 @@ public class PlatformService {
         return dataDirectory;
     }
 
-    public Path getLegacyDirectory() {
-        return legacyDirectory;
-    }
-
     public Path getDatabasePath() {
         return dataDirectory.resolve("taskflow.db");
     }
