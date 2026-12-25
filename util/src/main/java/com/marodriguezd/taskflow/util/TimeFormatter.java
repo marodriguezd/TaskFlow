@@ -30,4 +30,5 @@ public final class TimeFormatter {
      *
      * @param minutes duration in minutes
      * @return the equivalent duration in seconds ({@code minutes * 60}, at least 60)
-     */}
+     */
+}
