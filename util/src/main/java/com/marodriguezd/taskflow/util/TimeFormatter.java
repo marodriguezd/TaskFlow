@@ -24,5 +24,4 @@ public final class TimeFormatter {
         sb.append(remainingSecs);
         return sb.toString();
     }
-
 }
