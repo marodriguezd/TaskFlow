@@ -121,6 +121,33 @@ class SqliteTaskRepositoryTest {
     }
 
     @Test
+    @DisplayName("Update skips tasks that no longer exist instead of failing silently")
+    void updateSkipsVanishedTask() {
+        Task task = repository.save(Task.create("Edited after delete", Priority.MEDIUM, 600));
+        repository.deleteById(task.id());
+
+        repository.save(task);
+
+        assertThat(repository.findAll()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Delete skips tasks that no longer exist instead of failing silently")
+    void deleteSkipsVanishedTask() {
+        repository.deleteById(999L);
+
+        assertThat(repository.count()).isZero();
+    }
+
+    @Test
+    @DisplayName("Remaining-seconds update skips tasks that no longer exist")
+    void updateRemainingSecondsSkipsVanishedTask() {
+        repository.updateRemainingSeconds(999L, 42);
+
+        assertThat(repository.count()).isZero();
+    }
+
+    @Test
     @DisplayName("Bulk import is atomic: a failing row rolls back the whole batch")
     void saveAllRollsBackOnFailure() throws Exception {
         try (var connection = databaseManager.getConnection();
