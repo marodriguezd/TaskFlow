@@ -33,7 +33,6 @@ public class HeaderView extends HBox {
 
     public HeaderView(
             Stage stage,
-            boolean isFrameless,
             ThemeMode initialTheme,
             boolean initialAlwaysOnTop,
             boolean initialSoundEnabled) {
@@ -118,15 +117,11 @@ public class HeaderView extends HBox {
                         languageButton,
                         infoButton);
 
-        if (isFrameless) {
-            closeButton = new Button();
-            closeButton.getStyleClass().addAll("icon-button", "close-button");
-            closeButton.setGraphic(Icons.close(10));
-            closeButton.setAccessibleText(Messages.get("about.close"));
-            getChildren().add(closeButton);
-        } else {
-            closeButton = null;
-        }
+        closeButton = new Button();
+        closeButton.getStyleClass().addAll("icon-button", "close-button");
+        closeButton.setGraphic(Icons.close(10));
+        closeButton.setAccessibleText(Messages.get("about.close"));
+        getChildren().add(closeButton);
 
         setupWindowDragging(stage);
     }
@@ -155,9 +150,7 @@ public class HeaderView extends HBox {
         languageButton.setAccessibleText(Messages.get("tooltip.language"));
         infoButton.setTooltip(new Tooltip(Messages.get("tooltip.about")));
         infoButton.setAccessibleText(Messages.get("tooltip.about"));
-        if (closeButton != null) {
-            closeButton.setAccessibleText(Messages.get("about.close"));
-        }
+        closeButton.setAccessibleText(Messages.get("about.close"));
         if (lastTaskCount > 0) {
             countBadge.setText(Messages.count("header.tasks", lastTaskCount));
         }
