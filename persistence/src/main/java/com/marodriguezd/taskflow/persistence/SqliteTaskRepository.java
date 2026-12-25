@@ -365,25 +365,13 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
         Priority priority = Priority.fromDisplayName(priorityStr);
         int totalSeconds = rs.getInt("total_seconds");
         int remainingSeconds = rs.getInt("remaining_seconds");
-        Instant createdAt = parseInstantSafe(rs.getString("created_at"), "created_at");
-        Instant updatedAt = parseInstantSafe(rs.getString("updated_at"), "updated_at");
+        Instant createdAt =
+                SqliteInstantParsing.parseOrNow(
+                        rs.getString("created_at"), "created_at", "tasks", log);
+        Instant updatedAt =
+                SqliteInstantParsing.parseOrNow(
+                        rs.getString("updated_at"), "updated_at", "tasks", log);
 
         return new Task(id, name, priority, totalSeconds, remainingSeconds, createdAt, updatedAt);
-    }
-
-    private Instant parseInstantSafe(String text, String column) {
-        if (text == null || text.isBlank()) {
-            return Instant.now();
-        }
-        try {
-            return Instant.parse(text);
-        } catch (Exception e) {
-            log.warn(
-                    "Malformed {} value in tasks table: '{}'; defaulting to current time: {}",
-                    column,
-                    text,
-                    e.getMessage());
-            return Instant.now();
-        }
     }
 }
