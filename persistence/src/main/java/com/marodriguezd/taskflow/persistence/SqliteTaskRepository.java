@@ -132,29 +132,6 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
         }
     }
 
-    @Override
-    public void saveAll(List<Task> tasks) {
-        if (tasks.isEmpty()) {
-            return;
-        }
-        String sql =
-                """
-                INSERT INTO tasks (name, priority, total_seconds, remaining_seconds, created_at, updated_at)
-                VALUES (?, ?, ?, ?, ?, ?)
-                """;
-        databaseManager.inTransaction(
-                conn -> {
-                    try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-                        for (Task task : tasks) {
-                            bindInsert(stmt, task);
-                            stmt.addBatch();
-                        }
-                        stmt.executeBatch();
-                    }
-                    return null;
-                });
-    }
-
     private void bindInsert(PreparedStatement stmt, Task task) throws SQLException {
         stmt.setString(1, task.name());
         stmt.setString(2, task.priority().name());

@@ -38,14 +38,6 @@ class TimeFormatterTest {
     }
 
     @Test
-    @DisplayName("Parses minutes to seconds correctly")
-    void testParseMinutesToSeconds() {
-        assertThat(TimeFormatter.parseMinutesToSeconds(25)).isEqualTo(1500);
-        assertThat(TimeFormatter.parseMinutesToSeconds(1)).isEqualTo(60);
-        assertThat(TimeFormatter.parseMinutesToSeconds(0)).isEqualTo(60);
-    }
-
-    @Test
     @DisplayName("TimeFormatter does not reference String.format in bytecode")
     void testNoStringFormatInBytecode() throws Exception {
         try (InputStream in = TimeFormatter.class.getResourceAsStream("TimeFormatter.class")) {

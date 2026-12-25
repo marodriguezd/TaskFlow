@@ -148,27 +148,6 @@ class SqliteTaskRepositoryTest {
     }
 
     @Test
-    @DisplayName("Bulk import is atomic: a failing row rolls back the whole batch")
-    void saveAllRollsBackOnFailure() throws Exception {
-        try (var connection = databaseManager.getConnection();
-                var statement = connection.createStatement()) {
-            statement.execute(
-                    "CREATE TRIGGER fail_second_bulk BEFORE INSERT ON tasks "
-                            + "WHEN NEW.name = 'Second' "
-                            + "BEGIN SELECT RAISE(ABORT, 'simulated batch failure'); END");
-        }
-
-        assertThatThrownBy(
-                        () ->
-                                repository.saveAll(
-                                        List.of(
-                                                Task.create("First", Priority.HIGH, 600),
-                                                Task.create("Second", Priority.LOW, 600))))
-                .isInstanceOf(PersistenceException.class);
-        assertThat(repository.count()).isZero();
-    }
-
-    @Test
     @DisplayName("A corrupt task row is skipped instead of breaking the whole list")
     void corruptRowDoesNotBreakListing() throws Exception {
         Task healthy = repository.save(Task.create("Healthy", Priority.HIGH, 600));

@@ -14,13 +14,9 @@ class ThemeModeTest {
     @DisplayName("Theme modes have expected metadata and toggle behavior")
     void testThemePropertiesAndToggle() {
         assertThat(ThemeMode.DARK.getCode()).isEqualTo("dark");
-        assertThat(ThemeMode.DARK.getIcon()).isEqualTo("🌙");
-        assertThat(ThemeMode.DARK.getDescription()).isEqualTo("Dark theme");
         assertThat(ThemeMode.DARK.toggle()).isEqualTo(ThemeMode.LIGHT);
 
         assertThat(ThemeMode.LIGHT.getCode()).isEqualTo("light");
-        assertThat(ThemeMode.LIGHT.getIcon()).isEqualTo("☀");
-        assertThat(ThemeMode.LIGHT.getDescription()).isEqualTo("Light theme");
         assertThat(ThemeMode.LIGHT.toggle()).isEqualTo(ThemeMode.DARK);
     }
 

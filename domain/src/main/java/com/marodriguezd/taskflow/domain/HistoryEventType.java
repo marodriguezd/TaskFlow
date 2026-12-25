@@ -2,25 +2,19 @@ package com.marodriguezd.taskflow.domain;
 
 /** Event type for items logged in the task history. */
 public enum HistoryEventType {
-    COMPLETED("completed", "Completed"),
-    DELETED("deleted", "Deleted");
+    COMPLETED("completed"),
+    DELETED("deleted");
 
     private static final HistoryEventType[] VALUES = values();
 
     private final String code;
-    private final String label;
 
-    HistoryEventType(String code, String label) {
+    HistoryEventType(String code) {
         this.code = code;
-        this.label = label;
     }
 
     public String getCode() {
         return code;
-    }
-
-    public String getLabel() {
-        return label;
     }
 
     public static HistoryEventType fromCode(String code) {

@@ -18,7 +18,6 @@ class TaskTest {
         assertThat(task.priority()).isEqualTo(Priority.HIGH);
         assertThat(task.totalSeconds()).isEqualTo(1500);
         assertThat(task.remainingSeconds()).isEqualTo(1500);
-        assertThat(task.getProgressFraction()).isEqualTo(1.0);
         assertThat(task.isExpired()).isFalse();
         assertThat(task.createdAt()).isNotNull();
         assertThat(task.updatedAt()).isNotNull();
@@ -52,18 +51,10 @@ class TaskTest {
         Task negative = task.withRemainingSeconds(-50);
         assertThat(negative.remainingSeconds()).isEqualTo(0);
         assertThat(negative.isExpired()).isTrue();
-        assertThat(negative.getProgressFraction()).isEqualTo(0.0);
     }
 
     @Test
-    @DisplayName("Task progress fraction calculates accurately")
-    void testProgressFraction() {
-        Task task = Task.create("Task", Priority.MEDIUM, 1000).withRemainingSeconds(250);
-        assertThat(task.getProgressFraction()).isEqualTo(0.25);
-    }
-
-    @Test
-    @DisplayName("withDetails updates metadata and recalculates progress")
+    @DisplayName("withDetails updates metadata")
     void testWithDetails() {
         Task original = Task.create("Old", Priority.LOW, 600).withRemainingSeconds(300);
         Task modified = original.withDetails("New name", Priority.HIGH, 1200, 600);
@@ -72,6 +63,5 @@ class TaskTest {
         assertThat(modified.priority()).isEqualTo(Priority.HIGH);
         assertThat(modified.totalSeconds()).isEqualTo(1200);
         assertThat(modified.remainingSeconds()).isEqualTo(600);
-        assertThat(modified.getProgressFraction()).isEqualTo(0.5);
     }
 }

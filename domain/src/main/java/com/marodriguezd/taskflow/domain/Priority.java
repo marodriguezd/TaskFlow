@@ -2,30 +2,24 @@ package com.marodriguezd.taskflow.domain;
 
 import java.util.Locale;
 
-/** Task priority levels with display metadata and ordering. */
+/** Task priority levels with display metadata. */
 public enum Priority {
-    HIGH("High", 0, "#ff5e78"),
-    MEDIUM("Medium", 1, "#ffb340"),
-    LOW("Low", 2, "#3ddc84");
+    HIGH("High", "#ff5e78"),
+    MEDIUM("Medium", "#ffb340"),
+    LOW("Low", "#3ddc84");
 
     private static final Priority[] VALUES = values();
 
     private final String displayName;
-    private final int order;
     private final String hexColor;
 
-    Priority(String displayName, int order, String hexColor) {
+    Priority(String displayName, String hexColor) {
         this.displayName = displayName;
-        this.order = order;
         this.hexColor = hexColor;
     }
 
     public String getDisplayName() {
         return displayName;
-    }
-
-    public int getOrder() {
-        return order;
     }
 
     public String getHexColor() {
