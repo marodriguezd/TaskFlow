@@ -150,10 +150,6 @@ public class TaskCardView extends HBox {
         getChildren().addAll(sideBar, inner);
     }
 
-    public Task getTask() {
-        return task;
-    }
-
     public void updateTask(Task updatedTask) {
         boolean wasExpired = this.task.isExpired();
         Priority previousPriority = this.task.priority();

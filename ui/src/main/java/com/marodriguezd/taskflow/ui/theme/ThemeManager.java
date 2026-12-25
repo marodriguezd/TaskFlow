@@ -5,7 +5,6 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.function.Consumer;
 import javafx.scene.Scene;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -20,7 +19,6 @@ public class ThemeManager {
     private static final String LIGHT_CSS = stylesheetUrl("/css/light.css");
     private static final String DARK_CSS = stylesheetUrl("/css/dark.css");
 
-    private final List<Consumer<ThemeMode>> themeListeners = new CopyOnWriteArrayList<>();
     private final List<Scene> registeredScenes = new CopyOnWriteArrayList<>();
     private ThemeMode currentTheme;
 
@@ -40,9 +38,6 @@ public class ThemeManager {
         log.info("Switching theme to {}", currentTheme);
         for (Scene scene : registeredScenes) {
             applyTheme(scene);
-        }
-        for (Consumer<ThemeMode> listener : themeListeners) {
-            listener.accept(currentTheme);
         }
     }
 
@@ -81,9 +76,5 @@ public class ThemeManager {
     private static String stylesheetUrl(String resource) {
         URL url = ThemeManager.class.getResource(resource);
         return url != null ? url.toExternalForm() : null;
-    }
-
-    public void addThemeChangeListener(Consumer<ThemeMode> listener) {
-        themeListeners.add(listener);
     }
 }
