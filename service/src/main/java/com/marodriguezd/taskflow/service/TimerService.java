@@ -148,10 +148,6 @@ public class TimerService {
         return Optional.ofNullable(activeTask != null ? activeTask.id() : null);
     }
 
-    public synchronized Optional<Task> getActiveTask() {
-        return Optional.ofNullable(activeTask);
-    }
-
     public synchronized boolean isLatestSnapshot(Task task) {
         return task.id() != null && task.equals(latestSnapshots.get(task.id()));
     }

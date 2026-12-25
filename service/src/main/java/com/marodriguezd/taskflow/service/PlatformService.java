@@ -62,20 +62,8 @@ public class PlatformService {
         }
     }
 
-    public OS getCurrentOs() {
-        return currentOs;
-    }
-
     public boolean isWindows() {
         return currentOs == OS.WINDOWS;
-    }
-
-    public boolean isLinux() {
-        return currentOs == OS.LINUX;
-    }
-
-    public boolean isMac() {
-        return currentOs == OS.MACOS;
     }
 
     public boolean getDefaultAlwaysOnTop() {

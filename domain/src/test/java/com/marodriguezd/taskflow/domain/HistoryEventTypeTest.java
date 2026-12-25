@@ -11,14 +11,10 @@ import org.junit.jupiter.params.provider.ValueSource;
 class HistoryEventTypeTest {
 
     @Test
-    @DisplayName("History event types have expected code and label metadata")
+    @DisplayName("History event types have expected code metadata")
     void testHistoryEventTypeProperties() {
         assertThat(HistoryEventType.COMPLETED.getCode()).isEqualTo("completed");
-        assertThat(HistoryEventType.COMPLETED.getLabel()).isEqualTo("Completed");
-
-        assertThat(HistoryEventType.DELETED.getCode()).isEqualTo("deleted");
-        assertThat(HistoryEventType.DELETED.getLabel()).isEqualTo("Deleted");
-    }
+        assertThat(HistoryEventType.DELETED.getCode()).isEqualTo("deleted");    }
 
     @ParameterizedTest
     @CsvSource({

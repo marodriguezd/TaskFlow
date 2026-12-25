@@ -64,7 +64,7 @@ class TimerServiceTest {
 
         clock.set(TimeUnit.MILLISECONDS.toNanos(1_500));
         service.tickForTest();
-        assertThat(service.getActiveTask()).get().extracting(Task::remainingSeconds).isEqualTo(2);
+        assertThat(ticks).singleElement().extracting(Task::remainingSeconds).isEqualTo(2);
 
         clock.set(TimeUnit.SECONDS.toNanos(3));
         service.tickForTest();
@@ -87,13 +87,17 @@ class TimerServiceTest {
         long staleGeneration = service.captureGenerationForTest();
         clock.set(TimeUnit.SECONDS.toNanos(1));
         service.tickForTest();
-        Task latestFirst = service.getActiveTask().orElseThrow();
+        Task latestFirst = ticks.getFirst();
         service.start(second);
         service.dispatchTickForTest(staleGeneration);
 
         assertThat(ticks).containsExactly(latestFirst);
         assertThat(service.getRunningTaskId()).contains(2L);
-        assertThat(service.getActiveTask()).get().extracting(Task::remainingSeconds).isEqualTo(60);
+        clock.set(TimeUnit.SECONDS.toNanos(2));
+        service.tickForTest();
+        assertThat(ticks.getLast())
+                .extracting(Task::id, Task::remainingSeconds)
+                .containsExactly(2L, 59);
     }
 
     @Test

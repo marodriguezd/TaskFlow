@@ -2,31 +2,19 @@ package com.marodriguezd.taskflow.domain;
 
 /** Supported UI visual themes. */
 public enum ThemeMode {
-    DARK("dark", "🌙", "Dark theme"),
-    LIGHT("light", "☀", "Light theme");
+    DARK("dark"),
+    LIGHT("light");
 
     private static final ThemeMode[] VALUES = values();
 
     private final String code;
-    private final String icon;
-    private final String description;
 
-    ThemeMode(String code, String icon, String description) {
+    ThemeMode(String code) {
         this.code = code;
-        this.icon = icon;
-        this.description = description;
     }
 
     public String getCode() {
         return code;
-    }
-
-    public String getIcon() {
-        return icon;
-    }
-
-    public String getDescription() {
-        return description;
     }
 
     public ThemeMode toggle() {

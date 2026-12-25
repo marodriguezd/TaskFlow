@@ -20,14 +20,13 @@ class PlatformServiceTest {
     void testPlatformService() {
         PlatformService platformService = new PlatformService();
 
-        assertThat(platformService.getCurrentOs()).isNotNull();
         assertThat(platformService.getDataDirectory()).isNotNull();
         assertThat(platformService.getDatabasePath()).isNotNull();
         assertThat(platformService.getUserSoundPath()).isNotNull();
 
         if (platformService.isWindows()) {
             assertThat(platformService.getDefaultAlwaysOnTop()).isFalse();
-        } else if (platformService.isLinux()) {
+        } else {
             assertThat(platformService.getDefaultAlwaysOnTop()).isTrue();
         }
     }
@@ -215,7 +214,6 @@ class PlatformServiceTest {
                         env -> null,
                         tempDir.toString(),
                         false);
-        assertThat(linuxService.isLinux()).isTrue();
         assertThat(linuxService.getDefaultAlwaysOnTop()).isTrue();
 
         PlatformService macService =
@@ -225,7 +223,6 @@ class PlatformServiceTest {
                         env -> null,
                         tempDir.toString(),
                         false);
-        assertThat(macService.isMac()).isTrue();
         assertThat(macService.getDefaultAlwaysOnTop()).isTrue();
     }
 }

@@ -61,13 +61,6 @@ public record Task(
                 Instant.now());
     }
 
-    public double getProgressFraction() {
-        if (totalSeconds <= 0) {
-            return 0.0;
-        }
-        return (double) remainingSeconds / (double) totalSeconds;
-    }
-
     public boolean isExpired() {
         return remainingSeconds <= 0;
     }

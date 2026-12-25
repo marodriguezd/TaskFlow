@@ -11,12 +11,8 @@ import org.junit.jupiter.params.provider.ValueSource;
 class PriorityTest {
 
     @Test
-    @DisplayName("Priority levels have expected order and visual properties")
+    @DisplayName("Priority levels have expected names and colors")
     void testPriorityOrderingAndColors() {
-        assertThat(Priority.HIGH.getOrder()).isEqualTo(0);
-        assertThat(Priority.MEDIUM.getOrder()).isEqualTo(1);
-        assertThat(Priority.LOW.getOrder()).isEqualTo(2);
-
         assertThat(Priority.HIGH.getDisplayName()).isEqualTo("High");
         assertThat(Priority.MEDIUM.getDisplayName()).isEqualTo("Medium");
         assertThat(Priority.LOW.getDisplayName()).isEqualTo("Low");
