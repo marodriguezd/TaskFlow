@@ -60,7 +60,7 @@ public class TimerService {
                 return;
             }
             if (activeTask != null) {
-                pauseActiveLocked(true, notifications);
+                pauseActiveLocked(notifications);
             }
             activeTask = task;
             rememberSnapshot(task);
@@ -84,22 +84,20 @@ public class TimerService {
         List<Runnable> notifications = new ArrayList<>();
         synchronized (this) {
             if (activeTask != null) {
-                pauseActiveLocked(true, notifications);
+                pauseActiveLocked(notifications);
             }
         }
         dispatch(notifications);
     }
 
-    private void pauseActiveLocked(boolean applyElapsedTime, List<Runnable> notifications) {
+    private void pauseActiveLocked(List<Runnable> notifications) {
         Task pausedTask = activeTask;
-        if (applyElapsedTime) {
-            updateRemainingFromDeadline(nanoTime.getAsLong());
-        }
+        updateRemainingFromDeadline(nanoTime.getAsLong());
         stopScheduledTimer();
         generation++;
         Task stoppedTask = activeTask;
         rememberSnapshot(stoppedTask);
-        if (applyElapsedTime && pausedTask.remainingSeconds() != stoppedTask.remainingSeconds()) {
+        if (pausedTask.remainingSeconds() != stoppedTask.remainingSeconds()) {
             notifications.add(() -> notifyTick(stoppedTask));
         }
         activeTask = null;
