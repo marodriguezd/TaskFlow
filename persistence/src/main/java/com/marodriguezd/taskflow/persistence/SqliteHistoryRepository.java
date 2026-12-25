@@ -115,29 +115,6 @@ public class SqliteHistoryRepository implements HistoryRepository {
         }
     }
 
-    @Override
-    public void saveAll(List<HistoryItem> items) {
-        if (items.isEmpty()) {
-            return;
-        }
-        String sql =
-                """
-                INSERT INTO history (name, priority, total_seconds, remaining_seconds, event_type, completed_manually, event_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-                """;
-        databaseManager.inTransaction(
-                conn -> {
-                    try (PreparedStatement stmt = conn.prepareStatement(sql)) {
-                        for (HistoryItem item : items) {
-                            bindInsert(stmt, item);
-                            stmt.addBatch();
-                        }
-                        stmt.executeBatch();
-                    }
-                    return null;
-                });
-    }
-
     private void bindInsert(PreparedStatement stmt, HistoryItem item) throws SQLException {
         stmt.setString(1, item.name());
         stmt.setString(2, item.priority().name());
