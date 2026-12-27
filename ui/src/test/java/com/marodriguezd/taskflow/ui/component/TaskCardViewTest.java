@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.marodriguezd.taskflow.domain.Priority;
 import com.marodriguezd.taskflow.domain.Task;
 import com.marodriguezd.taskflow.ui.JavaFxTestSupport;
+
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;

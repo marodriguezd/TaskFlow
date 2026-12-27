@@ -21,16 +21,7 @@ import com.marodriguezd.taskflow.ui.i18n.LocaleManager;
 import com.marodriguezd.taskflow.ui.i18n.Messages;
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
 import com.marodriguezd.taskflow.ui.theme.UIConstants;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
+
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -47,8 +38,20 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 
 /** Main application window coordinating layout, task card rendering, and user interactions. */
 public class MainWindow {
@@ -72,12 +75,11 @@ public class MainWindow {
     private final Button addButton;
     private final Map<Long, TaskCardView> cardMap = new HashMap<>();
     private final ScheduledExecutorService geometrySaver =
-            Executors.newSingleThreadScheduledExecutor(
-                    runnable -> {
-                        Thread thread = new Thread(runnable, "taskflow-geometry-save");
-                        thread.setDaemon(true);
-                        return thread;
-                    });
+            Executors.newSingleThreadScheduledExecutor(runnable -> {
+                Thread thread = new Thread(runnable, "taskflow-geometry-save");
+                thread.setDaemon(true);
+                return thread;
+            });
     private ScheduledFuture<?> pendingGeometrySave;
     private long geometrySaveGeneration;
 
@@ -86,12 +88,11 @@ public class MainWindow {
     // window for seconds. Same pattern as the timer persistence executor in TaskService, but a
     // separate executor so UI work and timer writes stay decoupled.
     private final ExecutorService uiPersistenceExecutor =
-            Executors.newSingleThreadExecutor(
-                    runnable -> {
-                        Thread thread = new Thread(runnable, "taskflow-ui-persistence");
-                        thread.setDaemon(true);
-                        return thread;
-                    });
+            Executors.newSingleThreadExecutor(runnable -> {
+                Thread thread = new Thread(runnable, "taskflow-ui-persistence");
+                thread.setDaemon(true);
+                return thread;
+            });
     private long renderGeneration;
 
     private boolean closed = false;
@@ -225,15 +226,14 @@ public class MainWindow {
      */
     private void runPersistenceAndRender(Runnable write) {
         long generation = ++renderGeneration;
-        submitUiPersistence(
-                () -> {
-                    try {
-                        write.run();
-                    } catch (RuntimeException e) {
-                        log.error("Background task operation failed", e);
-                    }
-                    loadAndRender(generation);
-                });
+        submitUiPersistence(() -> {
+            try {
+                write.run();
+            } catch (RuntimeException e) {
+                log.error("Background task operation failed", e);
+            }
+            loadAndRender(generation);
+        });
     }
 
     private void submitUiPersistence(Runnable work) {
@@ -350,28 +350,19 @@ public class MainWindow {
     private void openAddTaskDialog() {
         AddTaskDialog dialog = new AddTaskDialog(stage, themeManager);
         dialog.showAndWait()
-                .ifPresent(
-                        data ->
-                                runPersistenceAndRender(
-                                        () ->
-                                                taskService.createTask(
-                                                        data.name(),
-                                                        data.priority(),
-                                                        data.minutes())));
+                .ifPresent(data ->
+                        runPersistenceAndRender(() ->
+                                taskService.createTask(
+                                        data.name(), data.priority(), data.minutes())));
     }
 
     private void openEditTaskDialog(Task task) {
         EditTaskDialog dialog = new EditTaskDialog(stage, themeManager, task);
         dialog.showAndWait()
-                .ifPresent(
-                        data ->
-                                runPersistenceAndRender(
-                                        () ->
-                                                taskService.updateTask(
-                                                        task.id(),
-                                                        data.name(),
-                                                        data.priority(),
-                                                        data.minutes())));
+                .ifPresent(data ->
+                        runPersistenceAndRender(() ->
+                                taskService.updateTask(
+                                        task.id(), data.name(), data.priority(), data.minutes())));
     }
 
     private void openHistoryDialog() {
@@ -429,22 +420,28 @@ public class MainWindow {
             root.setStyle(
                     String.format(
                             Locale.ROOT,
-                            "-fx-background-color: "
-                                    + "linear-gradient(to bottom, rgba(255, 255, 255, 0.13) 0%%, rgba(255, 255, 255, 0.0) 22%%), "
-                                    + "radial-gradient(focus-distance 0%%, center 25%% 15%%, radius 65%%, rgba(165, 212, 139, 0.20), transparent), "
-                                    + "radial-gradient(focus-distance 0%%, center 80%% 85%%, radius 60%%, rgba(133, 215, 174, 0.16), transparent), "
-                                    + "linear-gradient(to bottom, rgba(17, 19, 26, %.3f) 0%%, rgba(17, 19, 26, %.3f) 100%%);",
+                            "-fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255,"
+                                + " 0.13) 0%%, rgba(255, 255, 255, 0.0) 22%%),"
+                                + " radial-gradient(focus-distance 0%%, center 25%% 15%%, radius"
+                                + " 65%%, rgba(165, 212, 139, 0.20), transparent),"
+                                + " radial-gradient(focus-distance 0%%, center 80%% 85%%, radius"
+                                + " 60%%, rgba(133, 215, 174, 0.16), transparent),"
+                                + " linear-gradient(to bottom, rgba(17, 19, 26, %.3f) 0%%, rgba(17,"
+                                + " 19, 26, %.3f) 100%%);",
                             alphaTop,
                             alphaBottom));
         } else {
             root.setStyle(
                     String.format(
                             Locale.ROOT,
-                            "-fx-background-color: "
-                                    + "linear-gradient(to bottom, rgba(255, 255, 255, 0.55) 0%%, rgba(255, 255, 255, 0.0) 22%%), "
-                                    + "radial-gradient(focus-distance 0%%, center 25%% 15%%, radius 65%%, rgba(165, 212, 139, 0.22), transparent), "
-                                    + "radial-gradient(focus-distance 0%%, center 80%% 85%%, radius 60%%, rgba(133, 215, 174, 0.18), transparent), "
-                                    + "linear-gradient(to bottom, rgba(244, 247, 240, %.3f) 0%%, rgba(237, 241, 232, %.3f) 100%%);",
+                            "-fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255,"
+                                + " 0.55) 0%%, rgba(255, 255, 255, 0.0) 22%%),"
+                                + " radial-gradient(focus-distance 0%%, center 25%% 15%%, radius"
+                                + " 65%%, rgba(165, 212, 139, 0.22), transparent),"
+                                + " radial-gradient(focus-distance 0%%, center 80%% 85%%, radius"
+                                + " 60%%, rgba(133, 215, 174, 0.18), transparent),"
+                                + " linear-gradient(to bottom, rgba(244, 247, 240, %.3f) 0%%,"
+                                + " rgba(237, 241, 232, %.3f) 100%%);",
                             alphaTop,
                             alphaBottom));
         }
@@ -460,12 +457,11 @@ public class MainWindow {
             menu.getItems().add(item);
         }
         // Popups use their own scene — inherit the active theme stylesheets for consistent look
-        menu.setOnShowing(
-                e -> {
-                    if (stage.getScene() != null) {
-                        menu.getScene().getStylesheets().setAll(stage.getScene().getStylesheets());
-                    }
-                });
+        menu.setOnShowing(e -> {
+            if (stage.getScene() != null) {
+                menu.getScene().getStylesheets().setAll(stage.getScene().getStylesheets());
+            }
+        });
         menu.show(headerView.getLanguageButton(), Side.BOTTOM, 0, 0);
     }
 
@@ -573,87 +569,80 @@ public class MainWindow {
     private void setupFramelessEdgeResize(Scene scene, VBox root) {
         int margin = UIConstants.RESIZE_MARGIN;
 
-        scene.setOnMouseMoved(
-                e -> {
-                    if (isResizing) return;
-                    double x = e.getSceneX();
-                    double y = e.getSceneY();
-                    double w = scene.getWidth();
-                    double h = scene.getHeight();
+        scene.setOnMouseMoved(e -> {
+            if (isResizing) return;
+            double x = e.getSceneX();
+            double y = e.getSceneY();
+            double w = scene.getWidth();
+            double h = scene.getHeight();
 
-                    int mode = 0;
-                    if (x <= margin) mode |= 1;
-                    if (x >= w - margin) mode |= 2;
-                    if (y <= margin) mode |= 4;
-                    if (y >= h - margin) mode |= 8;
+            int mode = 0;
+            if (x <= margin) mode |= 1;
+            if (x >= w - margin) mode |= 2;
+            if (y <= margin) mode |= 4;
+            if (y >= h - margin) mode |= 8;
 
-                    Cursor cursor =
-                            switch (mode) {
-                                case 1 | 4, 2 | 8 -> Cursor.NW_RESIZE;
-                                case 2 | 4, 1 | 8 -> Cursor.NE_RESIZE;
-                                case 1, 2 -> Cursor.H_RESIZE;
-                                case 4, 8 -> Cursor.V_RESIZE;
-                                default -> Cursor.DEFAULT;
-                            };
-                    scene.setCursor(cursor);
-                });
+            Cursor cursor =
+                    switch (mode) {
+                        case 1 | 4, 2 | 8 -> Cursor.NW_RESIZE;
+                        case 2 | 4, 1 | 8 -> Cursor.NE_RESIZE;
+                        case 1, 2 -> Cursor.H_RESIZE;
+                        case 4, 8 -> Cursor.V_RESIZE;
+                        default -> Cursor.DEFAULT;
+                    };
+            scene.setCursor(cursor);
+        });
 
-        scene.setOnMousePressed(
-                e -> {
-                    double x = e.getSceneX();
-                    double y = e.getSceneY();
-                    double w = scene.getWidth();
-                    double h = scene.getHeight();
+        scene.setOnMousePressed(e -> {
+            double x = e.getSceneX();
+            double y = e.getSceneY();
+            double w = scene.getWidth();
+            double h = scene.getHeight();
 
-                    resizeMode = 0;
-                    if (x <= margin) resizeMode |= 1;
-                    if (x >= w - margin) resizeMode |= 2;
-                    if (y <= margin) resizeMode |= 4;
-                    if (y >= h - margin) resizeMode |= 8;
+            resizeMode = 0;
+            if (x <= margin) resizeMode |= 1;
+            if (x >= w - margin) resizeMode |= 2;
+            if (y <= margin) resizeMode |= 4;
+            if (y >= h - margin) resizeMode |= 8;
 
-                    if (resizeMode != 0) {
-                        isResizing = true;
-                        resizeStartScreenX = e.getScreenX();
-                        resizeStartScreenY = e.getScreenY();
-                        resizeStartWidth = stage.getWidth();
-                        resizeStartHeight = stage.getHeight();
-                        resizeStartX = stage.getX();
-                        resizeStartY = stage.getY();
-                    }
-                });
+            if (resizeMode != 0) {
+                isResizing = true;
+                resizeStartScreenX = e.getScreenX();
+                resizeStartScreenY = e.getScreenY();
+                resizeStartWidth = stage.getWidth();
+                resizeStartHeight = stage.getHeight();
+                resizeStartX = stage.getX();
+                resizeStartY = stage.getY();
+            }
+        });
 
-        scene.setOnMouseDragged(
-                e -> {
-                    if (!isResizing || resizeMode == 0) return;
-                    double dx = e.getScreenX() - resizeStartScreenX;
-                    double dy = e.getScreenY() - resizeStartScreenY;
+        scene.setOnMouseDragged(e -> {
+            if (!isResizing || resizeMode == 0) return;
+            double dx = e.getScreenX() - resizeStartScreenX;
+            double dy = e.getScreenY() - resizeStartScreenY;
 
-                    if ((resizeMode & 2) != 0) {
-                        stage.setWidth(
-                                Math.max(UIConstants.PANEL_MIN_WIDTH, resizeStartWidth + dx));
-                    } else if ((resizeMode & 1) != 0) {
-                        double newW = Math.max(UIConstants.PANEL_MIN_WIDTH, resizeStartWidth - dx);
-                        stage.setWidth(newW);
-                        stage.setX(resizeStartX + (resizeStartWidth - newW));
-                    }
+            if ((resizeMode & 2) != 0) {
+                stage.setWidth(Math.max(UIConstants.PANEL_MIN_WIDTH, resizeStartWidth + dx));
+            } else if ((resizeMode & 1) != 0) {
+                double newW = Math.max(UIConstants.PANEL_MIN_WIDTH, resizeStartWidth - dx);
+                stage.setWidth(newW);
+                stage.setX(resizeStartX + (resizeStartWidth - newW));
+            }
 
-                    if ((resizeMode & 8) != 0) {
-                        stage.setHeight(
-                                Math.max(UIConstants.PANEL_MIN_HEIGHT, resizeStartHeight + dy));
-                    } else if ((resizeMode & 4) != 0) {
-                        double newH =
-                                Math.max(UIConstants.PANEL_MIN_HEIGHT, resizeStartHeight - dy);
-                        stage.setHeight(newH);
-                        stage.setY(resizeStartY + (resizeStartHeight - newH));
-                    }
-                });
+            if ((resizeMode & 8) != 0) {
+                stage.setHeight(Math.max(UIConstants.PANEL_MIN_HEIGHT, resizeStartHeight + dy));
+            } else if ((resizeMode & 4) != 0) {
+                double newH = Math.max(UIConstants.PANEL_MIN_HEIGHT, resizeStartHeight - dy);
+                stage.setHeight(newH);
+                stage.setY(resizeStartY + (resizeStartHeight - newH));
+            }
+        });
 
-        scene.setOnMouseReleased(
-                e -> {
-                    isResizing = false;
-                    resizeMode = 0;
-                    saveGeometry();
-                });
+        scene.setOnMouseReleased(e -> {
+            isResizing = false;
+            resizeMode = 0;
+            saveGeometry();
+        });
     }
 
     /**

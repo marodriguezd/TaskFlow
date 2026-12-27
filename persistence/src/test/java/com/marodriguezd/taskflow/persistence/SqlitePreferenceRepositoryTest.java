@@ -6,11 +6,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.marodriguezd.taskflow.domain.ThemeMode;
 import com.marodriguezd.taskflow.domain.UserPreferences;
 import com.marodriguezd.taskflow.domain.WindowGeometry;
-import java.util.Optional;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.Optional;
 
 class SqlitePreferenceRepositoryTest {
 

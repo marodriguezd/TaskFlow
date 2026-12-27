@@ -1,12 +1,13 @@
 package com.marodriguezd.taskflow.ui;
 
+import javafx.application.Platform;
+
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
-import javafx.application.Platform;
 
 /**
  * Shared utility for safely initializing the JavaFX platform in tests. Prevents deadlocks on
@@ -46,14 +47,13 @@ public final class JavaFxTestSupport {
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
         while (System.nanoTime() < deadline) {
             CompletableFuture<Boolean> probe = new CompletableFuture<>();
-            Platform.runLater(
-                    () -> {
-                        try {
-                            probe.complete(fxCheck.getAsBoolean());
-                        } catch (Throwable t) {
-                            probe.completeExceptionally(t);
-                        }
-                    });
+            Platform.runLater(() -> {
+                try {
+                    probe.complete(fxCheck.getAsBoolean());
+                } catch (Throwable t) {
+                    probe.completeExceptionally(t);
+                }
+            });
             try {
                 if (Boolean.TRUE.equals(probe.get(2, TimeUnit.SECONDS))) {
                     return true;

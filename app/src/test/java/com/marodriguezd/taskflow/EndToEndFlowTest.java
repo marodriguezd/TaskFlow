@@ -18,13 +18,15 @@ import com.marodriguezd.taskflow.service.SoundService;
 import com.marodriguezd.taskflow.service.TaskService;
 import com.marodriguezd.taskflow.service.TimerService;
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
+
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
 
 class EndToEndFlowTest {
 
@@ -32,7 +34,8 @@ class EndToEndFlowTest {
 
     @Test
     @DisplayName(
-            "Comprehensive End-to-End User Flow: Lifecycle, Timer, Persistence, Priorities, History & Settings")
+            "Comprehensive End-to-End User Flow: Lifecycle, Timer, Persistence, Priorities, History"
+                + " & Settings")
     void testFullEndToEndLifecycle() throws IOException {
         Path dbPath = tempDir.resolve("taskflow_e2e.db");
 

@@ -2,14 +2,15 @@ package com.marodriguezd.taskflow.service;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.attribute.PosixFilePermission;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermission;
 
 class PlatformServiceTest {
 
@@ -92,7 +93,8 @@ class PlatformServiceTest {
 
     @Test
     @DisplayName(
-            "Linux resolves XDG_DATA_HOME if absolute and falls back to user home if relative or unset")
+            "Linux resolves XDG_DATA_HOME if absolute and falls back to user home if relative or"
+                + " unset")
     void linuxDataDirectoryResolution() {
         Path customData = tempDir.resolve("custom_share");
         Path userHome = tempDir.resolve("home");

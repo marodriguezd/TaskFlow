@@ -6,13 +6,15 @@ import com.marodriguezd.taskflow.domain.Priority;
 import com.marodriguezd.taskflow.domain.Task;
 import com.marodriguezd.taskflow.persistence.HistoryRepository;
 import com.marodriguezd.taskflow.persistence.TaskRepository;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /** Service encapsulating task business logic, lifecycle transitions, and history archiving. */
 public class TaskService {
@@ -55,12 +57,11 @@ public class TaskService {
     }
 
     private static ExecutorService newTimerPersistenceExecutor() {
-        return Executors.newSingleThreadExecutor(
-                runnable -> {
-                    Thread thread = new Thread(runnable, "taskflow-timer-persistence");
-                    thread.setDaemon(true);
-                    return thread;
-                });
+        return Executors.newSingleThreadExecutor(runnable -> {
+            Thread thread = new Thread(runnable, "taskflow-timer-persistence");
+            thread.setDaemon(true);
+            return thread;
+        });
     }
 
     /** Applies the completion-sound preference at runtime (the header sound toggle). */
@@ -182,21 +183,19 @@ public class TaskService {
                 completedTask.id(),
                 completedTask.name().length());
         try {
-            timerPersistenceExecutor.execute(
-                    () -> {
-                        HistoryItem historyItem =
-                                HistoryItem.fromTask(
-                                        completedTask, HistoryEventType.COMPLETED, false);
-                        try {
-                            taskRepository.archiveCompletion(completedTask, historyItem);
-                            soundService.playCompletionSound();
-                        } catch (RuntimeException e) {
-                            log.error(
-                                    "Could not persist timer completion for task {}",
-                                    completedTask.id(),
-                                    e);
-                        }
-                    });
+            timerPersistenceExecutor.execute(() -> {
+                HistoryItem historyItem =
+                        HistoryItem.fromTask(completedTask, HistoryEventType.COMPLETED, false);
+                try {
+                    taskRepository.archiveCompletion(completedTask, historyItem);
+                    soundService.playCompletionSound();
+                } catch (RuntimeException e) {
+                    log.error(
+                            "Could not persist timer completion for task {}",
+                            completedTask.id(),
+                            e);
+                }
+            });
         } catch (java.util.concurrent.RejectedExecutionException e) {
             log.warn("Timer completion persistence executor is shutting down", e);
         }
@@ -206,21 +205,17 @@ public class TaskService {
         // Pause can be initiated by a JavaFX event; serialize every timer write away from that
         // thread so SQLite contention never blocks UI interaction.
         try {
-            timerPersistenceExecutor.execute(
-                    () -> {
-                        if (timerService.isLatestSnapshot(activeTask)
-                                && !timerService.isCompletedTask(activeTask.id())) {
-                            try {
-                                taskRepository.updateRemainingSeconds(
-                                        activeTask.id(), activeTask.remainingSeconds());
-                            } catch (RuntimeException e) {
-                                log.error(
-                                        "Could not persist timer state for task {}",
-                                        activeTask.id(),
-                                        e);
-                            }
-                        }
-                    });
+            timerPersistenceExecutor.execute(() -> {
+                if (timerService.isLatestSnapshot(activeTask)
+                        && !timerService.isCompletedTask(activeTask.id())) {
+                    try {
+                        taskRepository.updateRemainingSeconds(
+                                activeTask.id(), activeTask.remainingSeconds());
+                    } catch (RuntimeException e) {
+                        log.error("Could not persist timer state for task {}", activeTask.id(), e);
+                    }
+                }
+            });
         } catch (java.util.concurrent.RejectedExecutionException e) {
             log.warn("Timer tick persistence executor is shutting down", e);
         }
@@ -254,10 +249,9 @@ public class TaskService {
         HistoryItem historyItem =
                 historyRepository
                         .findById(historyId)
-                        .orElseThrow(
-                                () ->
-                                        new ValidationException(
-                                                "History item not found with ID " + historyId));
+                        .orElseThrow(() ->
+                                new ValidationException(
+                                        "History item not found with ID " + historyId));
 
         Task saved = taskRepository.restore(historyItem);
         log.info(

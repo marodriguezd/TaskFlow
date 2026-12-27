@@ -1,6 +1,7 @@
 package com.marodriguezd.taskflow.ui.dialog;
 
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
+
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -40,39 +41,35 @@ final class DialogChrome {
         Scene scene = new Scene(root);
         scene.setFill(Color.TRANSPARENT);
         themeManager.registerScene(scene);
-        stage.setOnHidden(
-                e -> {
-                    themeManager.unregisterScene(scene);
-                    if (onHidden != null) {
-                        onHidden.run();
-                    }
-                });
+        stage.setOnHidden(e -> {
+            themeManager.unregisterScene(scene);
+            if (onHidden != null) {
+                onHidden.run();
+            }
+        });
         stage.setScene(scene);
         return scene;
     }
 
     /** Closes the stage when ESC is pressed anywhere in the scene. */
     static void closeOnEscape(Scene scene, Stage stage) {
-        scene.setOnKeyPressed(
-                event -> {
-                    if (event.getCode() == KeyCode.ESCAPE) {
-                        stage.close();
-                    }
-                });
+        scene.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ESCAPE) {
+                stage.close();
+            }
+        });
     }
 
     /** Lets the user move the dialog by pressing and dragging {@code node}. */
     static void installDrag(Node node, Stage stage) {
         double[] offset = new double[2];
-        node.setOnMousePressed(
-                e -> {
-                    offset[0] = e.getSceneX();
-                    offset[1] = e.getSceneY();
-                });
-        node.setOnMouseDragged(
-                e -> {
-                    stage.setX(e.getScreenX() - offset[0]);
-                    stage.setY(e.getScreenY() - offset[1]);
-                });
+        node.setOnMousePressed(e -> {
+            offset[0] = e.getSceneX();
+            offset[1] = e.getSceneY();
+        });
+        node.setOnMouseDragged(e -> {
+            stage.setX(e.getScreenX() - offset[0]);
+            stage.setY(e.getScreenY() - offset[1]);
+        });
     }
 }

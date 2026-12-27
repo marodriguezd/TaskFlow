@@ -3,9 +3,10 @@ package com.marodriguezd.taskflow.domain;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import java.time.Instant;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
 
 class HistoryItemTest {
 
@@ -93,30 +94,28 @@ class HistoryItemTest {
     @Test
     @DisplayName("Non-positive durations are rejected instead of clamped")
     void testNonPositiveDurationsAreRejected() {
-        assertThatThrownBy(
-                        () ->
-                                new HistoryItem(
-                                        null,
-                                        "Zero",
-                                        Priority.LOW,
-                                        0,
-                                        0,
-                                        HistoryEventType.COMPLETED,
-                                        false,
-                                        Instant.now()))
+        assertThatThrownBy(() ->
+                        new HistoryItem(
+                                null,
+                                "Zero",
+                                Priority.LOW,
+                                0,
+                                0,
+                                HistoryEventType.COMPLETED,
+                                false,
+                                Instant.now()))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("greater than zero");
-        assertThatThrownBy(
-                        () ->
-                                new HistoryItem(
-                                        null,
-                                        "Negative",
-                                        Priority.LOW,
-                                        -30,
-                                        0,
-                                        HistoryEventType.COMPLETED,
-                                        false,
-                                        Instant.now()))
+        assertThatThrownBy(() ->
+                        new HistoryItem(
+                                null,
+                                "Negative",
+                                Priority.LOW,
+                                -30,
+                                0,
+                                HistoryEventType.COMPLETED,
+                                false,
+                                Instant.now()))
                 .isInstanceOf(IllegalArgumentException.class);
     }
 }

@@ -1,11 +1,12 @@
 package com.marodriguezd.taskflow.ui.dialog;
 
-import java.util.List;
 import javafx.geometry.Point2D;
 import javafx.geometry.Rectangle2D;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.Window;
+
+import java.util.List;
 
 /**
  * Positions transient dialogs next to their owner window.

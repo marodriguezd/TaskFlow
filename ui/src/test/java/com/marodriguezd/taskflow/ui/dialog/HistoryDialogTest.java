@@ -16,6 +16,16 @@ import com.marodriguezd.taskflow.service.TimerService;
 import com.marodriguezd.taskflow.ui.JavaFxTestSupport;
 import com.marodriguezd.taskflow.ui.i18n.Messages;
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
+
+import javafx.application.Platform;
+import javafx.stage.Stage;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
 import java.lang.reflect.Field;
 import java.time.Instant;
 import java.util.List;
@@ -23,13 +33,6 @@ import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
-import javafx.application.Platform;
-import javafx.stage.Stage;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 
 /**
  * Headless coverage for history-mode presentation. This behavior previously lived in {@code
@@ -90,24 +93,22 @@ class HistoryDialogTest {
     private static void showDialog(HistoryDialog dialog) throws Exception {
         Stage stage = stageOf(dialog);
         CompletableFuture<Void> shown = new CompletableFuture<>();
-        Platform.runLater(
-                () -> {
-                    // Showing creates the ScrollPane skin, without which scene-graph lookups
-                    // cannot reach the lazily populated content list.
-                    stage.show();
-                    shown.complete(null);
-                });
+        Platform.runLater(() -> {
+            // Showing creates the ScrollPane skin, without which scene-graph lookups
+            // cannot reach the lazily populated content list.
+            stage.show();
+            shown.complete(null);
+        });
         shown.get(10, TimeUnit.SECONDS);
     }
 
     private static void closeDialog(HistoryDialog dialog) throws Exception {
         Stage stage = stageOf(dialog);
         CompletableFuture<Void> closed = new CompletableFuture<>();
-        Platform.runLater(
-                () -> {
-                    stage.close();
-                    closed.complete(null);
-                });
+        Platform.runLater(() -> {
+            stage.close();
+            closed.complete(null);
+        });
         closed.get(10, TimeUnit.SECONDS);
     }
 
@@ -143,19 +144,18 @@ class HistoryDialogTest {
                 };
         try {
             CompletableFuture<HistoryDialog> constructed = new CompletableFuture<>();
-            Platform.runLater(
-                    () -> {
-                        try {
-                            constructed.complete(
-                                    new HistoryDialog(
-                                            new Stage(),
-                                            new ThemeManager(ThemeMode.DARK),
-                                            blockingService,
-                                            null));
-                        } catch (Throwable t) {
-                            constructed.completeExceptionally(t);
-                        }
-                    });
+            Platform.runLater(() -> {
+                try {
+                    constructed.complete(
+                            new HistoryDialog(
+                                    new Stage(),
+                                    new ThemeManager(ThemeMode.DARK),
+                                    blockingService,
+                                    null));
+                } catch (Throwable t) {
+                    constructed.completeExceptionally(t);
+                }
+            });
             // A synchronous load would park the FX thread inside the constructor until the
             // latch times out (10 s); the future must complete well before that.
             HistoryDialog dialog = constructed.get(5, TimeUnit.SECONDS);
@@ -198,19 +198,18 @@ class HistoryDialogTest {
         TaskService taskService = new TaskService(taskRepo, histRepo, timerService, soundService);
         try {
             CompletableFuture<HistoryDialog> constructed = new CompletableFuture<>();
-            Platform.runLater(
-                    () -> {
-                        try {
-                            constructed.complete(
-                                    new HistoryDialog(
-                                            new Stage(),
-                                            new ThemeManager(ThemeMode.DARK),
-                                            taskService,
-                                            null));
-                        } catch (Throwable t) {
-                            constructed.completeExceptionally(t);
-                        }
-                    });
+            Platform.runLater(() -> {
+                try {
+                    constructed.complete(
+                            new HistoryDialog(
+                                    new Stage(),
+                                    new ThemeManager(ThemeMode.DARK),
+                                    taskService,
+                                    null));
+                } catch (Throwable t) {
+                    constructed.completeExceptionally(t);
+                }
+            });
             HistoryDialog dialog = constructed.get(5, TimeUnit.SECONDS);
             try {
                 showDialog(dialog);

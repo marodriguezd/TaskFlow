@@ -1,6 +1,7 @@
 package com.marodriguezd.taskflow.domain;
 
 import com.marodriguezd.taskflow.util.DateTimeUtil;
+
 import java.time.Instant;
 import java.util.Objects;
 

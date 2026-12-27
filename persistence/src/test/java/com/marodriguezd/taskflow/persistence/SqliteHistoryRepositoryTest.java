@@ -6,12 +6,14 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import com.marodriguezd.taskflow.domain.HistoryEventType;
 import com.marodriguezd.taskflow.domain.HistoryItem;
 import com.marodriguezd.taskflow.domain.Priority;
-import java.time.Instant;
-import java.util.List;
+
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.time.Instant;
+import java.util.List;
 
 class SqliteHistoryRepositoryTest {
 
@@ -86,8 +88,9 @@ class SqliteHistoryRepositoryTest {
         try (var connection = databaseManager.getConnection();
                 var statement = connection.createStatement()) {
             statement.executeUpdate(
-                    "INSERT INTO history (name, priority, total_seconds, remaining_seconds, event_type, completed_manually, event_at) "
-                            + "VALUES ('   ', 'HIGH', 600, 0, 'completed', 0, 'not-a-timestamp')");
+                    "INSERT INTO history (name, priority, total_seconds, remaining_seconds,"
+                        + " event_type, completed_manually, event_at) VALUES ('   ', 'HIGH', 600,"
+                        + " 0, 'completed', 0, 'not-a-timestamp')");
             try (var keys = statement.executeQuery("SELECT last_insert_rowid()")) {
                 assertThat(keys.next()).isTrue();
                 corruptId = keys.getLong(1);

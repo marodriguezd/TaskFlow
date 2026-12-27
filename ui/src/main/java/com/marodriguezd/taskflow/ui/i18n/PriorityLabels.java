@@ -1,6 +1,7 @@
 package com.marodriguezd.taskflow.ui.i18n;
 
 import com.marodriguezd.taskflow.domain.Priority;
+
 import java.util.Locale;
 
 /**

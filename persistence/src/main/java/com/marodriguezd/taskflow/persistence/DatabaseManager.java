@@ -1,5 +1,8 @@
 package com.marodriguezd.taskflow.persistence;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -15,8 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Manages the SQLite database connection lifecycle and schema migrations.
@@ -277,25 +278,24 @@ public class DatabaseManager implements AutoCloseable {
 
     /** Undoes {@link #preserveSidecars()} after the failed connection has been closed. */
     private void restoreSidecars(Map<Path, Path> preserved) {
-        preserved.forEach(
-                (sidecar, copy) -> {
-                    try {
-                        if (Files.exists(sidecar)) {
-                            // SQLite left the sidecar in place after all; the copy is ours
-                            // and redundant, so it goes away instead of littering the folder.
-                            Files.deleteIfExists(copy);
-                        } else {
-                            Files.move(copy, sidecar);
-                        }
-                    } catch (IOException e) {
-                        log.warn(
-                                "Could not restore database sidecar {} from {}; the preserved"
-                                        + " copy is kept",
-                                sidecar.getFileName(),
-                                copy.getFileName(),
-                                e);
-                    }
-                });
+        preserved.forEach((sidecar, copy) -> {
+            try {
+                if (Files.exists(sidecar)) {
+                    // SQLite left the sidecar in place after all; the copy is ours
+                    // and redundant, so it goes away instead of littering the folder.
+                    Files.deleteIfExists(copy);
+                } else {
+                    Files.move(copy, sidecar);
+                }
+            } catch (IOException e) {
+                log.warn(
+                        "Could not restore database sidecar {} from {}; the preserved"
+                                + " copy is kept",
+                        sidecar.getFileName(),
+                        copy.getFileName(),
+                        e);
+            }
+        });
     }
 
     private static void moveSidecar(Path sidecar, Path target) {
@@ -560,9 +560,11 @@ public class DatabaseManager implements AutoCloseable {
             stmt.executeUpdate(
                     "CREATE INDEX IF NOT EXISTS idx_history_event_at ON history(event_at DESC)");
             stmt.executeUpdate(
-                    "CREATE INDEX IF NOT EXISTS idx_tasks_legacy_signature ON tasks(legacy_signature)");
+                    "CREATE INDEX IF NOT EXISTS idx_tasks_legacy_signature ON"
+                        + " tasks(legacy_signature)");
             stmt.executeUpdate(
-                    "CREATE INDEX IF NOT EXISTS idx_history_legacy_signature ON history(legacy_signature)");
+                    "CREATE INDEX IF NOT EXISTS idx_history_legacy_signature ON"
+                        + " history(legacy_signature)");
         }
     }
 
@@ -613,9 +615,11 @@ public class DatabaseManager implements AutoCloseable {
             stmt.executeUpdate(
                     "CREATE INDEX IF NOT EXISTS idx_history_event_at ON history(event_at DESC)");
             stmt.executeUpdate(
-                    "CREATE INDEX IF NOT EXISTS idx_tasks_legacy_signature ON tasks(legacy_signature)");
+                    "CREATE INDEX IF NOT EXISTS idx_tasks_legacy_signature ON"
+                        + " tasks(legacy_signature)");
             stmt.executeUpdate(
-                    "CREATE INDEX IF NOT EXISTS idx_history_legacy_signature ON history(legacy_signature)");
+                    "CREATE INDEX IF NOT EXISTS idx_history_legacy_signature ON"
+                        + " history(legacy_signature)");
             stmt.executeUpdate(createPreferencesTable);
         }
     }

@@ -1,6 +1,10 @@
 package com.marodriguezd.taskflow.service;
 
 import com.marodriguezd.taskflow.domain.Task;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,8 +20,6 @@ import java.util.concurrent.TimeUnit;
 import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.LongSupplier;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /** Coordinates elapsed-time countdowns and enforces a single active task. */
 public class TimerService {
@@ -31,12 +33,11 @@ public class TimerService {
             new CopyOnWriteArrayList<>();
     private final LongSupplier nanoTime;
     private final ScheduledExecutorService scheduler =
-            Executors.newSingleThreadScheduledExecutor(
-                    r -> {
-                        Thread thread = new Thread(r, "taskflow-timer");
-                        thread.setDaemon(true);
-                        return thread;
-                    });
+            Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread thread = new Thread(r, "taskflow-timer");
+                thread.setDaemon(true);
+                return thread;
+            });
 
     private ScheduledFuture<?> timerFuture;
     private Task activeTask;

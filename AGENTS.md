@@ -31,7 +31,7 @@ Packaging checks (smoke/upgrade/acceptance/data-preservation) run after it in CI
 Java 25 + JavaFX 27.0.1.1 · Gradle 9.9.3 (`gradle/wrapper/gradle-wrapper.properties`) ·
 SQLite via `org.xerial:sqlite-jdbc` (WAL) · SLF4J +
 Logback (`app/src/main/resources/logback.xml`) · JUnit 6 + AssertJ · Spotless 8.12.0 /
-Google Java Format 1.36.1 (AOSP) · `jpackage` + SHA-256-pinned `appimagetool`
+Google Java Format 2.0.0 (AOSP) · `jpackage` + SHA-256-pinned `appimagetool`
 (`tools/build-appimage.sh`). Dependency, plugin and tool versions live only in
 `gradle/libs.versions.toml`; the build scripts consume them through the `libs`
 accessors and must not repeat a version literal. Project version: `version` in

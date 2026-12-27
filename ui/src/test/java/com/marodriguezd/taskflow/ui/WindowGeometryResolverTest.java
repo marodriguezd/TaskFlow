@@ -3,10 +3,13 @@ package com.marodriguezd.taskflow.ui;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.marodriguezd.taskflow.domain.WindowGeometry;
-import java.util.List;
+
 import javafx.geometry.Rectangle2D;
+
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+
+import java.util.List;
 
 class WindowGeometryResolverTest {
 

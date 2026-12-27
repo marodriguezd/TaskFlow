@@ -2,9 +2,11 @@ package com.marodriguezd.taskflow.ui;
 
 import com.marodriguezd.taskflow.domain.WindowGeometry;
 import com.marodriguezd.taskflow.ui.theme.UIConstants;
+
+import javafx.geometry.Rectangle2D;
+
 import java.util.Comparator;
 import java.util.List;
-import javafx.geometry.Rectangle2D;
 
 /** Selects a safe monitor and clamps persisted window geometry to its visual bounds. */
 final class WindowGeometryResolver {
@@ -25,14 +27,12 @@ final class WindowGeometryResolver {
                 visualBounds.stream()
                         .filter(bounds -> intersects(saved, bounds))
                         .findFirst()
-                        .orElseGet(
-                                () ->
-                                        visualBounds.stream()
-                                                .max(
-                                                        Comparator.comparingDouble(
-                                                                bounds ->
-                                                                        visibleArea(saved, bounds)))
-                                                .orElse(visualBounds.get(0)));
+                        .orElseGet(() ->
+                                visualBounds.stream()
+                                        .max(
+                                                Comparator.comparingDouble(
+                                                        bounds -> visibleArea(saved, bounds)))
+                                        .orElse(visualBounds.get(0)));
         double width = Math.max(UIConstants.PANEL_MIN_WIDTH, saved.width());
         double height = Math.max(UIConstants.PANEL_MIN_HEIGHT, saved.height());
         double x = clamp(saved.x(), screen.getMinX(), screen.getMaxX() - MIN_VISIBLE_PIXELS);

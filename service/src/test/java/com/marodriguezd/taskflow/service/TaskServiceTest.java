@@ -11,6 +11,12 @@ import com.marodriguezd.taskflow.persistence.DatabaseManager;
 import com.marodriguezd.taskflow.persistence.PersistenceException;
 import com.marodriguezd.taskflow.persistence.SqliteHistoryRepository;
 import com.marodriguezd.taskflow.persistence.SqliteTaskRepository;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -19,10 +25,6 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 
 class TaskServiceTest {
 
@@ -162,15 +164,14 @@ class TaskServiceTest {
         CountDownLatch workerBlocked = new CountDownLatch(1);
         CountDownLatch releaseWorker = new CountDownLatch(1);
         ExecutorService persistenceExecutor = Executors.newSingleThreadExecutor();
-        persistenceExecutor.execute(
-                () -> {
-                    workerBlocked.countDown();
-                    try {
-                        releaseWorker.await();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                    }
-                });
+        persistenceExecutor.execute(() -> {
+            workerBlocked.countDown();
+            try {
+                releaseWorker.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
         ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
         try {
             assertThat(workerBlocked.await(2, TimeUnit.SECONDS)).isTrue();

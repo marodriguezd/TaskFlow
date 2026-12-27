@@ -2,6 +2,7 @@ package com.marodriguezd.taskflow.ui.component;
 
 import com.marodriguezd.taskflow.domain.ThemeMode;
 import com.marodriguezd.taskflow.ui.i18n.Messages;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -189,16 +190,14 @@ public class HeaderView extends HBox {
     }
 
     private void setupWindowDragging(Stage stage) {
-        setOnMousePressed(
-                e -> {
-                    dragOffsetX = e.getSceneX();
-                    dragOffsetY = e.getSceneY();
-                });
+        setOnMousePressed(e -> {
+            dragOffsetX = e.getSceneX();
+            dragOffsetY = e.getSceneY();
+        });
 
-        setOnMouseDragged(
-                e -> {
-                    stage.setX(e.getScreenX() - dragOffsetX);
-                    stage.setY(e.getScreenY() - dragOffsetY);
-                });
+        setOnMouseDragged(e -> {
+            stage.setX(e.getScreenX() - dragOffsetX);
+            stage.setY(e.getScreenY() - dragOffsetY);
+        });
     }
 }

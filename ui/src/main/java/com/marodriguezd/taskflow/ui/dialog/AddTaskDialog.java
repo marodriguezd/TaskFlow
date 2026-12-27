@@ -4,7 +4,7 @@ import com.marodriguezd.taskflow.domain.Priority;
 import com.marodriguezd.taskflow.ui.i18n.Messages;
 import com.marodriguezd.taskflow.ui.i18n.PriorityLabels;
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
-import java.util.Optional;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -19,6 +19,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
+
+import java.util.Optional;
 
 /** Modal dialog for creating a new Task. */
 public class AddTaskDialog {
@@ -110,14 +112,13 @@ public class AddTaskDialog {
 
         Scene scene = DialogChrome.createScene(card, stage, themeManager, null);
 
-        scene.setOnKeyPressed(
-                event -> {
-                    if (event.getCode() == KeyCode.ENTER) {
-                        handleConfirm();
-                    } else if (event.getCode() == KeyCode.ESCAPE) {
-                        stage.close();
-                    }
-                });
+        scene.setOnKeyPressed(event -> {
+            if (event.getCode() == KeyCode.ENTER) {
+                handleConfirm();
+            } else if (event.getCode() == KeyCode.ESCAPE) {
+                stage.close();
+            }
+        });
 
         DialogChrome.installDrag(card, stage);
     }

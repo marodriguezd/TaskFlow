@@ -15,14 +15,17 @@ import com.marodriguezd.taskflow.ui.i18n.Languages;
 import com.marodriguezd.taskflow.ui.i18n.LocaleManager;
 import com.marodriguezd.taskflow.ui.i18n.Messages;
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
-import java.io.InputStream;
-import java.nio.file.Path;
+
 import javafx.application.Application;
 import javafx.scene.control.Alert;
 import javafx.scene.image.Image;
 import javafx.stage.Stage;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
+import java.io.InputStream;
+import java.nio.file.Path;
 
 /** JavaFX application entry point for TaskFlow. */
 public class TaskFlowApp extends Application {

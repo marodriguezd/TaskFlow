@@ -1,13 +1,16 @@
 package com.marodriguezd.taskflow.ui.theme;
 
 import com.marodriguezd.taskflow.domain.ThemeMode;
+
+import javafx.scene.Scene;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import javafx.scene.Scene;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /** Manages UI themes and dynamically updates JavaFX Scenes. */
 public class ThemeManager {
