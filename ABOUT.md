@@ -5,7 +5,7 @@ focused work without accounts or cloud. You create tasks with a duration, run on
 time, and TaskFlow keeps a restorable history of everything you complete or delete. All data
 stays on your machine, in a local SQLite database you can back up by copying a single folder.
 
-- **Platforms:** Windows x64 (`.msi`), Linux x86_64 (`.AppImage`), macOS Apple Silicon (`.dmg`) — each package bundles a full Java 21 runtime; no Java installation required.
+- **Platforms:** Windows x64 (`.msi`), Linux x86_64 (`.AppImage`), macOS Apple Silicon (`.dmg`) — each package bundles a full Java 25 runtime; no Java installation required.
 - **License:** GPL-3.0-only.
 - **Status:** stable 1.0.0; 1.1.0 published as a pre-release (Liquid Glass visual refresh, asynchronous UI persistence, data-safety hardening).
 
@@ -42,7 +42,7 @@ Key contracts:
 
 ## Technology
 
-Java 21 + JavaFX 21, Gradle (Kotlin DSL), SQLite via JDBC,
+Java 25 + JavaFX 21, Gradle (Kotlin DSL), SQLite via JDBC,
 SLF4J/Logback, JUnit 6 + AssertJ with a JaCoCo coverage gate, Spotless (Google Java Format),
 and `jpackage` for native packaging. Verification is end-to-end in GitHub Actions: unit tests,
 packaged-app smoke tests, a v1 → v2 upgrade check, GUI/audio acceptance on Linux, and

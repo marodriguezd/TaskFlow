@@ -4,7 +4,7 @@
 
 # TaskFlow
 
-Un gestor de tareas de escritorio ligero y multiplataforma con temporizadores de estilo Pomodoro, construido con Java 21 y JavaFX. Las tareas se guardan localmente en SQLite y la aplicación se distribuye como paquete nativo con un runtime de Java incluido — el usuario final no necesita tener Java instalado.
+Un gestor de tareas de escritorio ligero y multiplataforma con temporizadores de estilo Pomodoro, construido con Java 25 y JavaFX. Las tareas se guardan localmente en SQLite y la aplicación se distribuye como paquete nativo con un runtime de Java incluido — el usuario final no necesita tener Java instalado.
 
 [![CI](https://github.com/marodriguezd/TaskFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/marodriguezd/TaskFlow/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/marodriguezd/TaskFlow)](https://github.com/marodriguezd/TaskFlow/releases/latest)
@@ -37,13 +37,13 @@ Un gestor de tareas de escritorio ligero y multiplataforma con temporizadores de
 
 | Área | Tecnología |
 | --- | --- |
-| Lenguaje | Java 21 |
+| Lenguaje | Java 25 |
 | Toolkit de UI | JavaFX 21 |
 | Compilación | Gradle (Kotlin DSL, wrapper incluido) |
 | Persistencia | SQLite vía JDBC (`sqlite-jdbc`) |
 | Pruebas | JUnit 6, AssertJ, JaCoCo (mínimo 45% de cobertura de líneas) |
 | Estilo de código | Spotless con Google Java Format |
-| Empaquetado | `jpackage` con runtime de Java 21 incluido |
+| Empaquetado | `jpackage` con runtime de Java 25 incluido |
 | Registro | SLF4J + Logback |
 | Internacionalización | `ResourceBundle` de Java (UTF-8, 6 locales) |
 
@@ -122,7 +122,7 @@ La imagen empaquetada se escribe en `build/dist/TaskFlow` y puede lanzarse direc
 
 ## Distribución
 
-`./gradlew jpackageImage` produce una imagen de aplicación autocontenida vía [`jpackage`](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jpackage.html). La imagen incluye un runtime de Java 21, así que **el usuario final no necesita Java instalado** para ejecutar la aplicación empaquetada.
+`./gradlew jpackageImage` produce una imagen de aplicación autocontenida vía [`jpackage`](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jpackage.html). La imagen incluye un runtime de Java 25, así que **el usuario final no necesita Java instalado** para ejecutar la aplicación empaquetada.
 
 `./gradlew jpackagePackage` construye un instalador nativo para el sistema operativo actual:
 
@@ -147,7 +147,7 @@ Las publicaciones oficiales se generan automáticamente en la [página de GitHub
 4. verifica un sello de procedencia `RELEASE_VERSION` incluido en cada artefacto;
 5. publica una GitHub Release estable con los paquetes `.msi`, `.AppImage` y `.dmg` más `checksums.txt` SHA-256.
 
-Cada instalador incluye un runtime de Java 21, así que el usuario final no necesita Java instalado.
+Cada instalador incluye un runtime de Java 25, así que el usuario final no necesita Java instalado.
 
 ## Datos
 

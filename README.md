@@ -4,7 +4,7 @@
 
 # TaskFlow
 
-A lightweight, cross-platform desktop task manager with Pomodoro-style timers, built with Java 21 and JavaFX. Tasks are persisted locally in SQLite, and the application ships as a native package with a bundled Java runtime — no Java installation required for end users.
+A lightweight, cross-platform desktop task manager with Pomodoro-style timers, built with Java 25 and JavaFX. Tasks are persisted locally in SQLite, and the application ships as a native package with a bundled Java runtime — no Java installation required for end users.
 
 [![CI](https://github.com/marodriguezd/TaskFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/marodriguezd/TaskFlow/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/marodriguezd/TaskFlow)](https://github.com/marodriguezd/TaskFlow/releases/latest)
@@ -37,13 +37,13 @@ English · [Español](README_ES.md) · [Deutsch](README_DE.md) · [Français](RE
 
 | Area | Technology |
 | --- | --- |
-| Language | Java 21 |
+| Language | Java 25 |
 | UI toolkit | JavaFX 21 |
 | Build | Gradle (Kotlin DSL, wrapper included) |
 | Persistence | SQLite via JDBC (`sqlite-jdbc`) |
 | Testing | JUnit 6, AssertJ, JaCoCo (45% minimum line coverage) |
 | Code style | Spotless with Google Java Format |
-| Packaging | `jpackage` with a bundled Java 21 runtime |
+| Packaging | `jpackage` with a bundled Java 25 runtime |
 | Logging | SLF4J + Logback |
 | Internationalization | Java `ResourceBundle` (UTF-8, 6 locales) |
 
@@ -125,7 +125,7 @@ The packaged application image is written to `build/dist/TaskFlow` and can be la
 
 ## Distribution
 
-`./gradlew jpackageImage` produces a self-contained application image via [`jpackage`](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jpackage.html). The image bundles a Java 21 runtime, so **end users do not need Java installed** to run the packaged application.
+`./gradlew jpackageImage` produces a self-contained application image via [`jpackage`](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jpackage.html). The image bundles a Java 25 runtime, so **end users do not need Java installed** to run the packaged application.
 
 `./gradlew jpackagePackage` builds a native installer package for the current operating system:
 
@@ -150,7 +150,7 @@ Official releases are published automatically on the [GitHub Releases page](http
 4. verifies the `RELEASE_VERSION` provenance stamp stored alongside each platform package in the release workspace before publication; the stamp is not included in the downloadable release artifacts;
 5. publishes a stable GitHub Release with the `.msi`, `.AppImage`, and `.dmg` packages plus SHA-256 `checksums.txt`.
 
-Each installer bundles a Java 21 runtime, so end users do not need Java installed.
+Each installer bundles a Java 25 runtime, so end users do not need Java installed.
 
 ## Data
 
