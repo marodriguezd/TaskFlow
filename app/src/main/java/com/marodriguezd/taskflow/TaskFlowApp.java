@@ -42,7 +42,7 @@ public class TaskFlowApp extends Application {
 
     @Override
     public void start(Stage primaryStage) {
-        log.info("Starting TaskFlow Application (Java 21 / JavaFX)...");
+        log.info("Starting TaskFlow Application (Java 25 / JavaFX)...");
 
         try {
             PlatformService platformService = new PlatformService();
