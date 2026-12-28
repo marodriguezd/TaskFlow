@@ -140,13 +140,12 @@ class TimerServiceTest {
     void listenerMayReenterService() {
         TimerService service = newTimer();
         List<String> events = new ArrayList<>();
-        service.addRunningStateListener(
-                (id, running) -> {
-                    events.add(id + ":" + running);
-                    if (Boolean.TRUE.equals(running)) {
-                        service.pause();
-                    }
-                });
+        service.addRunningStateListener((id, running) -> {
+            events.add(id + ":" + running);
+            if (Boolean.TRUE.equals(running)) {
+                service.pause();
+            }
+        });
 
         service.start(Task.create("Reentrant", Priority.LOW, 60).withId(32L));
 

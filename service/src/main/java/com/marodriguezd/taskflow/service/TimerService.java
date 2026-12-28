@@ -31,12 +31,11 @@ public class TimerService {
             new CopyOnWriteArrayList<>();
     private final LongSupplier nanoTime;
     private final ScheduledExecutorService scheduler =
-            Executors.newSingleThreadScheduledExecutor(
-                    r -> {
-                        Thread thread = new Thread(r, "taskflow-timer");
-                        thread.setDaemon(true);
-                        return thread;
-                    });
+            Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread thread = new Thread(r, "taskflow-timer");
+                thread.setDaemon(true);
+                return thread;
+            });
 
     private ScheduledFuture<?> timerFuture;
     private Task activeTask;

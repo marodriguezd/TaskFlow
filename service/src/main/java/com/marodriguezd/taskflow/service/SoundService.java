@@ -112,12 +112,11 @@ public class SoundService {
         if (Platform.isFxApplicationThread()) {
             playAudioInternal(soundPath);
         } else {
-            Platform.runLater(
-                    () -> {
-                        if (soundEnabled) {
-                            playAudioInternal(soundPath);
-                        }
-                    });
+            Platform.runLater(() -> {
+                if (soundEnabled) {
+                    playAudioInternal(soundPath);
+                }
+            });
         }
     }
 

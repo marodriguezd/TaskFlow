@@ -61,20 +61,16 @@ public class SqlitePreferenceRepository implements PreferenceRepository {
 
     @Override
     public void savePreferences(UserPreferences preferences) {
-        databaseManager.inTransaction(
-                conn -> {
-                    try (PreparedStatement stmt = conn.prepareStatement(UPSERT_PREFERENCE_SQL)) {
-                        savePreference(stmt, "theme", preferences.theme().getCode());
-                        savePreference(
-                                stmt, "always_on_top", String.valueOf(preferences.alwaysOnTop()));
-                        savePreference(
-                                stmt, "sound_enabled", String.valueOf(preferences.soundEnabled()));
-                        savePreference(stmt, "language", preferences.language());
-                        savePreference(
-                                stmt, "glass_opacity", String.valueOf(preferences.glassOpacity()));
-                    }
-                    return null;
-                });
+        databaseManager.inTransaction(conn -> {
+            try (PreparedStatement stmt = conn.prepareStatement(UPSERT_PREFERENCE_SQL)) {
+                savePreference(stmt, "theme", preferences.theme().getCode());
+                savePreference(stmt, "always_on_top", String.valueOf(preferences.alwaysOnTop()));
+                savePreference(stmt, "sound_enabled", String.valueOf(preferences.soundEnabled()));
+                savePreference(stmt, "language", preferences.language());
+                savePreference(stmt, "glass_opacity", String.valueOf(preferences.glassOpacity()));
+            }
+            return null;
+        });
     }
 
     @Override
@@ -99,17 +95,16 @@ public class SqlitePreferenceRepository implements PreferenceRepository {
 
     @Override
     public void saveGeometry(WindowGeometry geometry) {
-        databaseManager.inTransaction(
-                conn -> {
-                    try (PreparedStatement stmt = conn.prepareStatement(UPSERT_PREFERENCE_SQL)) {
-                        addGeometryBatch(stmt, "geo_x", geometry.x());
-                        addGeometryBatch(stmt, "geo_y", geometry.y());
-                        addGeometryBatch(stmt, "geo_width", geometry.width());
-                        addGeometryBatch(stmt, "geo_height", geometry.height());
-                        stmt.executeBatch();
-                    }
-                    return null;
-                });
+        databaseManager.inTransaction(conn -> {
+            try (PreparedStatement stmt = conn.prepareStatement(UPSERT_PREFERENCE_SQL)) {
+                addGeometryBatch(stmt, "geo_x", geometry.x());
+                addGeometryBatch(stmt, "geo_y", geometry.y());
+                addGeometryBatch(stmt, "geo_width", geometry.width());
+                addGeometryBatch(stmt, "geo_height", geometry.height());
+                stmt.executeBatch();
+            }
+            return null;
+        });
     }
 
     private void addGeometryBatch(PreparedStatement stmt, String key, double value)

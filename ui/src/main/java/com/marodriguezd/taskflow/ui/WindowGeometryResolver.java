@@ -25,14 +25,12 @@ final class WindowGeometryResolver {
                 visualBounds.stream()
                         .filter(bounds -> intersects(saved, bounds))
                         .findFirst()
-                        .orElseGet(
-                                () ->
-                                        visualBounds.stream()
-                                                .max(
-                                                        Comparator.comparingDouble(
-                                                                bounds ->
-                                                                        visibleArea(saved, bounds)))
-                                                .orElse(visualBounds.get(0)));
+                        .orElseGet(() ->
+                                visualBounds.stream()
+                                        .max(
+                                                Comparator.comparingDouble(
+                                                        bounds -> visibleArea(saved, bounds)))
+                                        .orElse(visualBounds.get(0)));
         double width = Math.max(UIConstants.PANEL_MIN_WIDTH, saved.width());
         double height = Math.max(UIConstants.PANEL_MIN_HEIGHT, saved.height());
         double x = clamp(saved.x(), screen.getMinX(), screen.getMaxX() - MIN_VISIBLE_PIXELS);

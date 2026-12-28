@@ -32,7 +32,8 @@ class EndToEndFlowTest {
 
     @Test
     @DisplayName(
-            "Comprehensive End-to-End User Flow: Lifecycle, Timer, Persistence, Priorities, History & Settings")
+            "Comprehensive End-to-End User Flow: Lifecycle, Timer, Persistence, Priorities, History"
+                    + " & Settings")
     void testFullEndToEndLifecycle() throws IOException {
         Path dbPath = tempDir.resolve("taskflow_e2e.db");
 

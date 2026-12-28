@@ -46,14 +46,13 @@ public final class JavaFxTestSupport {
         long deadline = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(timeoutMillis);
         while (System.nanoTime() < deadline) {
             CompletableFuture<Boolean> probe = new CompletableFuture<>();
-            Platform.runLater(
-                    () -> {
-                        try {
-                            probe.complete(fxCheck.getAsBoolean());
-                        } catch (Throwable t) {
-                            probe.completeExceptionally(t);
-                        }
-                    });
+            Platform.runLater(() -> {
+                try {
+                    probe.complete(fxCheck.getAsBoolean());
+                } catch (Throwable t) {
+                    probe.completeExceptionally(t);
+                }
+            });
             try {
                 if (Boolean.TRUE.equals(probe.get(2, TimeUnit.SECONDS))) {
                     return true;

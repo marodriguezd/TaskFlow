@@ -295,26 +295,25 @@ class DatabaseManagerTest {
     void transactionRollsBack() throws Exception {
         DatabaseManager manager = DatabaseManager.inMemory();
         try {
-            assertThatThrownBy(
-                            () ->
-                                    manager.inTransaction(
-                                            connection -> {
-                                                try (Statement statement =
-                                                        connection.createStatement()) {
-                                                    statement.executeUpdate(
-                                                            "INSERT INTO preferences(pref_key, pref_value) VALUES ('before_failure', 'yes')");
-                                                    statement.executeUpdate(
-                                                            "INSERT INTO missing_table(value) VALUES ('failure')");
-                                                }
-                                                return null;
-                                            }))
+            assertThatThrownBy(() ->
+                            manager.inTransaction(connection -> {
+                                try (Statement statement = connection.createStatement()) {
+                                    statement.executeUpdate(
+                                            "INSERT INTO preferences(pref_key, pref_value) VALUES"
+                                                    + " ('before_failure', 'yes')");
+                                    statement.executeUpdate(
+                                            "INSERT INTO missing_table(value) VALUES ('failure')");
+                                }
+                                return null;
+                            }))
                     .isInstanceOf(PersistenceException.class);
 
             try (Connection connection = manager.getConnection();
                     Statement statement = connection.createStatement();
                     ResultSet result =
                             statement.executeQuery(
-                                    "SELECT COUNT(*) FROM preferences WHERE pref_key = 'before_failure'")) {
+                                    "SELECT COUNT(*) FROM preferences WHERE pref_key ="
+                                            + " 'before_failure'")) {
                 assertThat(result.next()).isTrue();
                 assertThat(result.getInt(1)).isZero();
             }
@@ -397,13 +396,12 @@ class DatabaseManagerTest {
         assertThat(preferences.soundEnabled()).isFalse();
         assertThat(preferences.glassOpacity()).isEqualTo(0.65);
         assertThat(new SqlitePreferenceRepository(manager).loadGeometry())
-                .hasValueSatisfying(
-                        geometry -> {
-                            assertThat(geometry.x()).isEqualTo(11.0);
-                            assertThat(geometry.y()).isEqualTo(22.0);
-                            assertThat(geometry.width()).isEqualTo(333.0);
-                            assertThat(geometry.height()).isEqualTo(555.0);
-                        });
+                .hasValueSatisfying(geometry -> {
+                    assertThat(geometry.x()).isEqualTo(11.0);
+                    assertThat(geometry.y()).isEqualTo(22.0);
+                    assertThat(geometry.width()).isEqualTo(333.0);
+                    assertThat(geometry.height()).isEqualTo(555.0);
+                });
     }
 
     private int countWhereNotNull(DatabaseManager manager, String table) throws Exception {

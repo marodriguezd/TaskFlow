@@ -92,7 +92,8 @@ class PlatformServiceTest {
 
     @Test
     @DisplayName(
-            "Linux resolves XDG_DATA_HOME if absolute and falls back to user home if relative or unset")
+            "Linux resolves XDG_DATA_HOME if absolute and falls back to user home if relative or"
+                    + " unset")
     void linuxDataDirectoryResolution() {
         Path customData = tempDir.resolve("custom_share");
         Path userHome = tempDir.resolve("home");

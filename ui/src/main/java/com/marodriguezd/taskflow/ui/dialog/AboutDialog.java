@@ -83,16 +83,15 @@ public class AboutDialog {
 
         opacitySlider
                 .valueProperty()
-                .addListener(
-                        (obs, oldVal, newVal) -> {
-                            // Round to 2 decimals: raw slider doubles can land on 0.3999999 and be
-                            // rejected/reset by UserPreferences' 0.40 lower bound.
-                            double percent = Math.round(newVal.doubleValue());
-                            opacityValue.setText((int) percent + "%");
-                            if (onOpacityChanged != null) {
-                                onOpacityChanged.accept(percent / 100.0);
-                            }
-                        });
+                .addListener((obs, oldVal, newVal) -> {
+                    // Round to 2 decimals: raw slider doubles can land on 0.3999999 and be
+                    // rejected/reset by UserPreferences' 0.40 lower bound.
+                    double percent = Math.round(newVal.doubleValue());
+                    opacityValue.setText((int) percent + "%");
+                    if (onOpacityChanged != null) {
+                        onOpacityChanged.accept(percent / 100.0);
+                    }
+                });
 
         HBox opacityRow = new HBox(12, opacitySlider, opacityValue);
         opacityRow.setAlignment(Pos.CENTER_LEFT);

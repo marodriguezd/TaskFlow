@@ -189,16 +189,14 @@ public class HeaderView extends HBox {
     }
 
     private void setupWindowDragging(Stage stage) {
-        setOnMousePressed(
-                e -> {
-                    dragOffsetX = e.getSceneX();
-                    dragOffsetY = e.getSceneY();
-                });
+        setOnMousePressed(e -> {
+            dragOffsetX = e.getSceneX();
+            dragOffsetY = e.getSceneY();
+        });
 
-        setOnMouseDragged(
-                e -> {
-                    stage.setX(e.getScreenX() - dragOffsetX);
-                    stage.setY(e.getScreenY() - dragOffsetY);
-                });
+        setOnMouseDragged(e -> {
+            stage.setX(e.getScreenX() - dragOffsetX);
+            stage.setY(e.getScreenY() - dragOffsetY);
+        });
     }
 }

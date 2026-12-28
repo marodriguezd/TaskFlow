@@ -4,7 +4,7 @@
 
 # TaskFlow
 
-轻量跨平台桌面任务管理器，带番茄钟计时器，基于 Java 21 与 JavaFX 构建。任务本地持久化于 SQLite，应用以原生包形式分发并捆绑 Java 运行时——终端用户无需安装 Java。
+轻量跨平台桌面任务管理器，带番茄钟计时器，基于 Java 25 与 JavaFX 构建。任务本地持久化于 SQLite，应用以原生包形式分发并捆绑 Java 运行时——终端用户无需安装 Java。
 
 [![CI](https://github.com/marodriguezd/TaskFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/marodriguezd/TaskFlow/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/marodriguezd/TaskFlow)](https://github.com/marodriguezd/TaskFlow/releases/latest)
@@ -37,13 +37,13 @@
 
 | 领域 | 技术 |
 | --- | --- |
-| 语言 | Java 21 |
+| 语言 | Java 25 |
 | UI 工具包 | JavaFX 21 |
 | 构建 | Gradle（Kotlin DSL，含 wrapper） |
 | 持久化 | SQLite via JDBC（`sqlite-jdbc`） |
 | 测试 | JUnit 6、AssertJ、JaCoCo（最低 45% 行覆盖率） |
 | 代码风格 | Spotless + Google Java Format |
-| 打包 | `jpackage`，捆绑 Java 21 运行时 |
+| 打包 | `jpackage`，捆绑 Java 25 运行时 |
 | 日志 | SLF4J + Logback |
 | 国际化 | Java `ResourceBundle`（UTF-8，6 个 locale） |
 
@@ -122,7 +122,7 @@ com.marodriguezd.taskflow
 
 ## 分发
 
-`./gradlew jpackageImage` 经 [`jpackage`](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jpackage.html) 生成自包含应用镜像。镜像捆绑 Java 21 运行时，因此**终端用户无需安装 Java**即可运行打包后的应用。
+`./gradlew jpackageImage` 经 [`jpackage`](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jpackage.html) 生成自包含应用镜像。镜像捆绑 Java 25 运行时，因此**终端用户无需安装 Java**即可运行打包后的应用。
 
 `./gradlew jpackagePackage` 为当前操作系统构建原生安装包：
 
@@ -147,7 +147,7 @@ TaskFlow 运行于 Windows、Linux 与 macOS。GitHub Actions 工作流（`.gith
 4. 校验每个产物内嵌的 `RELEASE_VERSION` 来源戳；
 5. 发布稳定 GitHub Release，含 `.msi`、`.AppImage`、`.dmg` 包与 SHA-256 `checksums.txt`。
 
-每个安装包均捆绑 Java 21 运行时，终端用户无需安装 Java。
+每个安装包均捆绑 Java 25 运行时，终端用户无需安装 Java。
 
 ## 数据
 

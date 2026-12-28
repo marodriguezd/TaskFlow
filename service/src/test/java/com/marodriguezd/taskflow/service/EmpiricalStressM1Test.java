@@ -206,10 +206,9 @@ class EmpiricalStressM1Test {
                     }
 
                     // Attempt saveGeometry
-                    assertThatThrownBy(
-                                    () ->
-                                            repo.saveGeometry(
-                                                    new WindowGeometry(100.0, 200.0, 300.0, 400.0)))
+                    assertThatThrownBy(() ->
+                                    repo.saveGeometry(
+                                            new WindowGeometry(100.0, 200.0, 300.0, 400.0)))
                             .as("saveGeometry should fail when " + failKey + " triggers abort")
                             .isInstanceOf(PersistenceException.class);
 
@@ -218,7 +217,8 @@ class EmpiricalStressM1Test {
                             Statement stmt = conn.createStatement();
                             ResultSet rs =
                                     stmt.executeQuery(
-                                            "SELECT COUNT(*) FROM preferences WHERE pref_key LIKE 'geo_%'")) {
+                                            "SELECT COUNT(*) FROM preferences WHERE pref_key LIKE"
+                                                    + " 'geo_%'")) {
                         assertThat(rs.next()).isTrue();
                         assertThat(rs.getInt(1))
                                 .as("Zero geometry rows should exist after rollback on " + failKey)
@@ -231,7 +231,8 @@ class EmpiricalStressM1Test {
 
         @Test
         @DisplayName(
-                "Trigger abort on UPDATE rolls back to exact pre-existing values without partial overwrite")
+                "Trigger abort on UPDATE rolls back to exact pre-existing values without partial"
+                        + " overwrite")
         void batchUpdateRollbackPreservesExistingGeometry() throws Exception {
             String[] targetKeys = {"geo_x", "geo_y", "geo_width", "geo_height"};
 
@@ -327,7 +328,8 @@ class EmpiricalStressM1Test {
 
         @Test
         @DisplayName(
-                "SoundService handles bare path when sound does not exist and provisioning is false")
+                "SoundService handles bare path when sound does not exist and provisioning is"
+                        + " false")
         void barePathMissingFilePlaybackDoesNotThrowNpe() {
             Path nonExistentBarePath = Paths.get("non-existent-" + System.nanoTime() + ".mp3");
             assertThat(nonExistentBarePath.getParent()).isNull();
