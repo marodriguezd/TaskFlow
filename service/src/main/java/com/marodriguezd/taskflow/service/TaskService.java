@@ -6,15 +6,13 @@ import com.marodriguezd.taskflow.domain.Priority;
 import com.marodriguezd.taskflow.domain.Task;
 import com.marodriguezd.taskflow.persistence.HistoryRepository;
 import com.marodriguezd.taskflow.persistence.TaskRepository;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** Service encapsulating task business logic, lifecycle transitions, and history archiving. */
 public class TaskService {

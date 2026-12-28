@@ -1,13 +1,12 @@
 package com.marodriguezd.taskflow.ui;
 
-import javafx.application.Platform;
-
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
+import javafx.application.Platform;
 
 /**
  * Shared utility for safely initializing the JavaFX platform in tests. Prevents deadlocks on

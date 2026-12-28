@@ -2,7 +2,6 @@ package com.marodriguezd.taskflow.ui.component;
 
 import com.marodriguezd.taskflow.domain.ThemeMode;
 import com.marodriguezd.taskflow.ui.i18n.Messages;
-
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;

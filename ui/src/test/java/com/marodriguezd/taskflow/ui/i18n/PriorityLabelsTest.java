@@ -3,13 +3,11 @@ package com.marodriguezd.taskflow.ui.i18n;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.marodriguezd.taskflow.domain.Priority;
-
+import java.util.Locale;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import java.util.Locale;
 
 /**
  * Headless coverage for localized priority presentation. Verifies English rendering is identical to

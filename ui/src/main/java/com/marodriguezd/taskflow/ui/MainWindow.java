@@ -21,7 +21,16 @@ import com.marodriguezd.taskflow.ui.i18n.LocaleManager;
 import com.marodriguezd.taskflow.ui.i18n.Messages;
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
 import com.marodriguezd.taskflow.ui.theme.UIConstants;
-
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.TimeUnit;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -38,20 +47,8 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.HashMap;
-import java.util.List;
-import java.util.Locale;
-import java.util.Map;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ScheduledFuture;
-import java.util.concurrent.TimeUnit;
 
 /** Main application window coordinating layout, task card rendering, and user interactions. */
 public class MainWindow {
@@ -421,13 +418,13 @@ public class MainWindow {
                     String.format(
                             Locale.ROOT,
                             "-fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255,"
-                                + " 0.13) 0%%, rgba(255, 255, 255, 0.0) 22%%),"
-                                + " radial-gradient(focus-distance 0%%, center 25%% 15%%, radius"
-                                + " 65%%, rgba(165, 212, 139, 0.20), transparent),"
-                                + " radial-gradient(focus-distance 0%%, center 80%% 85%%, radius"
-                                + " 60%%, rgba(133, 215, 174, 0.16), transparent),"
-                                + " linear-gradient(to bottom, rgba(17, 19, 26, %.3f) 0%%, rgba(17,"
-                                + " 19, 26, %.3f) 100%%);",
+                                    + " 0.13) 0%%, rgba(255, 255, 255, 0.0) 22%%),"
+                                    + " radial-gradient(focus-distance 0%%, center 25%% 15%%, radius"
+                                    + " 65%%, rgba(165, 212, 139, 0.20), transparent),"
+                                    + " radial-gradient(focus-distance 0%%, center 80%% 85%%, radius"
+                                    + " 60%%, rgba(133, 215, 174, 0.16), transparent),"
+                                    + " linear-gradient(to bottom, rgba(17, 19, 26, %.3f) 0%%, rgba(17,"
+                                    + " 19, 26, %.3f) 100%%);",
                             alphaTop,
                             alphaBottom));
         } else {
@@ -435,13 +432,13 @@ public class MainWindow {
                     String.format(
                             Locale.ROOT,
                             "-fx-background-color: linear-gradient(to bottom, rgba(255, 255, 255,"
-                                + " 0.55) 0%%, rgba(255, 255, 255, 0.0) 22%%),"
-                                + " radial-gradient(focus-distance 0%%, center 25%% 15%%, radius"
-                                + " 65%%, rgba(165, 212, 139, 0.22), transparent),"
-                                + " radial-gradient(focus-distance 0%%, center 80%% 85%%, radius"
-                                + " 60%%, rgba(133, 215, 174, 0.18), transparent),"
-                                + " linear-gradient(to bottom, rgba(244, 247, 240, %.3f) 0%%,"
-                                + " rgba(237, 241, 232, %.3f) 100%%);",
+                                    + " 0.55) 0%%, rgba(255, 255, 255, 0.0) 22%%),"
+                                    + " radial-gradient(focus-distance 0%%, center 25%% 15%%, radius"
+                                    + " 65%%, rgba(165, 212, 139, 0.22), transparent),"
+                                    + " radial-gradient(focus-distance 0%%, center 80%% 85%%, radius"
+                                    + " 60%%, rgba(133, 215, 174, 0.18), transparent),"
+                                    + " linear-gradient(to bottom, rgba(244, 247, 240, %.3f) 0%%,"
+                                    + " rgba(237, 241, 232, %.3f) 100%%);",
                             alphaTop,
                             alphaBottom));
         }

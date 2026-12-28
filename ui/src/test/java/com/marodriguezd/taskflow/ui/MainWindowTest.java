@@ -15,22 +15,19 @@ import com.marodriguezd.taskflow.service.TaskService;
 import com.marodriguezd.taskflow.service.TimerService;
 import com.marodriguezd.taskflow.ui.i18n.LocaleManager;
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
-
-import javafx.application.Platform;
-import javafx.scene.control.Slider;
-import javafx.stage.Stage;
-import javafx.stage.Window;
-
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
+import javafx.application.Platform;
+import javafx.scene.control.Slider;
+import javafx.stage.Stage;
+import javafx.stage.Window;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class MainWindowTest {
 
@@ -44,7 +41,7 @@ class MainWindowTest {
     @Test
     @DisplayName(
             "Dragging slider in AboutDialog does not persist per micro-event; persists once on"
-                + " close")
+                    + " close")
     void testAboutDialogOpacityPersistenceDecoupled() throws Exception {
         CompletableFuture<Void> future = new CompletableFuture<>();
         Platform.runLater(() -> {

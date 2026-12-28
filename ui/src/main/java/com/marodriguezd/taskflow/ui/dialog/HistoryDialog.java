@@ -6,7 +6,11 @@ import com.marodriguezd.taskflow.service.TaskService;
 import com.marodriguezd.taskflow.ui.component.Icons;
 import com.marodriguezd.taskflow.ui.i18n.Messages;
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
-
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -18,15 +22,8 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
-
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
-import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.RejectedExecutionException;
-import java.util.function.Consumer;
 
 /** Modal dialog displaying the task completion and deletion history. */
 public class HistoryDialog {

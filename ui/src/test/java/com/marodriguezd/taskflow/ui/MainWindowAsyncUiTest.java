@@ -16,21 +16,18 @@ import com.marodriguezd.taskflow.service.TaskService;
 import com.marodriguezd.taskflow.service.TimerService;
 import com.marodriguezd.taskflow.ui.i18n.LocaleManager;
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
-
-import javafx.application.Platform;
-import javafx.scene.control.Button;
-import javafx.scene.control.Label;
-import javafx.stage.Stage;
-
-import org.junit.jupiter.api.Assumptions;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
+import javafx.application.Platform;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.stage.Stage;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 /**
  * Coverage for the asynchronous UI persistence model: task loads and card actions run on the

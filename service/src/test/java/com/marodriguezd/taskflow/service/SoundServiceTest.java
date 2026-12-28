@@ -6,11 +6,6 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import com.marodriguezd.taskflow.domain.UserPreferences;
 import com.marodriguezd.taskflow.persistence.DatabaseManager;
 import com.marodriguezd.taskflow.persistence.SqlitePreferenceRepository;
-
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -19,6 +14,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class SoundServiceTest {
 

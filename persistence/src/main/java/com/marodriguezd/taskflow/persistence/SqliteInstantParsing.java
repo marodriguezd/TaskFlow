@@ -1,8 +1,7 @@
 package com.marodriguezd.taskflow.persistence;
 
-import org.slf4j.Logger;
-
 import java.time.Instant;
+import org.slf4j.Logger;
 
 /** Shared parsing for the timestamp columns read back from SQLite. */
 final class SqliteInstantParsing {

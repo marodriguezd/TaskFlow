@@ -7,12 +7,6 @@ import com.marodriguezd.taskflow.domain.HistoryEventType;
 import com.marodriguezd.taskflow.domain.HistoryItem;
 import com.marodriguezd.taskflow.domain.Priority;
 import com.marodriguezd.taskflow.domain.Task;
-
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -27,6 +21,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class Milestone1PersistenceStressTest {
 
@@ -233,7 +231,7 @@ class Milestone1PersistenceStressTest {
         @Test
         @DisplayName(
                 "Concurrent hammer (30 threads) calling archiveCompletion on same task records"
-                    + " exactly 1 history row")
+                        + " exactly 1 history row")
         void concurrentArchiveCompletionHammerOnSameTask() throws Exception {
             try (DatabaseManager db = new DatabaseManager(tempDir.resolve("hammer.db"))) {
                 SqliteTaskRepository taskRepo = new SqliteTaskRepository(db);
@@ -273,7 +271,7 @@ class Milestone1PersistenceStressTest {
         @Test
         @DisplayName(
                 "Concurrent archiveCompletion across 10 distinct tasks records exactly 10 history"
-                    + " rows")
+                        + " rows")
         void concurrentArchiveCompletionAcrossMultipleTasks() throws Exception {
             try (DatabaseManager db = new DatabaseManager(tempDir.resolve("multi-hammer.db"))) {
                 SqliteTaskRepository taskRepo = new SqliteTaskRepository(db);
@@ -443,8 +441,8 @@ class Milestone1PersistenceStressTest {
                         Statement stmt1 = conn1.createStatement()) {
                     stmt1.execute(
                             "INSERT INTO tasks (name, priority, total_seconds, remaining_seconds,"
-                                + " created_at, updated_at) VALUES ('Shared Task', 'HIGH', 600,"
-                                + " 600, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')");
+                                    + " created_at, updated_at) VALUES ('Shared Task', 'HIGH', 600,"
+                                    + " 600, '2026-01-01T00:00:00Z', '2026-01-01T00:00:00Z')");
                 }
 
                 try (Connection conn2 = db.getConnection();

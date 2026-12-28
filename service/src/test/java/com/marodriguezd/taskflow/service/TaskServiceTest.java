@@ -11,12 +11,6 @@ import com.marodriguezd.taskflow.persistence.DatabaseManager;
 import com.marodriguezd.taskflow.persistence.PersistenceException;
 import com.marodriguezd.taskflow.persistence.SqliteHistoryRepository;
 import com.marodriguezd.taskflow.persistence.SqliteTaskRepository;
-
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -25,6 +19,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
 
 class TaskServiceTest {
 

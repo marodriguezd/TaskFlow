@@ -8,14 +8,6 @@ import com.marodriguezd.taskflow.domain.WindowGeometry;
 import com.marodriguezd.taskflow.persistence.DatabaseManager;
 import com.marodriguezd.taskflow.persistence.PersistenceException;
 import com.marodriguezd.taskflow.persistence.SqlitePreferenceRepository;
-
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Nested;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,6 +16,12 @@ import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 class EmpiricalStressM1Test {
 
@@ -220,7 +218,7 @@ class EmpiricalStressM1Test {
                             ResultSet rs =
                                     stmt.executeQuery(
                                             "SELECT COUNT(*) FROM preferences WHERE pref_key LIKE"
-                                                + " 'geo_%'")) {
+                                                    + " 'geo_%'")) {
                         assertThat(rs.next()).isTrue();
                         assertThat(rs.getInt(1))
                                 .as("Zero geometry rows should exist after rollback on " + failKey)
@@ -234,7 +232,7 @@ class EmpiricalStressM1Test {
         @Test
         @DisplayName(
                 "Trigger abort on UPDATE rolls back to exact pre-existing values without partial"
-                    + " overwrite")
+                        + " overwrite")
         void batchUpdateRollbackPreservesExistingGeometry() throws Exception {
             String[] targetKeys = {"geo_x", "geo_y", "geo_width", "geo_height"};
 
@@ -331,7 +329,7 @@ class EmpiricalStressM1Test {
         @Test
         @DisplayName(
                 "SoundService handles bare path when sound does not exist and provisioning is"
-                    + " false")
+                        + " false")
         void barePathMissingFilePlaybackDoesNotThrowNpe() {
             Path nonExistentBarePath = Paths.get("non-existent-" + System.nanoTime() + ".mp3");
             assertThat(nonExistentBarePath.getParent()).isNull();

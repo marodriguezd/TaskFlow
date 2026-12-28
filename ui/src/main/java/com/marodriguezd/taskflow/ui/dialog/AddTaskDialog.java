@@ -4,7 +4,7 @@ import com.marodriguezd.taskflow.domain.Priority;
 import com.marodriguezd.taskflow.ui.i18n.Messages;
 import com.marodriguezd.taskflow.ui.i18n.PriorityLabels;
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
-
+import java.util.Optional;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -19,8 +19,6 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.util.StringConverter;
-
-import java.util.Optional;
 
 /** Modal dialog for creating a new Task. */
 public class AddTaskDialog {

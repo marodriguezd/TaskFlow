@@ -3,10 +3,6 @@ package com.marodriguezd.taskflow.persistence;
 import com.marodriguezd.taskflow.domain.ThemeMode;
 import com.marodriguezd.taskflow.domain.UserPreferences;
 import com.marodriguezd.taskflow.domain.WindowGeometry;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -14,6 +10,8 @@ import java.sql.SQLException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** SQLite implementation of PreferenceRepository. */
 public class SqlitePreferenceRepository implements PreferenceRepository {

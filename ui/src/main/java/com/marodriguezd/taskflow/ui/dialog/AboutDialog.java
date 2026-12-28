@@ -4,7 +4,9 @@ import com.marodriguezd.taskflow.domain.UserPreferences;
 import com.marodriguezd.taskflow.ui.component.Icons;
 import com.marodriguezd.taskflow.ui.i18n.Messages;
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
-
+import java.awt.Desktop;
+import java.net.URI;
+import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -17,10 +19,6 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import javafx.stage.Window;
-
-import java.awt.Desktop;
-import java.net.URI;
-import java.util.function.Consumer;
 
 /** Modal dialog showing application information and TaskFlow legal notices. */
 public class AboutDialog {

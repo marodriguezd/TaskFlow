@@ -3,10 +3,6 @@ package com.marodriguezd.taskflow.persistence;
 import com.marodriguezd.taskflow.domain.HistoryEventType;
 import com.marodriguezd.taskflow.domain.HistoryItem;
 import com.marodriguezd.taskflow.domain.Priority;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -16,6 +12,8 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** SQLite implementation of HistoryRepository. */
 public class SqliteHistoryRepository implements HistoryRepository {

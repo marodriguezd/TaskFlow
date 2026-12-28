@@ -3,7 +3,6 @@ package com.marodriguezd.taskflow.ui.dialog;
 import com.marodriguezd.taskflow.domain.Task;
 import com.marodriguezd.taskflow.ui.i18n.Messages;
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
-
 import javafx.stage.Stage;
 
 /** Modal dialog for editing an existing Task. */

@@ -7,15 +7,13 @@ import com.marodriguezd.taskflow.domain.HistoryEventType;
 import com.marodriguezd.taskflow.domain.HistoryItem;
 import com.marodriguezd.taskflow.domain.Priority;
 import com.marodriguezd.taskflow.domain.Task;
-
+import java.time.Instant;
+import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
-
-import java.time.Instant;
-import java.util.List;
-import java.util.Optional;
 
 class SqliteTaskRepositoryTest {
 
@@ -158,8 +156,8 @@ class SqliteTaskRepositoryTest {
                 var statement = connection.createStatement()) {
             statement.executeUpdate(
                     "INSERT INTO tasks (name, priority, total_seconds, remaining_seconds,"
-                        + " created_at, updated_at) VALUES ('Corrupt', 'HIGH', 0, 0,"
-                        + " 'not-a-timestamp', 'not-a-timestamp')");
+                            + " created_at, updated_at) VALUES ('Corrupt', 'HIGH', 0, 0,"
+                            + " 'not-a-timestamp', 'not-a-timestamp')");
             try (var keys = statement.executeQuery("SELECT last_insert_rowid()")) {
                 assertThat(keys.next()).isTrue();
                 corruptId = keys.getLong(1);
@@ -228,7 +226,7 @@ class SqliteTaskRepositoryTest {
     @Test
     @DisplayName(
             "Completion archiving is idempotent: multiple calls for an expired task do not"
-                + " duplicate history")
+                    + " duplicate history")
     void archiveCompletionIsIdempotentForAlreadyExpiredTask() {
         Task task = repository.save(Task.create("Already zero", Priority.HIGH, 600));
         HistoryItem historyItem = HistoryItem.fromTask(task, HistoryEventType.COMPLETED, false);

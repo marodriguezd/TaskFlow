@@ -8,11 +8,6 @@ import com.marodriguezd.taskflow.domain.Priority;
 import com.marodriguezd.taskflow.domain.Task;
 import com.marodriguezd.taskflow.domain.ThemeMode;
 import com.marodriguezd.taskflow.domain.UserPreferences;
-
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
@@ -23,6 +18,9 @@ import java.sql.Statement;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class DatabaseManagerTest {
 
@@ -302,7 +300,7 @@ class DatabaseManagerTest {
                                 try (Statement statement = connection.createStatement()) {
                                     statement.executeUpdate(
                                             "INSERT INTO preferences(pref_key, pref_value) VALUES"
-                                                + " ('before_failure', 'yes')");
+                                                    + " ('before_failure', 'yes')");
                                     statement.executeUpdate(
                                             "INSERT INTO missing_table(value) VALUES ('failure')");
                                 }
@@ -315,7 +313,7 @@ class DatabaseManagerTest {
                     ResultSet result =
                             statement.executeQuery(
                                     "SELECT COUNT(*) FROM preferences WHERE pref_key ="
-                                        + " 'before_failure'")) {
+                                            + " 'before_failure'")) {
                 assertThat(result.next()).isTrue();
                 assertThat(result.getInt(1)).isZero();
             }

@@ -2,11 +2,9 @@ package com.marodriguezd.taskflow.ui;
 
 import com.marodriguezd.taskflow.domain.WindowGeometry;
 import com.marodriguezd.taskflow.ui.theme.UIConstants;
-
-import javafx.geometry.Rectangle2D;
-
 import java.util.Comparator;
 import java.util.List;
+import javafx.geometry.Rectangle2D;
 
 /** Selects a safe monitor and clamps persisted window geometry to its visual bounds. */
 final class WindowGeometryResolver {

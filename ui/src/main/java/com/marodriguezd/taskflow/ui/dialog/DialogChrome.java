@@ -1,7 +1,6 @@
 package com.marodriguezd.taskflow.ui.dialog;
 
 import com.marodriguezd.taskflow.ui.theme.ThemeManager;
-
 import javafx.scene.Node;
 import javafx.scene.Parent;
 import javafx.scene.Scene;

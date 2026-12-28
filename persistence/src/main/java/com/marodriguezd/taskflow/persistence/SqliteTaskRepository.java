@@ -3,10 +3,6 @@ package com.marodriguezd.taskflow.persistence;
 import com.marodriguezd.taskflow.domain.HistoryItem;
 import com.marodriguezd.taskflow.domain.Priority;
 import com.marodriguezd.taskflow.domain.Task;
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -16,6 +12,8 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** SQLite implementation of TaskRepository. */
 public class SqliteTaskRepository implements TaskRepository, TaskLifecycleRepository {
@@ -253,7 +251,7 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
             try (PreparedStatement stmt =
                     conn.prepareStatement(
                             "UPDATE tasks SET remaining_seconds = 0, updated_at = ? WHERE id = ?"
-                                + " AND remaining_seconds > 0")) {
+                                    + " AND remaining_seconds > 0")) {
                 stmt.setString(1, Instant.now().toString());
                 stmt.setLong(2, task.id());
                 updated = stmt.executeUpdate();
@@ -264,7 +262,7 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
                 // intentionally removed).
                 log.warn(
                         "Skipping completion history for task id={} because it no longer exists or"
-                            + " was already completed",
+                                + " was already completed",
                         task.id());
                 return null;
             }
@@ -279,7 +277,7 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
             Task task = historyItem.toRestoredTask();
             String sql =
                     "INSERT INTO tasks (name, priority, total_seconds, remaining_seconds,"
-                        + " created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)";
+                            + " created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)";
             long id;
             try (PreparedStatement stmt =
                     conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
@@ -322,7 +320,7 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
     private void insertHistory(Connection conn, HistoryItem item) throws SQLException {
         String sql =
                 "INSERT INTO history (name, priority, total_seconds, remaining_seconds, event_type,"
-                    + " completed_manually, event_at) VALUES (?, ?, ?, ?, ?, ?, ?)";
+                        + " completed_manually, event_at) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, item.name());
             stmt.setString(2, item.priority().name());

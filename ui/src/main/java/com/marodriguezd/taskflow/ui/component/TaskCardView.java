@@ -5,7 +5,8 @@ import com.marodriguezd.taskflow.domain.Task;
 import com.marodriguezd.taskflow.ui.i18n.Messages;
 import com.marodriguezd.taskflow.ui.i18n.PriorityLabels;
 import com.marodriguezd.taskflow.util.TimeFormatter;
-
+import java.util.List;
+import java.util.function.Consumer;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
@@ -14,9 +15,6 @@ import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
-
-import java.util.List;
-import java.util.function.Consumer;
 
 /** Visual card representing a task with countdown timer, controls, and progress tracking. */
 public class TaskCardView extends HBox {
