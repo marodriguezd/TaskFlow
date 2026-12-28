@@ -224,106 +224,103 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
 
     @Override
     public void archiveAndDelete(Task task, HistoryItem historyItem) {
-        databaseManager.inTransaction(
-                conn -> {
-                    // Delete first: the row count proves the task still existed. Archiving a row
-                    // that a concurrent completion/delete already removed would create a phantom
-                    // history entry, and the DELETE keeps the history insert rollback-safe.
-                    int deleted;
-                    try (PreparedStatement stmt =
-                            conn.prepareStatement("DELETE FROM tasks WHERE id = ?")) {
-                        stmt.setLong(1, task.id());
-                        deleted = stmt.executeUpdate();
-                    }
-                    if (deleted == 0) {
-                        log.warn(
-                                "Skipping history archive for task id={} because it no longer exists",
-                                task.id());
-                        return null;
-                    }
-                    insertHistory(conn, historyItem);
-                    return null;
-                });
+        databaseManager.inTransaction(conn -> {
+            // Delete first: the row count proves the task still existed. Archiving a row
+            // that a concurrent completion/delete already removed would create a phantom
+            // history entry, and the DELETE keeps the history insert rollback-safe.
+            int deleted;
+            try (PreparedStatement stmt = conn.prepareStatement("DELETE FROM tasks WHERE id = ?")) {
+                stmt.setLong(1, task.id());
+                deleted = stmt.executeUpdate();
+            }
+            if (deleted == 0) {
+                log.warn(
+                        "Skipping history archive for task id={} because it no longer exists",
+                        task.id());
+                return null;
+            }
+            insertHistory(conn, historyItem);
+            return null;
+        });
     }
 
     @Override
     public void archiveCompletion(Task task, HistoryItem historyItem) {
-        databaseManager.inTransaction(
-                conn -> {
-                    int updated;
-                    try (PreparedStatement stmt =
-                            conn.prepareStatement(
-                                    "UPDATE tasks SET remaining_seconds = 0, updated_at = ? WHERE id = ? AND remaining_seconds > 0")) {
-                        stmt.setString(1, Instant.now().toString());
-                        stmt.setLong(2, task.id());
-                        updated = stmt.executeUpdate();
-                    }
-                    if (updated == 0) {
-                        // The task was completed manually, deleted, or already marked expired while
-                        // this completion was queued; it already has its history entry (or was
-                        // intentionally removed).
-                        log.warn(
-                                "Skipping completion history for task id={} because it no longer exists or was already completed",
-                                task.id());
-                        return null;
-                    }
-                    insertHistory(conn, historyItem);
-                    return null;
-                });
+        databaseManager.inTransaction(conn -> {
+            int updated;
+            try (PreparedStatement stmt =
+                    conn.prepareStatement(
+                            "UPDATE tasks SET remaining_seconds = 0, updated_at = ? WHERE id = ?"
+                                    + " AND remaining_seconds > 0")) {
+                stmt.setString(1, Instant.now().toString());
+                stmt.setLong(2, task.id());
+                updated = stmt.executeUpdate();
+            }
+            if (updated == 0) {
+                // The task was completed manually, deleted, or already marked expired while
+                // this completion was queued; it already has its history entry (or was
+                // intentionally removed).
+                log.warn(
+                        "Skipping completion history for task id={} because it no longer exists or"
+                                + " was already completed",
+                        task.id());
+                return null;
+            }
+            insertHistory(conn, historyItem);
+            return null;
+        });
     }
 
     @Override
     public Task restore(HistoryItem historyItem) {
-        return databaseManager.inTransaction(
-                conn -> {
-                    Task task = historyItem.toRestoredTask();
-                    String sql =
-                            "INSERT INTO tasks (name, priority, total_seconds, remaining_seconds, created_at, updated_at) "
-                                    + "VALUES (?, ?, ?, ?, ?, ?)";
-                    long id;
-                    try (PreparedStatement stmt =
-                            conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
-                        stmt.setString(1, task.name());
-                        stmt.setString(2, task.priority().name());
-                        stmt.setInt(3, task.totalSeconds());
-                        stmt.setInt(4, task.remainingSeconds());
-                        stmt.setString(5, task.createdAt().toString());
-                        stmt.setString(6, task.updatedAt().toString());
-                        stmt.executeUpdate();
-                        try (ResultSet keys = stmt.getGeneratedKeys()) {
-                            if (!keys.next()) {
-                                throw new PersistenceException(
-                                        "Restoring task failed, no ID obtained.");
-                            }
-                            id = keys.getLong(1);
-                        }
+        return databaseManager.inTransaction(conn -> {
+            Task task = historyItem.toRestoredTask();
+            String sql =
+                    "INSERT INTO tasks (name, priority, total_seconds, remaining_seconds,"
+                            + " created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)";
+            long id;
+            try (PreparedStatement stmt =
+                    conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+                stmt.setString(1, task.name());
+                stmt.setString(2, task.priority().name());
+                stmt.setInt(3, task.totalSeconds());
+                stmt.setInt(4, task.remainingSeconds());
+                stmt.setString(5, task.createdAt().toString());
+                stmt.setString(6, task.updatedAt().toString());
+                stmt.executeUpdate();
+                try (ResultSet keys = stmt.getGeneratedKeys()) {
+                    if (!keys.next()) {
+                        throw new PersistenceException("Restoring task failed, no ID obtained.");
                     }
-                    // Move semantics (AGENTS.md §4): restoring creates the task AND removes the
-                    // history row. Verify the delete really happened, like archiveAndDelete does:
-                    // if the row vanished in between, fail so the transaction rolls back instead
-                    // of duplicating the entry as both a task and a history item.
-                    int deleted;
-                    try (PreparedStatement stmt =
-                            conn.prepareStatement("DELETE FROM history WHERE id = ?")) {
-                        stmt.setLong(1, historyItem.id());
-                        deleted = stmt.executeUpdate();
-                    }
-                    if (deleted != 1) {
-                        throw new PersistenceException(
-                                "Restoring history item "
-                                        + historyItem.id()
-                                        + " failed: expected to remove exactly 1 history row"
-                                        + " but removed "
-                                        + deleted);
-                    }
-                    return task.withId(id);
-                });
+                    id = keys.getLong(1);
+                }
+            }
+            // Move semantics (AGENTS.md §4): restoring creates the task AND removes the
+            // history row. Verify the delete really happened, like archiveAndDelete does:
+            // if the row vanished in between, fail so the transaction rolls back instead
+            // of duplicating the entry as both a task and a history item.
+            int deleted;
+            try (PreparedStatement stmt =
+                    conn.prepareStatement("DELETE FROM history WHERE id = ?")) {
+                stmt.setLong(1, historyItem.id());
+                deleted = stmt.executeUpdate();
+            }
+            if (deleted != 1) {
+                throw new PersistenceException(
+                        "Restoring history item "
+                                + historyItem.id()
+                                + " failed: expected to remove exactly 1 history row"
+                                + " but removed "
+                                + deleted);
+            }
+            return task.withId(id);
+        });
     }
 
     private void insertHistory(Connection conn, HistoryItem item) throws SQLException {
         String sql =
-                "INSERT INTO history (name, priority, total_seconds, remaining_seconds, event_type, completed_manually, event_at) "
-                        + "VALUES (?, ?, ?, ?, ?, ?, ?)";
+                "INSERT INTO history (name, priority, total_seconds, remaining_seconds, event_type,"
+                        + " completed_manually, event_at) VALUES (?, ?, ?, ?, ?, ?, ?)";
         try (PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setString(1, item.name());
             stmt.setString(2, item.priority().name());

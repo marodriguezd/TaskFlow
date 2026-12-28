@@ -75,53 +75,50 @@ class MainWindowAsyncUiTest {
 
     private Fixture createWindow(String... taskNames) throws Exception {
         CompletableFuture<Fixture> future = new CompletableFuture<>();
-        Platform.runLater(
-                () -> {
-                    try {
-                        Fixture fixture = new Fixture();
-                        fixture.db = DatabaseManager.inMemory();
-                        SqliteTaskRepository taskRepo = new SqliteTaskRepository(fixture.db);
-                        SqliteHistoryRepository histRepo = new SqliteHistoryRepository(fixture.db);
-                        PlatformService platformService = new PlatformService();
-                        fixture.timerService = new TimerService();
-                        SoundService soundService = new SoundService(platformService);
-                        fixture.taskService =
-                                new TaskService(
-                                        taskRepo, histRepo, fixture.timerService, soundService);
-                        for (String name : taskNames) {
-                            fixture.taskService.createTask(name, Priority.MEDIUM, 25);
-                        }
-                        fixture.stage = new Stage();
-                        fixture.window =
-                                new MainWindow(
-                                        fixture.stage,
-                                        fixture.taskService,
-                                        fixture.timerService,
-                                        stubPreferences(),
-                                        platformService,
-                                        new ThemeManager(ThemeMode.DARK),
-                                        new LocaleManager("en"));
-                        fixture.stage.show();
-                        future.complete(fixture);
-                    } catch (Throwable t) {
-                        future.completeExceptionally(t);
-                    }
-                });
+        Platform.runLater(() -> {
+            try {
+                Fixture fixture = new Fixture();
+                fixture.db = DatabaseManager.inMemory();
+                SqliteTaskRepository taskRepo = new SqliteTaskRepository(fixture.db);
+                SqliteHistoryRepository histRepo = new SqliteHistoryRepository(fixture.db);
+                PlatformService platformService = new PlatformService();
+                fixture.timerService = new TimerService();
+                SoundService soundService = new SoundService(platformService);
+                fixture.taskService =
+                        new TaskService(taskRepo, histRepo, fixture.timerService, soundService);
+                for (String name : taskNames) {
+                    fixture.taskService.createTask(name, Priority.MEDIUM, 25);
+                }
+                fixture.stage = new Stage();
+                fixture.window =
+                        new MainWindow(
+                                fixture.stage,
+                                fixture.taskService,
+                                fixture.timerService,
+                                stubPreferences(),
+                                platformService,
+                                new ThemeManager(ThemeMode.DARK),
+                                new LocaleManager("en"));
+                fixture.stage.show();
+                future.complete(fixture);
+            } catch (Throwable t) {
+                future.completeExceptionally(t);
+            }
+        });
         return future.get(AWAIT_MILLIS, TimeUnit.MILLISECONDS);
     }
 
     private void closeFixture(Fixture fixture) throws Exception {
         CompletableFuture<Void> done = new CompletableFuture<>();
-        Platform.runLater(
-                () -> {
-                    try {
-                        fixture.window.shutdown();
-                        fixture.stage.close();
-                        done.complete(null);
-                    } catch (Throwable t) {
-                        done.completeExceptionally(t);
-                    }
-                });
+        Platform.runLater(() -> {
+            try {
+                fixture.window.shutdown();
+                fixture.stage.close();
+                done.complete(null);
+            } catch (Throwable t) {
+                done.completeExceptionally(t);
+            }
+        });
         done.get(AWAIT_MILLIS, TimeUnit.MILLISECONDS);
         fixture.taskService.shutdown();
         fixture.timerService.shutdown();
@@ -135,18 +132,16 @@ class MainWindowAsyncUiTest {
 
     private void fireCardButton(Fixture fixture, String styleClass) throws Exception {
         CompletableFuture<Void> fired = new CompletableFuture<>();
-        Platform.runLater(
-                () -> {
-                    try {
-                        Button button =
-                                (Button) fixture.stage.getScene().getRoot().lookup(styleClass);
-                        assertThat(button).isNotNull();
-                        button.fire();
-                        fired.complete(null);
-                    } catch (Throwable t) {
-                        fired.completeExceptionally(t);
-                    }
-                });
+        Platform.runLater(() -> {
+            try {
+                Button button = (Button) fixture.stage.getScene().getRoot().lookup(styleClass);
+                assertThat(button).isNotNull();
+                button.fire();
+                fired.complete(null);
+            } catch (Throwable t) {
+                fired.completeExceptionally(t);
+            }
+        });
         fired.get(AWAIT_MILLIS, TimeUnit.MILLISECONDS);
     }
 
@@ -160,17 +155,11 @@ class MainWindowAsyncUiTest {
             assertThat(rendered).isTrue();
 
             CompletableFuture<List<String>> names = new CompletableFuture<>();
-            Platform.runLater(
-                    () ->
-                            names.complete(
-                                    fixture
-                                            .stage
-                                            .getScene()
-                                            .getRoot()
-                                            .lookupAll(".task-name")
-                                            .stream()
-                                            .map(node -> ((Label) node).getText())
-                                            .toList()));
+            Platform.runLater(() ->
+                    names.complete(
+                            fixture.stage.getScene().getRoot().lookupAll(".task-name").stream()
+                                    .map(node -> ((Label) node).getText())
+                                    .toList()));
             assertThat(names.get(AWAIT_MILLIS, TimeUnit.MILLISECONDS))
                     .containsExactlyInAnyOrder("Alpha", "Beta");
         } finally {

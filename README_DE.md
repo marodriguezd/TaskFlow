@@ -4,7 +4,7 @@
 
 # TaskFlow
 
-Ein schlanker, plattformübergreifender Desktop-Taskmanager mit Timern im Pomodoro-Stil, gebaut mit Java 21 und JavaFX. Aufgaben werden lokal in SQLite gespeichert, und die Anwendung wird als natives Paket mit gebündelter Java-Laufzeitumgebung ausgeliefert — Endanwender benötigen kein installiertes Java.
+Ein schlanker, plattformübergreifender Desktop-Taskmanager mit Timern im Pomodoro-Stil, gebaut mit Java 25 und JavaFX. Aufgaben werden lokal in SQLite gespeichert, und die Anwendung wird als natives Paket mit gebündelter Java-Laufzeitumgebung ausgeliefert — Endanwender benötigen kein installiertes Java.
 
 [![CI](https://github.com/marodriguezd/TaskFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/marodriguezd/TaskFlow/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/marodriguezd/TaskFlow)](https://github.com/marodriguezd/TaskFlow/releases/latest)
@@ -37,13 +37,13 @@ Ein schlanker, plattformübergreifender Desktop-Taskmanager mit Timern im Pomodo
 
 | Bereich | Technologie |
 | --- | --- |
-| Sprache | Java 21 |
+| Sprache | Java 25 |
 | UI-Toolkit | JavaFX 21 |
 | Build | Gradle (Kotlin DSL, Wrapper enthalten) |
 | Persistenz | SQLite via JDBC (`sqlite-jdbc`) |
 | Tests | JUnit 6, AssertJ, JaCoCo (mindestens 45 % Zeilenabdeckung) |
 | Code-Stil | Spotless mit Google Java Format |
-| Paketierung | `jpackage` mit gebündelter Java-21-Laufzeit |
+| Paketierung | `jpackage` mit gebündelter Java-25-Laufzeit |
 | Logging | SLF4J + Logback |
 | Internationalisierung | Java-`ResourceBundle` (UTF-8, 6 Locales) |
 
@@ -122,7 +122,7 @@ Das paketierte Anwendungsabbild wird nach `build/dist/TaskFlow` geschrieben und 
 
 ## Distribution
 
-`./gradlew jpackageImage` erzeugt ein eigenständiges Anwendungsabbild via [`jpackage`](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jpackage.html). Das Abbild bündelt eine Java-21-Laufzeit, sodass **Endanwender kein installiertes Java benötigen**, um die paketierte Anwendung auszuführen.
+`./gradlew jpackageImage` erzeugt ein eigenständiges Anwendungsabbild via [`jpackage`](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jpackage.html). Das Abbild bündelt eine Java-25-Laufzeit, sodass **Endanwender kein installiertes Java benötigen**, um die paketierte Anwendung auszuführen.
 
 `./gradlew jpackagePackage` baut ein natives Installationspaket für das aktuelle Betriebssystem:
 
@@ -147,7 +147,7 @@ Offizielle Releases werden automatisch auf der [GitHub-Releases-Seite](https://g
 4. verifiziert einen `RELEASE_VERSION`-Provenienzstempel, der jedem Artefakt beiliegt;
 5. veröffentlicht ein stabiles GitHub Release mit den `.msi`-, `.AppImage`- und `.dmg`-Paketen plus SHA-256-`checksums.txt`.
 
-Jedes Installationsprogramm bündelt eine Java-21-Laufzeit, sodass Endanwender kein installiertes Java benötigen.
+Jedes Installationsprogramm bündelt eine Java-25-Laufzeit, sodass Endanwender kein installiertes Java benötigen.
 
 ## Daten
 

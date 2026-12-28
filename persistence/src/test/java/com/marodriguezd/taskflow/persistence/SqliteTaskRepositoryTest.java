@@ -155,8 +155,9 @@ class SqliteTaskRepositoryTest {
         try (var connection = databaseManager.getConnection();
                 var statement = connection.createStatement()) {
             statement.executeUpdate(
-                    "INSERT INTO tasks (name, priority, total_seconds, remaining_seconds, created_at, updated_at) "
-                            + "VALUES ('Corrupt', 'HIGH', 0, 0, 'not-a-timestamp', 'not-a-timestamp')");
+                    "INSERT INTO tasks (name, priority, total_seconds, remaining_seconds,"
+                            + " created_at, updated_at) VALUES ('Corrupt', 'HIGH', 0, 0,"
+                            + " 'not-a-timestamp', 'not-a-timestamp')");
             try (var keys = statement.executeQuery("SELECT last_insert_rowid()")) {
                 assertThat(keys.next()).isTrue();
                 corruptId = keys.getLong(1);
@@ -224,7 +225,8 @@ class SqliteTaskRepositoryTest {
 
     @Test
     @DisplayName(
-            "Completion archiving is idempotent: multiple calls for an expired task do not duplicate history")
+            "Completion archiving is idempotent: multiple calls for an expired task do not"
+                    + " duplicate history")
     void archiveCompletionIsIdempotentForAlreadyExpiredTask() {
         Task task = repository.save(Task.create("Already zero", Priority.HIGH, 600));
         HistoryItem historyItem = HistoryItem.fromTask(task, HistoryEventType.COMPLETED, false);

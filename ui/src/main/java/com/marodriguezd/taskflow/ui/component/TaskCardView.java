@@ -75,12 +75,11 @@ public class TaskCardView extends HBox {
         editButton.setTooltip(new Tooltip(Messages.get("tooltip.edit")));
         editButton.setAccessibleText(Messages.get("tooltip.edit"));
         editButton.getStyleClass().addAll("icon-button", "card-action-button", "card-edit-button");
-        editButton.setOnAction(
-                e -> {
-                    if (onEdit != null) {
-                        onEdit.accept(this.task);
-                    }
-                });
+        editButton.setOnAction(e -> {
+            if (onEdit != null) {
+                onEdit.accept(this.task);
+            }
+        });
 
         deleteButton = new Button();
         deleteButton.setMinSize(22, 22);
@@ -91,12 +90,11 @@ public class TaskCardView extends HBox {
         deleteButton
                 .getStyleClass()
                 .addAll("icon-button", "card-action-button", "card-delete-button");
-        deleteButton.setOnAction(
-                e -> {
-                    if (onDelete != null) {
-                        onDelete.accept(this.task);
-                    }
-                });
+        deleteButton.setOnAction(e -> {
+            if (onDelete != null) {
+                onDelete.accept(this.task);
+            }
+        });
 
         row1.getChildren().addAll(nameLabel, pillLabel, editButton, deleteButton);
 
@@ -117,27 +115,25 @@ public class TaskCardView extends HBox {
         doneButton
                 .getStyleClass()
                 .addAll("complete-button", "priority-" + pri.name().toLowerCase());
-        doneButton.setOnAction(
-                e -> {
-                    if (onComplete != null) {
-                        onComplete.accept(this.task);
-                    }
-                });
+        doneButton.setOnAction(e -> {
+            if (onComplete != null) {
+                onComplete.accept(this.task);
+            }
+        });
 
         playButton = new Button();
         playButton.setMinSize(36, 36);
         playButton.setMaxSize(36, 36);
         playButton.getStyleClass().add("play-button");
-        playButton.setOnAction(
-                e -> {
-                    if (task.isExpired()) {
-                        if (onDelete != null) {
-                            onDelete.accept(this.task);
-                        }
-                    } else if (onPlayToggle != null) {
-                        onPlayToggle.accept(this.task);
-                    }
-                });
+        playButton.setOnAction(e -> {
+            if (task.isExpired()) {
+                if (onDelete != null) {
+                    onDelete.accept(this.task);
+                }
+            } else if (onPlayToggle != null) {
+                onPlayToggle.accept(this.task);
+            }
+        });
         updatePlayButtonStyle();
 
         row2.getChildren().addAll(timerLabel, doneButton, playButton);

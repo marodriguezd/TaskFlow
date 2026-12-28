@@ -4,7 +4,7 @@
 
 # TaskFlow
 
-Un task manager desktop leggero e multipiattaforma con timer in stile Pomodoro, costruito con Java 21 e JavaFX. Le attività sono salvate localmente in SQLite e l'applicazione è distribuita come pacchetto nativo con runtime Java incluso — l'utente finale non ha bisogno di Java installato.
+Un task manager desktop leggero e multipiattaforma con timer in stile Pomodoro, costruito con Java 25 e JavaFX. Le attività sono salvate localmente in SQLite e l'applicazione è distribuita come pacchetto nativo con runtime Java incluso — l'utente finale non ha bisogno di Java installato.
 
 [![CI](https://github.com/marodriguezd/TaskFlow/actions/workflows/ci.yml/badge.svg)](https://github.com/marodriguezd/TaskFlow/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/marodriguezd/TaskFlow)](https://github.com/marodriguezd/TaskFlow/releases/latest)
@@ -37,13 +37,13 @@ Un task manager desktop leggero e multipiattaforma con timer in stile Pomodoro, 
 
 | Area | Tecnologia |
 | --- | --- |
-| Linguaggio | Java 21 |
+| Linguaggio | Java 25 |
 | Toolkit UI | JavaFX 21 |
 | Build | Gradle (Kotlin DSL, wrapper incluso) |
 | Persistenza | SQLite via JDBC (`sqlite-jdbc`) |
 | Test | JUnit 6, AssertJ, JaCoCo (minimo 45% di copertura righe) |
 | Stile codice | Spotless con Google Java Format |
-| Packaging | `jpackage` con runtime Java 21 incluso |
+| Packaging | `jpackage` con runtime Java 25 incluso |
 | Logging | SLF4J + Logback |
 | Internazionalizzazione | `ResourceBundle` Java (UTF-8, 6 locale) |
 
@@ -122,7 +122,7 @@ L'immagine pacchettizzata è scritta in `build/dist/TaskFlow` e può essere avvi
 
 ## Distribuzione
 
-`./gradlew jpackageImage` produce un'immagine applicativa autocontenuta via [`jpackage`](https://docs.oracle.com/en/java/javase/21/docs/specs/man/jpackage.html). L'immagine include un runtime Java 21, quindi **l'utente finale non ha bisogno di Java installato** per eseguire l'applicazione pacchettizzata.
+`./gradlew jpackageImage` produce un'immagine applicativa autocontenuta via [`jpackage`](https://docs.oracle.com/en/java/javase/25/docs/specs/man/jpackage.html). L'immagine include un runtime Java 25, quindi **l'utente finale non ha bisogno di Java installato** per eseguire l'applicazione pacchettizzata.
 
 `./gradlew jpackagePackage` costruisce un installer nativo per il sistema operativo corrente:
 
@@ -147,7 +147,7 @@ Le release ufficiali sono pubblicate automaticamente nella [pagina GitHub Releas
 4. verifica un timbro di provenienza `RELEASE_VERSION` incluso in ogni artefatto;
 5. pubblica una GitHub Release stabile con i pacchetti `.msi`, `.AppImage` e `.dmg` più `checksums.txt` SHA-256.
 
-Ogni installer include un runtime Java 21, quindi l'utente finale non ha bisogno di Java installato.
+Ogni installer include un runtime Java 25, quindi l'utente finale non ha bisogno di Java installato.
 
 ## Dati
 

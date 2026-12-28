@@ -38,12 +38,11 @@ public class HistoryDialog {
     // The history read runs on this single thread, never on the FX thread, so opening the
     // dialog cannot freeze on a contended database; rows are added when the load lands.
     private final ExecutorService historyLoadExecutor =
-            Executors.newSingleThreadExecutor(
-                    runnable -> {
-                        Thread thread = new Thread(runnable, "taskflow-history-load");
-                        thread.setDaemon(true);
-                        return thread;
-                    });
+            Executors.newSingleThreadExecutor(runnable -> {
+                Thread thread = new Thread(runnable, "taskflow-history-load");
+                thread.setDaemon(true);
+                return thread;
+            });
     private volatile boolean dialogClosed;
 
     public HistoryDialog(
@@ -108,17 +107,16 @@ public class HistoryDialog {
     /** Loads the history off the FX thread and populates the list when the result lands. */
     private void loadHistoryAsync() {
         try {
-            historyLoadExecutor.execute(
-                    () -> {
-                        List<HistoryItem> history;
-                        try {
-                            history = taskService.getHistory();
-                        } catch (RuntimeException e) {
-                            log.error("Could not load history", e);
-                            return;
-                        }
-                        Platform.runLater(() -> populateHistory(history));
-                    });
+            historyLoadExecutor.execute(() -> {
+                List<HistoryItem> history;
+                try {
+                    history = taskService.getHistory();
+                } catch (RuntimeException e) {
+                    log.error("Could not load history", e);
+                    return;
+                }
+                Platform.runLater(() -> populateHistory(history));
+            });
         } catch (RejectedExecutionException e) {
             log.warn("History load executor is shut down; history will not be loaded", e);
         }
@@ -163,13 +161,12 @@ public class HistoryDialog {
 
         Button restoreBtn = new Button(Messages.get("history.restore"));
         restoreBtn.getStyleClass().add("history-restore");
-        restoreBtn.setOnAction(
-                e -> {
-                    if (onRestoreRequested != null) {
-                        onRestoreRequested.accept(item);
-                    }
-                    stage.close();
-                });
+        restoreBtn.setOnAction(e -> {
+            if (onRestoreRequested != null) {
+                onRestoreRequested.accept(item);
+            }
+            stage.close();
+        });
 
         footer.getChildren().addAll(infoLabel, restoreBtn);
         box.getChildren().addAll(nameLabel, footer);

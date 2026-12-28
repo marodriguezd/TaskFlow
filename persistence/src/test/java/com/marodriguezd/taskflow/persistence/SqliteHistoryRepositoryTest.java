@@ -86,8 +86,9 @@ class SqliteHistoryRepositoryTest {
         try (var connection = databaseManager.getConnection();
                 var statement = connection.createStatement()) {
             statement.executeUpdate(
-                    "INSERT INTO history (name, priority, total_seconds, remaining_seconds, event_type, completed_manually, event_at) "
-                            + "VALUES ('   ', 'HIGH', 600, 0, 'completed', 0, 'not-a-timestamp')");
+                    "INSERT INTO history (name, priority, total_seconds, remaining_seconds,"
+                            + " event_type, completed_manually, event_at) VALUES ('   ', 'HIGH', 600,"
+                            + " 0, 'completed', 0, 'not-a-timestamp')");
             try (var keys = statement.executeQuery("SELECT last_insert_rowid()")) {
                 assertThat(keys.next()).isTrue();
                 corruptId = keys.getLong(1);

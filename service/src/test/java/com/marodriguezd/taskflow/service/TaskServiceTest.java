@@ -162,15 +162,14 @@ class TaskServiceTest {
         CountDownLatch workerBlocked = new CountDownLatch(1);
         CountDownLatch releaseWorker = new CountDownLatch(1);
         ExecutorService persistenceExecutor = Executors.newSingleThreadExecutor();
-        persistenceExecutor.execute(
-                () -> {
-                    workerBlocked.countDown();
-                    try {
-                        releaseWorker.await();
-                    } catch (InterruptedException e) {
-                        Thread.currentThread().interrupt();
-                    }
-                });
+        persistenceExecutor.execute(() -> {
+            workerBlocked.countDown();
+            try {
+                releaseWorker.await();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        });
         ExecutorService updateExecutor = Executors.newSingleThreadExecutor();
         try {
             assertThat(workerBlocked.await(2, TimeUnit.SECONDS)).isTrue();
