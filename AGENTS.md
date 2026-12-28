@@ -28,7 +28,7 @@ Packaging checks (smoke/upgrade/acceptance/data-preservation) run after it in CI
 
 ## 2. Stack (single source of versions: `gradle/libs.versions.toml`)
 
-Java 25 + JavaFX 27.0.1.1 · Gradle 9.9.3 (`gradle/wrapper/gradle-wrapper.properties`) ·
+Java 25 + JavaFX 27.0.1.1 · Gradle 9.9.4 (`gradle/wrapper/gradle-wrapper.properties`) ·
 SQLite via `org.xerial:sqlite-jdbc` (WAL) · SLF4J +
 Logback (`app/src/main/resources/logback.xml`) · JUnit 6 + AssertJ · Spotless 8.12.0 /
 Google Java Format 2.0.0 (AOSP) · `jpackage` + SHA-256-pinned `appimagetool`
