@@ -18,6 +18,7 @@ public class PlatformService {
 
     private static final Logger log = LoggerFactory.getLogger(PlatformService.class);
 
+    /** Operating systems the application knows how to place its data directory on. */
     public enum OS {
         WINDOWS,
         LINUX,
@@ -29,6 +30,10 @@ public class PlatformService {
     private final Path dataDirectory;
     private final Path legacyDirectory;
 
+    /**
+     * Creates the service for the machine it runs on, detecting the operating system and making
+     * sure the per-user data directory exists.
+     */
     public PlatformService() {
         this(
                 detectOs(),
@@ -62,23 +67,51 @@ public class PlatformService {
         }
     }
 
+    /**
+     * Tells whether the detected operating system is Windows.
+     *
+     * @return {@code true} on Windows
+     */
     public boolean isWindows() {
         return currentOs == OS.WINDOWS;
     }
 
+    /**
+     * Returns the default for the always-on-top window preference on this platform.
+     *
+     * @return {@code true} except on Windows, where windows follow the standard stacking rules
+     */
     public boolean getDefaultAlwaysOnTop() {
         // Windows defaults to standard windowing; Linux/Wayland defaults to pinned/floating panel
         return !isWindows();
     }
 
+    /**
+     * Returns the per-user directory that holds all application data.
+     *
+     * @return the data directory; created at construction time when possible
+     */
     public Path getDataDirectory() {
         return dataDirectory;
     }
 
+    /**
+     * Returns the path of the SQLite database file inside the data directory.
+     *
+     * @return path of {@code taskflow.db}
+     */
     public Path getDatabasePath() {
         return dataDirectory.resolve("taskflow.db");
     }
 
+    /**
+     * Returns the path of the completion sound file inside the data directory.
+     *
+     * <p>Users can replace this file with a sound of their own; the bundled default is copied there
+     * on first run.
+     *
+     * @return path of {@code bell.mp3}
+     */
     public Path getUserSoundPath() {
         return dataDirectory.resolve("bell.mp3");
     }

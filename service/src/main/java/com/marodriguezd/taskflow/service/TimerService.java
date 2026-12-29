@@ -44,6 +44,7 @@ public class TimerService {
     private long deadlineNanos;
     private long generation;
 
+    /** Creates a timer service that reads the current time through {@link System#nanoTime()}. */
     public TimerService() {
         this(System::nanoTime);
     }
@@ -52,6 +53,15 @@ public class TimerService {
         this.nanoTime = nanoTime;
     }
 
+    /**
+     * Starts counting down the given task, pausing whichever task was running before.
+     *
+     * <p>Nothing happens for a {@code null} task or one that already reached 00:00. The countdown
+     * runs on this service's single background thread, which wakes up once per second; listeners
+     * are notified after the internal lock is released, never while it is held.
+     *
+     * @param task the task to start; it becomes the single active task
+     */
     public void start(Task task) {
         List<Runnable> notifications = new ArrayList<>();
         synchronized (this) {
@@ -79,6 +89,11 @@ public class TimerService {
         log.debug("Started timer for task id={}", task.id());
     }
 
+    /**
+     * Pauses the active task, if any, freezing its remaining time at the current deadline.
+     *
+     * <p>Listeners are notified after the internal lock is released, never while it is held.
+     */
     public void pause() {
         List<Runnable> notifications = new ArrayList<>();
         synchronized (this) {
@@ -110,6 +125,11 @@ public class TimerService {
         log.debug("Paused timer for task id={}", pausedTask.id());
     }
 
+    /**
+     * Pauses the task if it is the running one, or starts it otherwise.
+     *
+     * @param task the task to toggle; {@code null} is ignored
+     */
     public void toggle(Task task) {
         if (task == null) {
             return;
@@ -125,6 +145,14 @@ public class TimerService {
         }
     }
 
+    /**
+     * Pauses the countdown if the given task is the one currently running.
+     *
+     * <p>TaskService calls this before editing or deleting a task, so no tick can write the task's
+     * remaining time while it is being changed.
+     *
+     * @param taskId id of the task to stop
+     */
     public void stopIfRunning(long taskId) {
         boolean running;
         synchronized (this) {
@@ -135,6 +163,12 @@ public class TimerService {
         }
     }
 
+    /**
+     * Tells whether the given task is the one currently counting down.
+     *
+     * @param taskId id to check; may be {@code null}
+     * @return {@code true} only while that task is the active one
+     */
     public synchronized boolean isRunning(Long taskId) {
         return isRunningLocked(taskId);
     }
@@ -143,18 +177,43 @@ public class TimerService {
         return activeTask != null && activeTask.id() != null && activeTask.id().equals(taskId);
     }
 
+    /**
+     * Returns the id of the task currently counting down, if any.
+     *
+     * @return the active task's id, or empty when no timer is running
+     */
     public synchronized Optional<Long> getRunningTaskId() {
         return Optional.ofNullable(activeTask != null ? activeTask.id() : null);
     }
 
+    /**
+     * Tells whether the given task still matches the newest snapshot remembered for its id.
+     *
+     * <p>Timer writes use this to drop stale ticks: if the task was edited or deleted after the
+     * tick's snapshot was taken, the snapshot no longer matches and the write is skipped.
+     *
+     * @param task the snapshot to compare
+     * @return {@code true} if it is still the latest known state of that task
+     */
     public synchronized boolean isLatestSnapshot(Task task) {
         return task.id() != null && task.equals(latestSnapshots.get(task.id()));
     }
 
+    /**
+     * Tells whether the given task already reached 00:00 under this service.
+     *
+     * @param taskId id to check
+     * @return {@code true} if the task completed and has not been started again since
+     */
     public synchronized boolean isCompletedTask(long taskId) {
         return completedTaskIds.contains(taskId);
     }
 
+    /**
+     * Forgets the remembered snapshot for a task, so pending ticks for it are dropped.
+     *
+     * @param taskId id of the task whose snapshot is stale
+     */
     public synchronized void invalidateSnapshot(long taskId) {
         latestSnapshots.remove(taskId);
     }
@@ -245,14 +304,38 @@ public class TimerService {
         dispatchTick(timerGeneration);
     }
 
+    /**
+     * Registers a listener called once per second while a task counts down.
+     *
+     * <p>Listeners run outside the internal lock, and a listener that throws does not stop the
+     * others.
+     *
+     * @param listener receives the active task with its updated remaining time
+     */
     public void addTickListener(Consumer<Task> listener) {
         tickListeners.add(listener);
     }
 
+    /**
+     * Registers a listener called once when a task reaches 00:00.
+     *
+     * <p>Listeners run outside the internal lock, and a listener that throws does not stop the
+     * others.
+     *
+     * @param listener receives the task that just finished
+     */
     public void addCompletionListener(Consumer<Task> listener) {
         completionListeners.add(listener);
     }
 
+    /**
+     * Registers a listener called whenever a task starts or stops running.
+     *
+     * <p>Listeners run outside the internal lock, and a listener that throws does not stop the
+     * others.
+     *
+     * @param listener receives the task id and {@code true} on start, {@code false} on stop
+     */
     public void addRunningStateListener(BiConsumer<Long, Boolean> listener) {
         runningStateListeners.add(listener);
     }
@@ -267,6 +350,11 @@ public class TimerService {
         }
     }
 
+    /**
+     * Stops the countdown and the background thread, forgetting every remembered snapshot.
+     *
+     * <p>No completion is reported for a task that was still running.
+     */
     public synchronized void shutdown() {
         stopScheduledTimer();
         generation++;
