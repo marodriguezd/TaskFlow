@@ -300,24 +300,26 @@ public class DatabaseManager implements AutoCloseable {
 
     /** Undoes {@link #preserveSidecars()} after the failed connection has been closed. */
     private void restoreSidecars(Map<Path, Path> preserved) {
-        preserved.forEach((sidecar, copy) -> {
-            try {
-                if (Files.exists(sidecar)) {
-                    // SQLite left the sidecar in place after all; the copy is ours
-                    // and redundant, so it goes away instead of littering the folder.
-                    Files.deleteIfExists(copy);
-                } else {
-                    Files.move(copy, sidecar);
-                }
-            } catch (IOException e) {
-                log.warn(
-                        "Could not restore database sidecar {} from {}; the preserved"
-                                + " copy is kept",
-                        sidecar.getFileName(),
-                        copy.getFileName(),
-                        e);
+        preserved.forEach(this::restoreSidecar);
+    }
+
+    private void restoreSidecar(Path sidecar, Path copy) {
+        try {
+            if (Files.exists(sidecar)) {
+                // SQLite left the sidecar in place after all; the copy is ours
+                // and redundant, so it goes away instead of littering the folder.
+                Files.deleteIfExists(copy);
+            } else {
+                Files.move(copy, sidecar);
             }
-        });
+        } catch (IOException e) {
+            log.warn(
+                    "Could not restore database sidecar {} from {}; the preserved"
+                            + " copy is kept",
+                    sidecar.getFileName(),
+                    copy.getFileName(),
+                    e);
+        }
     }
 
     private static void moveSidecar(Path sidecar, Path target) {
@@ -525,38 +527,38 @@ public class DatabaseManager implements AutoCloseable {
     }
 
     private void initializeSchemaTransaction() {
-        inTransaction(
-                keepAliveConnection,
-                conn -> {
-                    int version;
-                    try (Statement stmt = conn.createStatement();
-                            ResultSet rs = stmt.executeQuery("PRAGMA user_version")) {
-                        version = rs.next() ? rs.getInt(1) : 0;
-                    }
-                    if (version > CURRENT_SCHEMA_VERSION) {
-                        throw new PersistenceException(
-                                "Database schema version "
-                                        + version
-                                        + " is newer than supported version "
-                                        + CURRENT_SCHEMA_VERSION);
-                    }
+        inTransaction(keepAliveConnection, this::runSchemaInitialization);
+    }
 
-                    if (version == 0) {
-                        createCurrentSchema(conn);
-                    }
-                    if (version < CURRENT_SCHEMA_VERSION) {
-                        migrateSchema(conn, version);
-                    } else {
-                        ensureCurrentObjects(conn);
-                    }
-                    if (version < CURRENT_SCHEMA_VERSION) {
-                        try (Statement stmt = conn.createStatement()) {
-                            stmt.execute("PRAGMA user_version = " + CURRENT_SCHEMA_VERSION);
-                        }
-                    }
-                    log.info("Database schema version {} is ready.", CURRENT_SCHEMA_VERSION);
-                    return null;
-                });
+    private Void runSchemaInitialization(Connection conn) throws SQLException {
+        int version;
+        try (Statement stmt = conn.createStatement();
+                ResultSet rs = stmt.executeQuery("PRAGMA user_version")) {
+            version = rs.next() ? rs.getInt(1) : 0;
+        }
+        if (version > CURRENT_SCHEMA_VERSION) {
+            throw new PersistenceException(
+                    "Database schema version "
+                            + version
+                            + " is newer than supported version "
+                            + CURRENT_SCHEMA_VERSION);
+        }
+
+        if (version == 0) {
+            createCurrentSchema(conn);
+        }
+        if (version < CURRENT_SCHEMA_VERSION) {
+            migrateSchema(conn, version);
+        } else {
+            ensureCurrentObjects(conn);
+        }
+        if (version < CURRENT_SCHEMA_VERSION) {
+            try (Statement stmt = conn.createStatement()) {
+                stmt.execute("PRAGMA user_version = " + CURRENT_SCHEMA_VERSION);
+            }
+        }
+        log.info("Database schema version {} is ready.", CURRENT_SCHEMA_VERSION);
+        return null;
     }
 
     private void migrateSchema(Connection conn, int fromVersion) throws SQLException {

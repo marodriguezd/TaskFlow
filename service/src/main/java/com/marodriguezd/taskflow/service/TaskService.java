@@ -264,7 +264,8 @@ public class TaskService {
         } catch (RuntimeException e) {
             // Nothing retries this: a completion fires only once. The failure is logged and the
             // task stays in the active list at 00:00, where it can still be completed or deleted
-            // by hand, instead of the error escaping onto the timer thread and killing it.
+            // by hand, instead of escaping uncaught on the persistence thread, where the
+            // completion would be lost without a trace in the log.
             log.error("Could not persist timer completion for task {}", completedTask.id(), e);
         }
     }
