@@ -14,6 +14,22 @@ public record HistoryItem(
         HistoryEventType eventType,
         boolean completedManually,
         Instant eventAt) {
+    /**
+     * Creates a history item, validating and normalizing its values: the name is trimmed and must
+     * not be blank, the total duration must be positive, and the remaining time is clamped between
+     * zero and the total duration. A null event timestamp defaults to now.
+     *
+     * @param id the database id, or null while the item has not been persisted
+     * @param name the name the task had; stored trimmed
+     * @param priority the priority the task had
+     * @param totalSeconds the full duration the task had, in seconds
+     * @param remainingSeconds the time left when the event happened, in seconds; clamped
+     * @param eventType whether the task was completed or deleted
+     * @param completedManually true when the user finished the task by hand, not by timer
+     * @param eventAt when the event happened; null means now
+     * @throws IllegalArgumentException if the name is blank or the total duration is not positive
+     * @throws NullPointerException if the name, the priority or the event type is null
+     */
     public HistoryItem {
         Objects.requireNonNull(name, "History item name must not be null");
         Objects.requireNonNull(priority, "Priority must not be null");
@@ -38,6 +54,15 @@ public record HistoryItem(
         }
     }
 
+    /**
+     * Creates a history item that archives the given task, stamping the event at the current time
+     * and leaving the id unset until the item is persisted.
+     *
+     * @param task the task being archived
+     * @param eventType whether the task was completed or deleted
+     * @param completedManually true when the user finished the task by hand, not by timer
+     * @return the history item representing the task
+     */
     public static HistoryItem fromTask(
             Task task, HistoryEventType eventType, boolean completedManually) {
         return new HistoryItem(
@@ -51,6 +76,13 @@ public record HistoryItem(
                 Instant.now());
     }
 
+    /**
+     * Returns a copy of this item with the given id, as assigned by the database after the item was
+     * inserted.
+     *
+     * @param newId the persisted id to set
+     * @return a copy of this item with the new id
+     */
     public HistoryItem withId(Long newId) {
         return new HistoryItem(
                 newId,
@@ -63,6 +95,12 @@ public record HistoryItem(
                 eventAt);
     }
 
+    /**
+     * Returns the event timestamp formatted for display, using the application's standard date
+     * format.
+     *
+     * @return the formatted event date
+     */
     public String getFormattedDate() {
         return DateTimeUtil.format(eventAt);
     }
