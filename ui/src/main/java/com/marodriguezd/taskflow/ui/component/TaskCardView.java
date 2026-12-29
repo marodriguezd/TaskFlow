@@ -53,10 +53,7 @@ public class TaskCardView extends HBox {
 
         Priority pri = task.priority();
 
-        sideBar = new Region();
-        sideBar.setMinWidth(4.0);
-        sideBar.setMaxWidth(4.0);
-        sideBar.getStyleClass().addAll("priority-sidebar", "priority-" + pri.name().toLowerCase());
+        sideBar = buildSideBar(pri);
 
         VBox inner = new VBox(6);
         inner.setPadding(new Insets(10, 12, 10, 12));
@@ -64,84 +61,18 @@ public class TaskCardView extends HBox {
 
         HBox row1 = new HBox(6);
         row1.setAlignment(Pos.CENTER_LEFT);
-
-        nameLabel = new Label(task.name());
-        nameLabel.setWrapText(true);
-        nameLabel.setMaxWidth(Double.MAX_VALUE);
-        nameLabel.getStyleClass().add("task-name");
-        HBox.setHgrow(nameLabel, javafx.scene.layout.Priority.ALWAYS);
-
-        pillLabel = new Label(PriorityLabels.label(pri));
-        pillLabel.getStyleClass().addAll("priority-pill", "priority-" + pri.name().toLowerCase());
-
-        editButton = new Button();
-        editButton.setMinSize(22, 22);
-        editButton.setMaxSize(22, 22);
-        editButton.setGraphic(Icons.edit(11));
-        editButton.setTooltip(new Tooltip(Messages.get("tooltip.edit")));
-        editButton.setAccessibleText(Messages.get("tooltip.edit"));
-        editButton.getStyleClass().addAll("icon-button", "card-action-button", "card-edit-button");
-        editButton.setOnAction(e -> {
-            if (onEdit != null) {
-                onEdit.accept(this.task);
-            }
-        });
-
-        deleteButton = new Button();
-        deleteButton.setMinSize(22, 22);
-        deleteButton.setMaxSize(22, 22);
-        deleteButton.setGraphic(Icons.close(10));
-        deleteButton.setTooltip(new Tooltip(Messages.get("tooltip.delete")));
-        deleteButton.setAccessibleText(Messages.get("tooltip.delete"));
-        deleteButton
-                .getStyleClass()
-                .addAll("icon-button", "card-action-button", "card-delete-button");
-        deleteButton.setOnAction(e -> {
-            if (onDelete != null) {
-                onDelete.accept(this.task);
-            }
-        });
-
+        nameLabel = buildNameLabel(task);
+        pillLabel = buildPillLabel(pri);
+        editButton = buildEditButton();
+        deleteButton = buildDeleteButton();
         row1.getChildren().addAll(nameLabel, pillLabel, editButton, deleteButton);
 
         HBox row2 = new HBox(8);
         row2.setAlignment(Pos.CENTER_LEFT);
-
-        timerLabel = new Label(TimeFormatter.format(task.remainingSeconds()));
-        timerLabel.getStyleClass().addAll("task-timer", "priority-" + pri.name().toLowerCase());
-        timerLabel.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(timerLabel, javafx.scene.layout.Priority.ALWAYS);
-
-        doneButton = new Button();
-        doneButton.setGraphic(Icons.check(12));
-        doneButton.setMinSize(24, 24);
-        doneButton.setMaxSize(24, 24);
-        doneButton.setTooltip(new Tooltip(Messages.get("tooltip.done")));
-        doneButton.setAccessibleText(Messages.get("tooltip.done"));
-        doneButton
-                .getStyleClass()
-                .addAll("complete-button", "priority-" + pri.name().toLowerCase());
-        doneButton.setOnAction(e -> {
-            if (onComplete != null) {
-                onComplete.accept(this.task);
-            }
-        });
-
-        playButton = new Button();
-        playButton.setMinSize(36, 36);
-        playButton.setMaxSize(36, 36);
-        playButton.getStyleClass().add("play-button");
-        playButton.setOnAction(e -> {
-            if (task.isExpired()) {
-                if (onDelete != null) {
-                    onDelete.accept(this.task);
-                }
-            } else if (onPlayToggle != null) {
-                onPlayToggle.accept(this.task);
-            }
-        });
+        timerLabel = buildTimerLabel(task, pri);
+        doneButton = buildDoneButton(pri);
+        playButton = buildPlayButton(task);
         updatePlayButtonStyle();
-
         row2.getChildren().addAll(timerLabel, doneButton, playButton);
 
         progressBar =
@@ -150,6 +81,102 @@ public class TaskCardView extends HBox {
 
         inner.getChildren().addAll(row1, row2, progressBar);
         getChildren().addAll(sideBar, inner);
+    }
+
+    private Region buildSideBar(Priority pri) {
+        Region bar = new Region();
+        bar.setMinWidth(4.0);
+        bar.setMaxWidth(4.0);
+        bar.getStyleClass().addAll("priority-sidebar", "priority-" + pri.name().toLowerCase());
+        return bar;
+    }
+
+    private Label buildNameLabel(Task task) {
+        Label label = new Label(task.name());
+        label.setWrapText(true);
+        label.setMaxWidth(Double.MAX_VALUE);
+        label.getStyleClass().add("task-name");
+        HBox.setHgrow(label, javafx.scene.layout.Priority.ALWAYS);
+        return label;
+    }
+
+    private Label buildPillLabel(Priority pri) {
+        Label label = new Label(PriorityLabels.label(pri));
+        label.getStyleClass().addAll("priority-pill", "priority-" + pri.name().toLowerCase());
+        return label;
+    }
+
+    private Button buildEditButton() {
+        Button button = new Button();
+        button.setMinSize(22, 22);
+        button.setMaxSize(22, 22);
+        button.setGraphic(Icons.edit(11));
+        button.setTooltip(new Tooltip(Messages.get("tooltip.edit")));
+        button.setAccessibleText(Messages.get("tooltip.edit"));
+        button.getStyleClass().addAll("icon-button", "card-action-button", "card-edit-button");
+        button.setOnAction(e -> {
+            if (onEdit != null) {
+                onEdit.accept(this.task);
+            }
+        });
+        return button;
+    }
+
+    private Button buildDeleteButton() {
+        Button button = new Button();
+        button.setMinSize(22, 22);
+        button.setMaxSize(22, 22);
+        button.setGraphic(Icons.close(10));
+        button.setTooltip(new Tooltip(Messages.get("tooltip.delete")));
+        button.setAccessibleText(Messages.get("tooltip.delete"));
+        button.getStyleClass().addAll("icon-button", "card-action-button", "card-delete-button");
+        button.setOnAction(e -> {
+            if (onDelete != null) {
+                onDelete.accept(this.task);
+            }
+        });
+        return button;
+    }
+
+    private Label buildTimerLabel(Task task, Priority pri) {
+        Label label = new Label(TimeFormatter.format(task.remainingSeconds()));
+        label.getStyleClass().addAll("task-timer", "priority-" + pri.name().toLowerCase());
+        label.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(label, javafx.scene.layout.Priority.ALWAYS);
+        return label;
+    }
+
+    private Button buildDoneButton(Priority pri) {
+        Button button = new Button();
+        button.setGraphic(Icons.check(12));
+        button.setMinSize(24, 24);
+        button.setMaxSize(24, 24);
+        button.setTooltip(new Tooltip(Messages.get("tooltip.done")));
+        button.setAccessibleText(Messages.get("tooltip.done"));
+        button.getStyleClass().addAll("complete-button", "priority-" + pri.name().toLowerCase());
+        button.setOnAction(e -> {
+            if (onComplete != null) {
+                onComplete.accept(this.task);
+            }
+        });
+        return button;
+    }
+
+    private Button buildPlayButton(Task task) {
+        Button button = new Button();
+        button.setMinSize(36, 36);
+        button.setMaxSize(36, 36);
+        button.getStyleClass().add("play-button");
+        button.setOnAction(e -> {
+            if (task.isExpired()) {
+                if (onDelete != null) {
+                    onDelete.accept(this.task);
+                }
+            } else if (onPlayToggle != null) {
+                onPlayToggle.accept(this.task);
+            }
+        });
+        return button;
     }
 
     /** Refreshes the card from the updated task; styles change only when their data did. */

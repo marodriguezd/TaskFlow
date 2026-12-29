@@ -64,38 +64,62 @@ public class TaskFlowApp extends Application {
             taskService =
                     new TaskService(taskRepository, historyRepository, timerService, soundService);
 
-            // First run (blank) or corrupt value: resolve the UI language from the OS locale
-            // and persist the resolution so later OS changes never silently flip the language.
-            String resolvedLanguage = Languages.resolveStored(preferences.language());
-            if (!resolvedLanguage.equals(preferences.language())) {
-                preferences = preferences.withLanguage(resolvedLanguage);
-                preferenceRepository.savePreferences(preferences);
-                log.info("Resolved UI language to '{}'", resolvedLanguage);
-            }
-            LocaleManager localeManager = new LocaleManager(resolvedLanguage);
+            preferences = resolveLanguage(preferences, preferenceRepository);
+            LocaleManager localeManager = new LocaleManager(preferences.language());
             ThemeManager themeManager = new ThemeManager(preferences.theme());
 
             databaseManager.quarantinedDatabase().ifPresent(this::notifyDatabaseQuarantined);
 
             loadApplicationIcon(primaryStage);
 
-            mainWindow =
-                    new MainWindow(
-                            primaryStage,
-                            taskService,
-                            timerService,
-                            preferenceRepository,
-                            platformService,
-                            themeManager,
-                            localeManager);
-            mainWindow.show();
-            log.info("TaskFlow application window rendered successfully.");
-            SmokeTestSupport.signalStartupSuccess(primaryStage);
+            showMainWindow(
+                    primaryStage,
+                    preferenceRepository,
+                    platformService,
+                    themeManager,
+                    localeManager);
 
         } catch (Exception e) {
             log.error("Fatal startup error in TaskFlow application", e);
             throw e;
         }
+    }
+
+    /**
+     * Resolves the stored UI language, persisting the resolution when it changes anything, and
+     * returns the preferences to continue with (their language is the resolved one).
+     */
+    private UserPreferences resolveLanguage(
+            UserPreferences preferences, PreferenceRepository preferenceRepository) {
+        // First run (blank) or corrupt value: resolve the UI language from the OS locale
+        // and persist the resolution so later OS changes never silently flip the language.
+        String resolvedLanguage = Languages.resolveStored(preferences.language());
+        if (!resolvedLanguage.equals(preferences.language())) {
+            preferences = preferences.withLanguage(resolvedLanguage);
+            preferenceRepository.savePreferences(preferences);
+            log.info("Resolved UI language to '{}'", resolvedLanguage);
+        }
+        return preferences;
+    }
+
+    private void showMainWindow(
+            Stage primaryStage,
+            PreferenceRepository preferenceRepository,
+            PlatformService platformService,
+            ThemeManager themeManager,
+            LocaleManager localeManager) {
+        mainWindow =
+                new MainWindow(
+                        primaryStage,
+                        taskService,
+                        timerService,
+                        preferenceRepository,
+                        platformService,
+                        themeManager,
+                        localeManager);
+        mainWindow.show();
+        log.info("TaskFlow application window rendered successfully.");
+        SmokeTestSupport.signalStartupSuccess(primaryStage);
     }
 
     /**
