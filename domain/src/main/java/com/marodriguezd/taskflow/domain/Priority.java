@@ -18,14 +18,34 @@ public enum Priority {
         this.hexColor = hexColor;
     }
 
+    /**
+     * Returns the human-readable label shown for this priority in the user interface.
+     *
+     * @return the display label, for example {@code "High"}
+     */
     public String getDisplayName() {
         return displayName;
     }
 
+    /**
+     * Returns the color used to mark this priority, as a CSS hex string.
+     *
+     * @return the hex color, for example {@code "#ff5e78"}
+     */
     public String getHexColor() {
         return hexColor;
     }
 
+    /**
+     * Resolves a priority from its display label or enum name, ignoring case and surrounding
+     * whitespace.
+     *
+     * <p>Null, blank or unknown labels fall back to {@code MEDIUM}. The legacy Spanish labels from
+     * pre-2.0 data files ({@code "alta"}, {@code "media"} and {@code "baja"}) are also accepted.
+     *
+     * @param name the display label or enum name; may be null
+     * @return the matching priority, or {@code MEDIUM} when nothing matches
+     */
     public static Priority fromDisplayName(String name) {
         if (name == null || name.isBlank()) {
             return MEDIUM;
