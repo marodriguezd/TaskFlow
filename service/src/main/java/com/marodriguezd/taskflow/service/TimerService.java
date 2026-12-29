@@ -31,11 +31,7 @@ public class TimerService {
             new CopyOnWriteArrayList<>();
     private final LongSupplier nanoTime;
     private final ScheduledExecutorService scheduler =
-            Executors.newSingleThreadScheduledExecutor(r -> {
-                Thread thread = new Thread(r, "taskflow-timer");
-                thread.setDaemon(true);
-                return thread;
-            });
+            Executors.newSingleThreadScheduledExecutor(TimerService::newTimerThread);
 
     private ScheduledFuture<?> timerFuture;
     private Task activeTask;
@@ -43,6 +39,12 @@ public class TimerService {
     private final Set<Long> completedTaskIds = new HashSet<>();
     private long deadlineNanos;
     private long generation;
+
+    private static Thread newTimerThread(Runnable runnable) {
+        Thread thread = new Thread(runnable, "taskflow-timer");
+        thread.setDaemon(true);
+        return thread;
+    }
 
     /** Creates a timer service that reads the current time through {@link System#nanoTime()}. */
     public TimerService() {

@@ -73,11 +73,7 @@ public class MainWindow {
     private final Button addButton;
     private final Map<Long, TaskCardView> cardMap = new HashMap<>();
     private final ScheduledExecutorService geometrySaver =
-            Executors.newSingleThreadScheduledExecutor(runnable -> {
-                Thread thread = new Thread(runnable, "taskflow-geometry-save");
-                thread.setDaemon(true);
-                return thread;
-            });
+            Executors.newSingleThreadScheduledExecutor(MainWindow::newGeometrySaveThread);
     private ScheduledFuture<?> pendingGeometrySave;
     private long geometrySaveGeneration;
 
@@ -86,11 +82,7 @@ public class MainWindow {
     // window for seconds. Same pattern as the timer persistence executor in TaskService, but a
     // separate executor so UI work and timer writes stay decoupled.
     private final ExecutorService uiPersistenceExecutor =
-            Executors.newSingleThreadExecutor(runnable -> {
-                Thread thread = new Thread(runnable, "taskflow-ui-persistence");
-                thread.setDaemon(true);
-                return thread;
-            });
+            Executors.newSingleThreadExecutor(MainWindow::newUiPersistenceThread);
     private long renderGeneration;
 
     private boolean closed = false;
@@ -102,6 +94,18 @@ public class MainWindow {
     private double resizeStartHeight;
     private double resizeStartX;
     private double resizeStartY;
+
+    private static Thread newGeometrySaveThread(Runnable runnable) {
+        Thread thread = new Thread(runnable, "taskflow-geometry-save");
+        thread.setDaemon(true);
+        return thread;
+    }
+
+    private static Thread newUiPersistenceThread(Runnable runnable) {
+        Thread thread = new Thread(runnable, "taskflow-ui-persistence");
+        thread.setDaemon(true);
+        return thread;
+    }
 
     /**
      * Builds the main window: header, task list, add button and all event wiring.
@@ -235,14 +239,16 @@ public class MainWindow {
      */
     private void runPersistenceAndRender(Runnable write) {
         long generation = ++renderGeneration;
-        submitUiPersistence(() -> {
-            try {
-                write.run();
-            } catch (RuntimeException e) {
-                log.error("Background task operation failed", e);
-            }
-            loadAndRender(generation);
-        });
+        submitUiPersistence(() -> runWriteThenRender(write, generation));
+    }
+
+    private void runWriteThenRender(Runnable write, long generation) {
+        try {
+            write.run();
+        } catch (RuntimeException e) {
+            log.error("Background task operation failed", e);
+        }
+        loadAndRender(generation);
     }
 
     private void submitUiPersistence(Runnable work) {

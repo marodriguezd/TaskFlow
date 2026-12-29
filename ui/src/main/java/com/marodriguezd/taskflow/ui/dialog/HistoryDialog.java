@@ -38,12 +38,14 @@ public class HistoryDialog {
     // The history read runs on this single thread, never on the FX thread, so opening the
     // dialog cannot freeze on a contended database; rows are added when the load lands.
     private final ExecutorService historyLoadExecutor =
-            Executors.newSingleThreadExecutor(runnable -> {
-                Thread thread = new Thread(runnable, "taskflow-history-load");
-                thread.setDaemon(true);
-                return thread;
-            });
+            Executors.newSingleThreadExecutor(HistoryDialog::newHistoryLoadThread);
     private volatile boolean dialogClosed;
+
+    private static Thread newHistoryLoadThread(Runnable runnable) {
+        Thread thread = new Thread(runnable, "taskflow-history-load");
+        thread.setDaemon(true);
+        return thread;
+    }
 
     /**
      * Builds the history dialog and starts loading the archived tasks in the background.
@@ -115,19 +117,21 @@ public class HistoryDialog {
     /** Loads the history off the FX thread and populates the list when the result lands. */
     private void loadHistoryAsync() {
         try {
-            historyLoadExecutor.execute(() -> {
-                List<HistoryItem> history;
-                try {
-                    history = taskService.getHistory();
-                } catch (RuntimeException e) {
-                    log.error("Could not load history", e);
-                    return;
-                }
-                Platform.runLater(() -> populateHistory(history));
-            });
+            historyLoadExecutor.execute(this::loadHistoryInBackground);
         } catch (RejectedExecutionException e) {
             log.warn("History load executor is shut down; history will not be loaded", e);
         }
+    }
+
+    private void loadHistoryInBackground() {
+        List<HistoryItem> history;
+        try {
+            history = taskService.getHistory();
+        } catch (RuntimeException e) {
+            log.error("Could not load history", e);
+            return;
+        }
+        Platform.runLater(() -> populateHistory(history));
     }
 
     /** Runs on the FX thread once the background load completes. */

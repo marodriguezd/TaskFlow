@@ -167,16 +167,18 @@ public class TaskCardView extends HBox {
         button.setMinSize(36, 36);
         button.setMaxSize(36, 36);
         button.getStyleClass().add("play-button");
-        button.setOnAction(e -> {
-            if (task.isExpired()) {
-                if (onDelete != null) {
-                    onDelete.accept(this.task);
-                }
-            } else if (onPlayToggle != null) {
-                onPlayToggle.accept(this.task);
-            }
-        });
+        button.setOnAction(e -> handlePlayPressed(task));
         return button;
+    }
+
+    private void handlePlayPressed(Task task) {
+        if (task.isExpired()) {
+            if (onDelete != null) {
+                onDelete.accept(this.task);
+            }
+        } else if (onPlayToggle != null) {
+            onPlayToggle.accept(this.task);
+        }
     }
 
     /** Refreshes the card from the updated task; styles change only when their data did. */
