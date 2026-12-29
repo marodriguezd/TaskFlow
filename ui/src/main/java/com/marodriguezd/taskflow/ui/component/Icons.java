@@ -51,34 +51,42 @@ public final class Icons {
                     + " 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1"
                     + " 5.39z";
 
+    /** Returns the pin icon at the given size. */
     public static SVGPath pin(double size) {
         return createSvg(PIN_PATH, size);
     }
 
+    /** Returns the history icon at the given size. */
     public static SVGPath history(double size) {
         return createSvg(HISTORY_PATH, size);
     }
 
+    /** Returns the sun icon (shown while the dark theme is active) at the given size. */
     public static SVGPath sun(double size) {
         return createSvg(SUN_PATH, size);
     }
 
+    /** Returns the moon icon (shown while the light theme is active) at the given size. */
     public static SVGPath moon(double size) {
         return createSvg(MOON_PATH, size);
     }
 
+    /** Returns the close (X) icon at the given size. */
     public static SVGPath close(double size) {
         return createSvg(CLOSE_PATH, size);
     }
 
+    /** Returns the edit (pencil) icon at the given size. */
     public static SVGPath edit(double size) {
         return createSvg(EDIT_PATH, size);
     }
 
+    /** Returns the clipboard icon at the given size. */
     public static SVGPath clipboard(double size) {
         return createSvg(CLIPBOARD_PATH, size);
     }
 
+    /** Returns the globe (language) icon at the given size. */
     public static SVGPath globe(double size) {
         return createSvg(GLOBE_PATH, size);
     }
@@ -88,6 +96,7 @@ public final class Icons {
                     + " 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91"
                     + " 7-4.49 7-8.77s-2.99-7.86-7-8.77z";
 
+    /** Returns the speaker (sound) icon at the given size. */
     public static SVGPath speaker(double size) {
         return createSvg(SPEAKER_PATH, size);
     }
@@ -96,24 +105,28 @@ public final class Icons {
             "M11 17h2v-6h-2v6zm1-15C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0"
                     + " 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zM11 9h2V7h-2v2z";
 
+    /** Returns the info icon at the given size. */
     public static SVGPath info(double size) {
         return createSvg(INFO_PATH, size);
     }
 
     private static final String PLAY_PATH = "M8 5v14l11-7z";
 
+    /** Returns the play (triangle) icon at the given size. */
     public static SVGPath play(double size) {
         return createSvg(PLAY_PATH, size);
     }
 
     private static final String PAUSE_PATH = "M6 19h4V5H6v14zm8-14v14h4V5h-4z";
 
+    /** Returns the pause (two bars) icon at the given size. */
     public static SVGPath pause(double size) {
         return createSvg(PAUSE_PATH, size);
     }
 
     private static final String CHECK_PATH = "M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z";
 
+    /** Returns the check mark icon at the given size. */
     public static SVGPath check(double size) {
         return createSvg(CHECK_PATH, size);
     }
@@ -123,6 +136,7 @@ public final class Icons {
                     + " 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25"
                     + " 3.15.75-1.23-4.5-2.67V7z";
 
+    /** Returns the clock icon at the given size. */
     public static SVGPath clock(double size) {
         return createSvg(CLOCK_PATH, size);
     }

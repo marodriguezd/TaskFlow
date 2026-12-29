@@ -46,6 +46,7 @@ public final class Messages {
      */
     private static final ResourceBundle.Control CONTROL =
             new ResourceBundle.Control() {
+                /** Returns {@code null}: no fallback locale is ever used. */
                 @Override
                 public Locale getFallbackLocale(String bundleName, Locale locale) {
                     return null;

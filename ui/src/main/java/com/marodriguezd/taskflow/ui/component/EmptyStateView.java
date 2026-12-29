@@ -11,6 +11,7 @@ public class EmptyStateView extends VBox {
     private final Label titleLabel;
     private final Label hintLabel;
 
+    /** Builds the placeholder with its clipboard icon, title and hint labels. */
     public EmptyStateView() {
         setAlignment(Pos.CENTER);
         setSpacing(6);

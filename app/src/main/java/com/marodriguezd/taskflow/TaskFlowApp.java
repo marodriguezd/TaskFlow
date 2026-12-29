@@ -37,6 +37,7 @@ public class TaskFlowApp extends Application {
     private TaskService taskService;
     private MainWindow mainWindow;
 
+    /** Wires the database, repositories and services, then builds and shows the main window. */
     @Override
     public void start(Stage primaryStage) {
         log.info("Starting TaskFlow Application (Java 25 / JavaFX)...");
@@ -137,6 +138,7 @@ public class TaskFlowApp extends Application {
         }
     }
 
+    /** Shuts the window, services and database down in that order. */
     @Override
     public void stop() {
         log.info("Stopping TaskFlow application and releasing database resources...");
@@ -157,6 +159,7 @@ public class TaskFlowApp extends Application {
         }
     }
 
+    /** Launches the JavaFX application. */
     public static void main(String[] args) {
         launch(args);
     }

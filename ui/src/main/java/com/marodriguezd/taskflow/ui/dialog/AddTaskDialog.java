@@ -35,6 +35,12 @@ public class AddTaskDialog {
 
     protected TaskFormData result;
 
+    /**
+     * Builds the add-task form: name field, minutes spinner, priority selector and buttons.
+     *
+     * @param owner owner window the modal stage is attached to
+     * @param themeManager theme manager applied to the dialog scene
+     */
     public AddTaskDialog(Stage owner, ThemeManager themeManager) {
         stage = DialogChrome.createStage(owner);
 
@@ -73,11 +79,13 @@ public class AddTaskDialog {
         priorityCombo.setValue(Priority.MEDIUM);
         priorityCombo.setConverter(
                 new StringConverter<>() {
+                    /** Returns the localized label shown for the priority. */
                     @Override
                     public String toString(Priority p) {
                         return PriorityLabels.label(p);
                     }
 
+                    /** Parses a displayed label back to its priority. */
                     @Override
                     public Priority fromString(String string) {
                         return PriorityLabels.parse(string);
@@ -144,6 +152,7 @@ public class AddTaskDialog {
         stage.close();
     }
 
+    /** Shows the dialog modally and returns the confirmed data, or empty if cancelled. */
     public Optional<TaskFormData> showAndWait() {
         DialogPositioning.placeNearOwner(stage, -310, 60, 320, 260);
         stage.showAndWait();

@@ -102,6 +102,17 @@ public class MainWindow {
     private double resizeStartX;
     private double resizeStartY;
 
+    /**
+     * Builds the main window: header, task list, add button and all event wiring.
+     *
+     * @param stage the primary stage, restyled as the frameless transparent panel
+     * @param taskService service for task operations
+     * @param timerService service driving the countdown timers
+     * @param preferenceRepository repository the window loads and saves preferences through
+     * @param platformService platform-specific paths and defaults
+     * @param themeManager theme manager for the window scene
+     * @param localeManager locale manager for the window texts
+     */
     public MainWindow(
             Stage stage,
             TaskService taskService,
@@ -684,6 +695,7 @@ public class MainWindow {
         Platform.exit();
     }
 
+    /** Shows the main window. */
     public void show() {
         stage.show();
     }

@@ -12,6 +12,7 @@ public final class TaskFlowLauncher {
 
     private static final String SMOKE_TEST_ARGUMENT = "--smoke-test=";
 
+    /** JVM entry point: parses the smoke-test flag, tunes GTK on Linux, starts the app. */
     public static void main(String[] args) {
         for (String arg : args) {
             if (arg.startsWith(SMOKE_TEST_ARGUMENT)) {
