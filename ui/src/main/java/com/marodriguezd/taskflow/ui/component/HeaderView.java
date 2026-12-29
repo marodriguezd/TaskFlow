@@ -31,6 +31,14 @@ public class HeaderView extends HBox {
     private double dragOffsetX;
     private double dragOffsetY;
 
+    /**
+     * Builds the header with all its buttons in their initial states and wires window dragging.
+     *
+     * @param stage the window this header drags when the user pulls it
+     * @param initialTheme theme whose icon the theme button shows at startup
+     * @param initialAlwaysOnTop initial state of the pin (always-on-top) toggle
+     * @param initialSoundEnabled initial state of the sound toggle
+     */
     public HeaderView(
             Stage stage,
             ThemeMode initialTheme,
@@ -126,6 +134,7 @@ public class HeaderView extends HBox {
         setupWindowDragging(stage);
     }
 
+    /** Shows the task count badge with the given count, hiding it when the count is zero. */
     public void updateTaskCount(int count) {
         lastTaskCount = count;
         if (count <= 0) {
@@ -156,34 +165,42 @@ public class HeaderView extends HBox {
         }
     }
 
+    /** Shows the sun or moon icon on the theme button, matching the given theme. */
     public void updateThemeIcon(ThemeMode mode) {
         themeButton.setGraphic(mode == ThemeMode.DARK ? Icons.sun(13) : Icons.moon(13));
     }
 
+    /** Returns the sound toggle button; the window attaches its handler through this getter. */
     public ToggleButton getSoundButton() {
         return soundButton;
     }
 
+    /** Returns the pin toggle button; the window attaches its handler through this getter. */
     public ToggleButton getPinButton() {
         return pinButton;
     }
 
+    /** Returns the history button; the window attaches its handler through this getter. */
     public Button getHistoryButton() {
         return historyButton;
     }
 
+    /** Returns the theme button; the window attaches its handler through this getter. */
     public Button getThemeButton() {
         return themeButton;
     }
 
+    /** Returns the language button; the window attaches its handler through this getter. */
     public Button getLanguageButton() {
         return languageButton;
     }
 
+    /** Returns the about (info) button; the window attaches its handler through this getter. */
     public Button getInfoButton() {
         return infoButton;
     }
 
+    /** Returns the close button; the window attaches its handler through this getter. */
     public Button getCloseButton() {
         return closeButton;
     }

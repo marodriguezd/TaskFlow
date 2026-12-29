@@ -22,14 +22,17 @@ public class ThemeManager {
     private final List<Scene> registeredScenes = new CopyOnWriteArrayList<>();
     private ThemeMode currentTheme;
 
+    /** Creates a manager starting with the given theme; a null theme falls back to dark. */
     public ThemeManager(ThemeMode initialTheme) {
         this.currentTheme = initialTheme != null ? initialTheme : ThemeMode.DARK;
     }
 
+    /** Returns the currently active theme. */
     public ThemeMode getCurrentTheme() {
         return currentTheme;
     }
 
+    /** Switches the theme and re-applies it to every registered scene. */
     public void setTheme(ThemeMode theme) {
         if (theme == null || theme == currentTheme) {
             return;
@@ -41,10 +44,12 @@ public class ThemeManager {
         }
     }
 
+    /** Switches between the light and dark themes. */
     public void toggleTheme() {
         setTheme(currentTheme.toggle());
     }
 
+    /** Registers a scene for theming and applies the current theme to it immediately. */
     public void registerScene(Scene scene) {
         if (scene != null && !registeredScenes.contains(scene)) {
             registeredScenes.add(scene);
@@ -52,10 +57,12 @@ public class ThemeManager {
         }
     }
 
+    /** Stops applying theme changes to the given scene. */
     public void unregisterScene(Scene scene) {
         registeredScenes.remove(scene);
     }
 
+    /** Replaces the scene's stylesheets with the base sheet plus the current theme's sheet. */
     public void applyTheme(Scene scene) {
         if (scene == null) {
             return;

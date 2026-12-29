@@ -45,6 +45,14 @@ public class HistoryDialog {
             });
     private volatile boolean dialogClosed;
 
+    /**
+     * Builds the history dialog and starts loading the archived tasks in the background.
+     *
+     * @param owner owner window the modal stage is attached to
+     * @param themeManager theme manager applied to the dialog scene
+     * @param taskService service used to read the history
+     * @param onRestoreRequested callback invoked with the item when its restore button is pressed
+     */
     public HistoryDialog(
             Stage owner,
             ThemeManager themeManager,
@@ -184,6 +192,7 @@ public class HistoryDialog {
         return item.completedManually() ? "history.mode.manual" : "history.mode.timer";
     }
 
+    /** Places the dialog near its owner and blocks until it is closed. */
     public void showAndWait() {
         DialogPositioning.placeNearOwner(stage, -330, 40, 420, 420);
         stage.showAndWait();

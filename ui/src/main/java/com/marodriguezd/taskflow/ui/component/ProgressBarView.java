@@ -24,6 +24,13 @@ public class ProgressBarView extends Pane {
     private int totalSeconds;
     private int currentSeconds;
 
+    /**
+     * Creates the bar for a task's countdown, filled with a gradient in the priority color.
+     *
+     * @param totalSeconds total duration the bar represents, in seconds (clamped to at least 1)
+     * @param currentSeconds seconds remaining at creation time (clamped to at least 0)
+     * @param priorityColorHex hex fill color; invalid values fall back to the default green
+     */
     public ProgressBarView(int totalSeconds, int currentSeconds, String priorityColorHex) {
         this.totalSeconds = Math.max(1, totalSeconds);
         this.currentSeconds = Math.max(0, currentSeconds);
@@ -79,12 +86,14 @@ public class ProgressBarView extends Pane {
         updateProgress();
     }
 
+    /** Sets the remaining and total seconds (clamped to the valid range) and redraws the fill. */
     public void setProgress(int current, int total) {
         this.currentSeconds = Math.max(0, current);
         this.totalSeconds = Math.max(1, total);
         updateProgress();
     }
 
+    /** Redraws track, fill and gloss widths from the stored remaining and total seconds. */
     public void updateProgress() {
         double width = getWidth();
         if (width <= 0) {

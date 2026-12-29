@@ -38,6 +38,12 @@ public class TaskCardView extends HBox {
     private Consumer<Task> onDelete;
     private Consumer<Task> onComplete;
 
+    /**
+     * Builds the card for a task: name, priority pill, timer, progress bar and action buttons.
+     *
+     * @param task the task this card displays
+     * @param isRunning whether the task's timer is currently running (play button shows pause)
+     */
     public TaskCardView(Task task, boolean isRunning) {
         this.task = task;
         this.isRunning = isRunning;
@@ -146,6 +152,7 @@ public class TaskCardView extends HBox {
         getChildren().addAll(sideBar, inner);
     }
 
+    /** Refreshes the card from the updated task; styles change only when their data did. */
     public void updateTask(Task updatedTask) {
         boolean wasExpired = this.task.isExpired();
         Priority previousPriority = this.task.priority();
@@ -186,6 +193,7 @@ public class TaskCardView extends HBox {
         return "priority-" + priority.name().toLowerCase();
     }
 
+    /** Marks the timer as running or paused and refreshes the play button icon. */
     public void setRunning(boolean running) {
         this.isRunning = running;
         updatePlayButtonStyle();
@@ -218,18 +226,22 @@ public class TaskCardView extends HBox {
         }
     }
 
+    /** Sets the handler invoked when the play/pause button is pressed. */
     public void setOnPlayToggle(Consumer<Task> onPlayToggle) {
         this.onPlayToggle = onPlayToggle;
     }
 
+    /** Sets the handler invoked when the edit button is pressed. */
     public void setOnEdit(Consumer<Task> onEdit) {
         this.onEdit = onEdit;
     }
 
+    /** Sets the handler invoked when the delete button is pressed. */
     public void setOnDelete(Consumer<Task> onDelete) {
         this.onDelete = onDelete;
     }
 
+    /** Sets the handler invoked when the complete (check) button is pressed. */
     public void setOnComplete(Consumer<Task> onComplete) {
         this.onComplete = onComplete;
     }

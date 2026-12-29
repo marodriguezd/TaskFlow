@@ -26,10 +26,19 @@ public class AboutDialog {
 
     private final Stage stage;
 
+    /** Creates the dialog with default glass opacity and no opacity callback. */
     public AboutDialog(Stage owner, ThemeManager themeManager) {
         this(owner, themeManager, UserPreferences.DEFAULT_GLASS_OPACITY, null);
     }
 
+    /**
+     * Builds the About dialog: app info, the glass opacity slider and the license texts.
+     *
+     * @param owner owner window the modal stage is attached to
+     * @param themeManager theme manager applied to the dialog scene
+     * @param currentGlassOpacity initial glass opacity shown by the slider
+     * @param onOpacityChanged callback for slider opacity changes; may be {@code null}
+     */
     public AboutDialog(
             Stage owner,
             ThemeManager themeManager,
@@ -150,6 +159,7 @@ public class AboutDialog {
         }
     }
 
+    /** Shows the dialog centered over its owner and blocks until it is closed. */
     public void showAndWait() {
         Window owner = stage.getOwner();
         if (owner != null) {
