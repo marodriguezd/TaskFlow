@@ -50,6 +50,7 @@ gauntlet only, and the code lives in layer modules — `util`, `domain`,
 | OS detection (`os.name`/`os.arch`) only in `service/PlatformService` and the `TaskFlowLauncher` entry point | `tools/check_guardrails.py` §B |
 | Stages are created only via `ui/dialog/DialogChrome` (shared stage/scene/ESC/drag) | `tools/check_guardrails.py` §C |
 | Logs never interpolate task names or full filesystem paths (a file's base name, via `File.getName()`/`Path.getFileName()`, is allowed; a task name's length is allowed) | `tools/check_guardrails.py` §D |
+| Every public method of a production interface carries Javadoc (the Junior standard's one mechanized rule, §8) | `tools/check_guardrails.py` §E |
 | Formatting (Google Java Format, AOSP) | `spotlessCheck` in the gauntlet; `spotlessApply` fixes |
 | No compiler warnings: `-Xlint:all -Werror` (exclusions: `-processing`, `-this-escape`) | `build.gradle.kts` (`tasks.withType<JavaCompile>`) |
 | Every path cited in `AGENTS.md`/`ABOUT.md` exists | `tools/check_manual_refs.py` (gauntlet step 2) |
@@ -94,6 +95,7 @@ python3 tools/check_manual_refs.py  # manual citations alone
 - **License is GPL-3.0-only** (`LICENSE`; jar manifest `Implementation-License` in `app/build.gradle.kts`). Do not relicense.
 - **Work focused**: no unrelated refactors, no drive-by reformatting, no new dependencies without need; keep generated output (`build/`, `.gradle/`, `dist/`, `out/`, `tools/__pycache__/`) out of commits; do not commit or push unless the user asks.
 - **Visual correctness** of themes and dialogs is human-checked; machines only prove the app starts and behaves.
+- **The Junior standard (§8)** beyond its one mechanized rule (interface Javadoc, §3): the rest of the bar — Javadoc across the whole public API, named sections and named methods, the told concurrency and exception policy, readable tests — is discipline only; a reviewer holds it, no machine pretends to.
 
 ## 7. The project's skill set
 
@@ -125,3 +127,32 @@ The set is updated by re-vendoring from upstream and bumping the pin in
 `skills/PROVENANCE.md`; never edit a vendored skill in place. Local
 adaptations belong in this AGENTS.md or in a project-owned skill under
 a different name.
+
+## 8. The Junior standard
+
+TaskFlow is code its owner — a junior Java developer — can read, explain and
+defend line by line. This is the bar the Junior passes (J1–J5, 2026-12-29)
+left in the code, and the standard every later change is held to:
+
+- **The public API is documented whole.** Every public type and member
+  carries Javadoc that states what it does and why, not just what its name
+  already says. For production interfaces the rule is mechanized
+  (`tools/check_guardrails.py` §E, listed in §3); for the rest of the public
+  API it is discipline only (§6).
+- **Constructors and long methods read as an index**: named private sections,
+  in construction order, one task each — a reader follows the names and opens
+  a section's body only when its name is not enough.
+- **Lambdas follow the same rule**: a one-line handler is ordinary JavaFX
+  idiom and stays; a block lambda carrying real logic becomes a named method
+  instead.
+- **Concurrency and exceptions are told where they run**: the threading model
+  (what each lock protects, which thread touches what, where the
+  `Platform.runLater` hops happen) and the exception policy (what is thrown,
+  what is caught, and why) live in comments at the code that executes them,
+  not in a separate document that can drift.
+- **Tests read themselves** (the light bar): names state the case and the
+  expected outcome; a setup that is not obvious at a glance carries a short
+  scenario comment.
+
+Only the interface-Javadoc rule is mechanized; everything else in this
+section is discipline only (§6).

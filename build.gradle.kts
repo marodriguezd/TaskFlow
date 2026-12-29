@@ -122,7 +122,7 @@ subprojects {
 // ─────────────────────────────────────────────
 tasks.register<Exec>("verifyGuardrails") {
     group = "verification"
-    description = "Deterministic source guardrails: layering, OS confinement, dialog chrome, log privacy (tools/check_guardrails.py)."
+    description = "Deterministic source guardrails: layering, OS confinement, dialog chrome, log privacy, interface Javadoc (tools/check_guardrails.py)."
     val python = if (System.getProperty("os.name").lowercase().startsWith("windows")) "python" else "python3"
     commandLine(python, file("tools/check_guardrails.py").absolutePath)
     logGauntletPhase("guardrails")

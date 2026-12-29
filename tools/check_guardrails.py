@@ -19,6 +19,13 @@ Sections:
      (getDataDirectory, getPath(), toAbsolutePath()) are violations. Logger
      calls are extracted as full argument spans (parenthesis matching over the
      source with string/char literals blanked).
+  E. Interface Javadoc — every public method declared in a production
+     interface carries a Javadoc comment (the mechanized rule of the Junior
+     standard, AGENTS.md §8). Interface members are implicitly public unless
+     declared `private`; constants and nested types are out of scope. The
+     source is scanned once with literals and comments blanked (offsets and
+     newlines preserved), so braces inside Javadoc ({@code ...}) or strings
+     cannot disturb the member splitting.
 
 Exit code 0 = all guardrails hold, 1 = at least one violation (listed on stdout).
 Standard library only; safe to run from any working directory.
@@ -114,6 +121,169 @@ def check_log_privacy(text):
 OS_ALLOWED = {"service/PlatformService.java", "TaskFlowLauncher.java"}
 STAGE_ALLOWED = {"ui/dialog/DialogChrome.java"}
 
+INTERFACE_DECL_RE = re.compile(r"\binterface\s+(\w+)")
+TYPE_DECL_RE = re.compile(r"\b(?:interface|class|enum|record)\s+\w+")
+ANNOTATION_RE = re.compile(r"@[\w.]+")
+
+
+def scan_source(text):
+    """One pass over the source returning (structural, javadoc_spans).
+
+    structural is the source with string/char/text-block literals and all
+    comments blanked to spaces (newlines and offsets preserved), so brace and
+    parenthesis matching over it cannot be disturbed by literal or comment
+    content. javadoc_spans lists the (start, end) offsets of the Javadoc
+    comments in the original text."""
+    out = list(text)
+    javadoc_spans = []
+    i, n = 0, len(text)
+
+    def blank(start, end):
+        for k in range(start, end):
+            if out[k] != "\n":
+                out[k] = " "
+
+    while i < n:
+        c = text[i]
+        if c == "/" and text.startswith("//", i):
+            j = text.find("\n", i)
+            end = n if j == -1 else j
+            blank(i, end)
+            i = end
+        elif c == "/" and text.startswith("/*", i):
+            j = text.find("*/", i + 2)
+            end = n if j == -1 else j + 2
+            if text.startswith("/**", i) and not text.startswith("/**/", i):
+                javadoc_spans.append((i, end))
+            blank(i, end)
+            i = end
+        elif c == '"' and text.startswith('"""', i):
+            j = i + 3
+            while j < n and not text.startswith('"""', j):
+                j += 2 if text[j] == "\\" else 1
+            end = min(n, j + 3)
+            blank(i, end)
+            i = end
+        elif c in "\"'":
+            j = i + 1
+            while j < n and text[j] != c and text[j] != "\n":
+                j += 2 if text[j] == "\\" else 1
+            end = min(n, j + 1)
+            blank(i, end)
+            i = end
+        else:
+            i += 1
+    return "".join(out), javadoc_spans
+
+
+def matching_brace(structural, open_idx):
+    depth = 0
+    for i in range(open_idx, len(structural)):
+        if structural[i] == "{":
+            depth += 1
+        elif structural[i] == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+    return len(structural) - 1
+
+
+def strip_annotations(head):
+    """Blank annotations (with any argument list) in a member head to spaces,
+    preserving offsets and newlines, so the first '(' left is the method's own
+    parameter list and positions still match the original head."""
+    out = list(head)
+    i = 0
+    while i < len(head):
+        m = ANNOTATION_RE.match(head, i) if head[i] == "@" else None
+        if m is None:
+            i += 1
+            continue
+        end = m.end()
+        j = end
+        while j < len(head) and head[j] in " \t\r\n":
+            j += 1
+        if j < len(head) and head[j] == "(":
+            depth = 0
+            while j < len(head):
+                if head[j] == "(":
+                    depth += 1
+                elif head[j] == ")":
+                    depth -= 1
+                    if depth == 0:
+                        break
+                j += 1
+            end = j + 1
+        for k in range(i, end):
+            if out[k] != "\n":
+                out[k] = " "
+        i = end
+    return "".join(out)
+
+
+def interface_members(structural, body_open, body_close):
+    """Yield (start, sig_end) for each member declared directly in an
+    interface body: sig_end is just past the terminating ';', or at the '{'
+    that opens the member's block (a method body or a nested type). A '{'
+    that opens neither (an annotation array value, a constant's array
+    initializer) belongs to the member still being read and is skipped."""
+    i = body_open + 1
+    start = i
+    while i < body_close:
+        c = structural[i]
+        if c == ";":
+            yield start, i + 1
+            i += 1
+            start = i
+        elif c == "{":
+            close = matching_brace(structural, i)
+            head = strip_annotations(structural[start:i])
+            if TYPE_DECL_RE.search(head) or "(" in head:
+                yield start, i
+                i = close + 1
+                start = i
+            else:
+                i = close + 1
+        else:
+            i += 1
+
+
+def check_interface_javadoc(text):
+    """Section E: every public method of every interface in the file carries
+    Javadoc. Nested interfaces are found by the same declaration scan and
+    checked against their own body."""
+    structural, javadoc_spans = scan_source(text)
+    problems = []
+    for decl in INTERFACE_DECL_RE.finditer(structural):
+        iface = decl.group(1)
+        body_open = structural.find("{", decl.end())
+        if body_open == -1:
+            continue
+        body_close = matching_brace(structural, body_open)
+        for start, sig_end in interface_members(structural, body_open, body_close):
+            head = strip_annotations(structural[start:sig_end])
+            if TYPE_DECL_RE.search(head):
+                continue  # nested type: an interface is scanned on its own
+            paren = head.find("(")
+            if paren == -1 or "=" in head[:paren]:
+                continue  # a constant, not a method
+            if re.search(r"\bprivate\b", head):
+                continue  # private interface methods are not public API
+            name_match = re.search(r"(\w+)\s*$", head[:paren].rstrip())
+            if name_match is None:
+                continue
+            name = name_match.group(1)
+            documented = any(
+                start <= span_start and span_end <= start + paren
+                for span_start, span_end in javadoc_spans
+            )
+            if not documented:
+                lineno = text.count("\n", 0, start + name_match.start(1)) + 1
+                problems.append(
+                    f"interface {iface}: public method '{name}' (line {lineno}) has no Javadoc"
+                )
+    return problems
+
 
 def imports_of(text):
     return IMPORT_RE.findall(text)
@@ -173,6 +343,7 @@ def check_file(path, src_root):
     if NEW_STAGE_RE.search(text) and rel_posix not in STAGE_ALLOWED:
         problems.append("[dialog] creates a Stage outside DialogChrome")
     problems.extend(check_log_privacy(text))
+    problems.extend(f"[javadoc] {p}" for p in check_interface_javadoc(text))
     return [f"{rel_posix}: {p}" for p in problems]
 
 
