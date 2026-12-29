@@ -21,10 +21,22 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
     private static final Logger log = LoggerFactory.getLogger(SqliteTaskRepository.class);
     private final DatabaseManager databaseManager;
 
+    /**
+     * Creates the repository on top of the given database manager.
+     *
+     * @param databaseManager source of database connections
+     */
     public SqliteTaskRepository(DatabaseManager databaseManager) {
         this.databaseManager = databaseManager;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The ordering lives in the SQL query: legacy rows may store the priority as a localized
+     * display name instead of the enum name, so the {@code CASE} maps both spellings of each
+     * priority to the same rank.
+     */
     @Override
     public List<Task> findAll() {
         String sql =
@@ -66,6 +78,7 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
         return list;
     }
 
+    /** {@inheritDoc} */
     @Override
     public Optional<Task> findById(long id) {
         String sql =
@@ -96,6 +109,11 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
         return Optional.empty();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>An insert reads back the database-generated id and returns the task with that id set.
+     */
     @Override
     public Task save(Task task) {
         if (task.id() == null) {
@@ -169,6 +187,7 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
         }
     }
 
+    /** {@inheritDoc} */
     @Override
     public void deleteById(long id) {
         String sql = "DELETE FROM tasks WHERE id = ?";
@@ -185,6 +204,7 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
         }
     }
 
+    /** {@inheritDoc} */
     @Override
     public void updateRemainingSeconds(long id, int remainingSeconds) {
         String sql = "UPDATE tasks SET remaining_seconds = ?, updated_at = ? WHERE id = ?";
@@ -206,6 +226,7 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
         }
     }
 
+    /** {@inheritDoc} */
     @Override
     public int count() {
         String sql = "SELECT COUNT(*) FROM tasks";
@@ -222,6 +243,12 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
         throw new PersistenceException("Could not count tasks: count query returned no row");
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Runs on a single transaction connection, so the delete and the history insert commit or
+     * roll back together.
+     */
     @Override
     public void archiveAndDelete(Task task, HistoryItem historyItem) {
         databaseManager.inTransaction(conn -> {
@@ -244,6 +271,13 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The {@code remaining_seconds > 0} condition in the update is what makes the operation
+     * idempotent: only the first completion to arrive actually marks the task and writes the
+     * history entry.
+     */
     @Override
     public void archiveCompletion(Task task, HistoryItem historyItem) {
         databaseManager.inTransaction(conn -> {
@@ -271,6 +305,12 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
         });
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The restored row keeps the history entry's name, priority, and durations; the database
+     * assigns it a fresh id.
+     */
     @Override
     public Task restore(HistoryItem historyItem) {
         return databaseManager.inTransaction(conn -> {
@@ -333,6 +373,7 @@ public class SqliteTaskRepository implements TaskRepository, TaskLifecycleReposi
         }
     }
 
+    /** {@inheritDoc} */
     @Override
     public void clearAll() {
         try (Connection conn = databaseManager.getConnection();

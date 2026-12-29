@@ -68,10 +68,26 @@ public class DatabaseManager implements AutoCloseable {
     /** Set only by {@link #openWithRecovery(Path)} when a corrupt database was quarantined. */
     private Path quarantinedDatabaseFile;
 
+    /**
+     * Opens the database stored in the given file, creating it first if needed. Before anything
+     * else, a pre-migration backup is taken when the stored schema is older than the current one
+     * (see the class documentation), and the schema is created or migrated to the current version.
+     *
+     * @param dbPath path of the SQLite database file
+     * @throws PersistenceException if the database cannot be opened or initialized
+     */
     public DatabaseManager(Path dbPath) {
         this("jdbc:sqlite:" + dbPath.toAbsolutePath(), dbPath.toAbsolutePath());
     }
 
+    /**
+     * Opens the database identified by a JDBC URL, with the same backup and schema initialization
+     * as {@link #DatabaseManager(Path)}. A {@code :memory:} URL gives a private in-memory database,
+     * unique to this manager instance.
+     *
+     * @param url a {@code jdbc:sqlite:} URL
+     * @throws PersistenceException if the database cannot be opened or initialized
+     */
     public DatabaseManager(String url) {
         this(url, databaseFileForUrl(url));
     }
@@ -113,6 +129,13 @@ public class DatabaseManager implements AutoCloseable {
         initializeSchema();
     }
 
+    /**
+     * Creates a manager on a fresh in-memory database, with the current schema ready to use. The
+     * database lives only as long as the manager and is unique to it, which makes it the standard
+     * choice for tests.
+     *
+     * @return a manager backed by an empty in-memory database
+     */
     public static DatabaseManager inMemory() {
         return new DatabaseManager("jdbc:sqlite::memory:");
     }
@@ -386,6 +409,14 @@ public class DatabaseManager implements AutoCloseable {
         return DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").format(LocalDateTime.now());
     }
 
+    /**
+     * Opens a new connection to the database, with the standard pragmas already applied (foreign
+     * keys on, busy timeout, synchronous mode for file databases). The caller owns the connection
+     * and must close it, ideally with try-with-resources.
+     *
+     * @return a new, ready-to-use connection
+     * @throws SQLException if this manager is already closed or the connection cannot be opened
+     */
     public Connection getConnection() throws SQLException {
         if (closed.get()) {
             throw new SQLException("DatabaseManager is closed");
@@ -395,6 +426,18 @@ public class DatabaseManager implements AutoCloseable {
         return conn;
     }
 
+    /**
+     * Runs a unit of work inside a database transaction on a fresh connection: the work commits
+     * when it returns normally, and any failure rolls everything back, so a multi-statement
+     * operation either happens completely or not at all. A {@link PersistenceException} thrown by
+     * the work is rethrown as-is; any other failure is wrapped in one.
+     *
+     * @param work the statements to run; it receives the transaction's connection and must not
+     *     commit, roll back, or close it
+     * @param <T> the type of the value the work produces
+     * @return the value returned by the work
+     * @throws PersistenceException if the transaction cannot be opened or the work fails
+     */
     public <T> T inTransaction(TransactionWork<T> work) {
         try (Connection conn = getConnection()) {
             return inTransaction(conn, work);
@@ -428,8 +471,17 @@ public class DatabaseManager implements AutoCloseable {
         }
     }
 
+    /** A unit of work to run inside a transaction; see {@link #inTransaction(TransactionWork)}. */
     @FunctionalInterface
     public interface TransactionWork<T> {
+
+        /**
+         * Runs the work's statements on the transaction's connection.
+         *
+         * @param connection the transaction's connection; do not commit, roll back, or close it
+         * @return the value the transaction should produce
+         * @throws SQLException if any statement fails
+         */
         T execute(Connection connection) throws SQLException;
     }
 
@@ -623,10 +675,20 @@ public class DatabaseManager implements AutoCloseable {
         }
     }
 
+    /**
+     * Tells whether this manager has been closed.
+     *
+     * @return {@code true} once {@link #close()} has run; a closed manager hands out no new
+     *     connections
+     */
     public boolean isClosed() {
         return closed.get();
     }
 
+    /**
+     * Closes the keep-alive connection that anchors this manager. Safe to call more than once: only
+     * the first call does anything. After closing, {@link #getConnection()} fails.
+     */
     @Override
     public void close() {
         if (closed.compareAndSet(false, true)) {
