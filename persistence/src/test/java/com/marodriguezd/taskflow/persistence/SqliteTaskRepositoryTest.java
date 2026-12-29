@@ -35,7 +35,7 @@ class SqliteTaskRepositoryTest {
 
     @Test
     @DisplayName("Saves new task, assigns auto-increment ID and retrieves by ID")
-    void testSaveAndFindById() {
+    void saveAssignsIdAndFindsById() {
         Task task = Task.create("Implement feature", Priority.HIGH, 1500);
         Task saved = repository.save(task);
 
@@ -50,7 +50,7 @@ class SqliteTaskRepositoryTest {
 
     @Test
     @DisplayName("Orders tasks by Priority (High -> Medium -> Low)")
-    void testFindAllOrdersByPriority() {
+    void findAllOrdersHighMediumLow() {
         repository.save(Task.create("Low task", Priority.LOW, 600));
         repository.save(Task.create("High task", Priority.HIGH, 1200));
         repository.save(Task.create("Medium task", Priority.MEDIUM, 900));
@@ -64,7 +64,7 @@ class SqliteTaskRepositoryTest {
 
     @Test
     @DisplayName("Updates remaining seconds cleanly")
-    void testUpdateRemainingSeconds() {
+    void updateRemainingSecondsPersistsNewValue() {
         Task saved = repository.save(Task.create("Timer task", Priority.MEDIUM, 1000));
         repository.updateRemainingSeconds(saved.id(), 450);
 
@@ -75,7 +75,7 @@ class SqliteTaskRepositoryTest {
 
     @Test
     @DisplayName("Deletes task by ID")
-    void testDeleteById() {
+    void deleteByIdRemovesTheTask() {
         Task task = repository.save(Task.create("To delete", Priority.LOW, 600));
         assertThat(repository.count()).isEqualTo(1);
 
@@ -86,7 +86,7 @@ class SqliteTaskRepositoryTest {
 
     @Test
     @DisplayName("Clears all active tasks")
-    void testClearAll() {
+    void clearAllRemovesEveryTask() {
         repository.save(Task.create("T1", Priority.HIGH, 600));
         repository.save(Task.create("T2", Priority.LOW, 600));
         assertThat(repository.count()).isEqualTo(2);
@@ -151,6 +151,8 @@ class SqliteTaskRepositoryTest {
     @DisplayName("A corrupt task row is skipped instead of breaking the whole list")
     void corruptRowDoesNotBreakListing() throws Exception {
         Task healthy = repository.save(Task.create("Healthy", Priority.HIGH, 600));
+        // A second row is written directly with unparseable timestamps: the repository cannot
+        // map it, so it must skip that row instead of failing the whole listing.
         long corruptId;
         try (var connection = databaseManager.getConnection();
                 var statement = connection.createStatement()) {
@@ -184,6 +186,8 @@ class SqliteTaskRepositoryTest {
                                 HistoryEventType.DELETED,
                                 false,
                                 Instant.now()));
+        // Rig: a trigger makes the history delete inside restore() fail; the just-inserted
+        // task must then be rolled back too (restore is a move, not a copy).
         try (var connection = databaseManager.getConnection();
                 var statement = connection.createStatement()) {
             statement.execute(

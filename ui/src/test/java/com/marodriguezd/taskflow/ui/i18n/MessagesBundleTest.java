@@ -78,7 +78,7 @@ class MessagesBundleTest {
 
     @Test
     @DisplayName("English base bundle contains exactly the canonical key set")
-    void testCanonicalKeyInventory() {
+    void englishBaseContainsExactlyTheCanonicalKeys() {
         ResourceBundle base =
                 ResourceBundle.getBundle("i18n.messages", Locale.ENGLISH, noFallbackControl());
         Enumeration<String> keys = base.getKeys();
@@ -91,7 +91,7 @@ class MessagesBundleTest {
 
     @Test
     @DisplayName("Every supported language resolves a bundle containing all canonical keys")
-    void testAllSupportedBundlesResolve() {
+    void everySupportedLanguageResolvesAllCanonicalKeys() {
         for (String tag : Languages.SUPPORTED) {
             ResourceBundle bundle =
                     ResourceBundle.getBundle(
@@ -110,7 +110,7 @@ class MessagesBundleTest {
 
     @Test
     @DisplayName("Every locale keeps the English placeholder set of each key intact")
-    void testPlaceholderParityAcrossLocales() {
+    void placeholderParityAcrossLocales() {
         ResourceBundle base =
                 ResourceBundle.getBundle("i18n.messages", Locale.ENGLISH, noFallbackControl());
         for (String tag : Languages.SUPPORTED) {
@@ -141,7 +141,7 @@ class MessagesBundleTest {
 
     @Test
     @DisplayName("Missing keys deterministically return the key itself, never null")
-    void testMissingKeyReturnsKeyItself() {
+    void missingKeyReturnsKeyItself() {
         assertThat(Messages.get("does.not.exist")).isEqualTo("does.not.exist");
         assertThat(Messages.get("")).isEmpty();
         assertThat(Messages.get("some.missing.key", 1)).isEqualTo("some.missing.key");
@@ -149,7 +149,7 @@ class MessagesBundleTest {
 
     @Test
     @DisplayName("Null key returns empty string without throwing NullPointerException")
-    void testNullKeyReturnsEmptyString() {
+    void nullKeyReturnsEmptyString() {
         assertThat(Messages.get(null)).isEmpty();
         assertThat(Messages.get(null, "arg1", 42)).isEmpty();
         assertThat(Messages.get((String) null, (Object[]) null)).isEmpty();
@@ -158,7 +158,7 @@ class MessagesBundleTest {
 
     @Test
     @DisplayName("English values match the 1.0.0 literals exactly (behavior preservation)")
-    void testEnglishValuesPreserved() {
+    void englishValuesMatchOriginalLiterals() {
         assertThat(Messages.get("footer.newTask")).isEqualTo("＋  New task");
         assertThat(Messages.get("empty.title")).isEqualTo("No tasks yet");
         assertThat(Messages.get("empty.hint")).isEqualTo("Press + New task to get started");
@@ -190,7 +190,7 @@ class MessagesBundleTest {
 
     @Test
     @DisplayName("Pluralization matches 1.0.0 badge behavior without locale grouping")
-    void testPluralization() {
+    void pluralizationMatchesBadgeBehavior() {
         assertThat(Messages.count("header.tasks", 1)).isEqualTo("1 task");
         assertThat(Messages.count("header.tasks", 0)).isEqualTo("0 tasks");
         assertThat(Messages.count("header.tasks", 2)).isEqualTo("2 tasks");
@@ -201,7 +201,7 @@ class MessagesBundleTest {
 
     @Test
     @DisplayName("Placeholders are substituted; arg-less strings are returned verbatim")
-    void testPlaceholderFormatting() {
+    void placeholdersAreSubstitutedVerbatimOtherwise() {
         assertThat(Messages.get("header.tasks.one", "7")).isEqualTo("7 task");
         assertThat(Messages.get("header.tasks.other", "7")).isEqualTo("7 tasks");
         // No args -> no MessageFormat pass (apostrophes safe)

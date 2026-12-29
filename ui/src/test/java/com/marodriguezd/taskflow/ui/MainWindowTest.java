@@ -42,7 +42,7 @@ class MainWindowTest {
     @DisplayName(
             "Dragging slider in AboutDialog does not persist per micro-event; persists once on"
                     + " close")
-    void testAboutDialogOpacityPersistenceDecoupled() throws Exception {
+    void aboutDialogOpacityPersistenceDecoupled() throws Exception {
         CompletableFuture<Void> future = new CompletableFuture<>();
         Platform.runLater(() -> {
             try {

@@ -28,7 +28,7 @@ class LanguagesTest {
 
     @Test
     @DisplayName("Exactly six supported languages: en, es, de, fr, it, zh-Hans")
-    void testExactlyFiveSupportedLanguages() {
+    void exactlySixSupportedLanguages() {
         assertThat(Languages.SUPPORTED)
                 .containsExactly("en", "es", "de", "fr", "it", "zh-Hans")
                 .hasSize(6);
@@ -36,7 +36,7 @@ class LanguagesTest {
 
     @Test
     @DisplayName("Portuguese is not supported (French is supported since 1.2)")
-    void testFrenchAndPortugueseExcluded() {
+    void portugueseIsNotSupported() {
         assertThat(Languages.SUPPORTED).doesNotContain("pt");
         assertThat(Languages.isSupported("fr")).isTrue();
         assertThat(Languages.isSupported("pt")).isFalse();
@@ -45,7 +45,7 @@ class LanguagesTest {
 
     @Test
     @DisplayName("Each supported language has a unique, non-blank native name")
-    void testNativeNames() {
+    void eachLanguageHasUniqueNonBlankNativeName() {
         Set<String> names = new HashSet<>();
         for (String tag : Languages.SUPPORTED) {
             String nativeName = Languages.nativeName(tag);
@@ -65,7 +65,7 @@ class LanguagesTest {
 
     @Test
     @DisplayName("isSupported accepts only the six canonical tags")
-    void testIsSupported() {
+    void isSupportedAcceptsOnlyCanonicalTags() {
         assertThat(Languages.isSupported("en")).isTrue();
         assertThat(Languages.isSupported("es")).isTrue();
         assertThat(Languages.isSupported("de")).isTrue();
@@ -82,7 +82,7 @@ class LanguagesTest {
 
     @Test
     @DisplayName("resolveStored keeps supported values, detects first run, falls back to English")
-    void testResolveStored() {
+    void resolveStoredKeepsSupportedDetectsFirstRunFallsBack() {
         assertThat(Languages.resolveStored("de")).isEqualTo("de");
         assertThat(Languages.resolveStored("fr")).isEqualTo("fr");
         assertThat(Languages.resolveStored("zh-Hans")).isEqualTo("zh-Hans");
@@ -101,7 +101,7 @@ class LanguagesTest {
 
     @Test
     @DisplayName("System detection maps supported OS locales and falls back to English otherwise")
-    void testSystemDefaultCode() {
+    void systemDetectionMapsSupportedLocalesElseEnglish() {
         Locale.setDefault(Locale.forLanguageTag("en-US"));
         assertThat(Languages.systemDefaultCode()).isEqualTo("en");
         Locale.setDefault(Locale.forLanguageTag("es-MX"));
@@ -134,7 +134,7 @@ class LanguagesTest {
 
     @Test
     @DisplayName("localeOf maps tags to Java locales used for bundle lookup")
-    void testLocaleOf() {
+    void localeOfMapsTagsToLocales() {
         assertThat(Languages.localeOf("en")).isEqualTo(Locale.ENGLISH);
         assertThat(Languages.localeOf("de").getLanguage()).isEqualTo("de");
         assertThat(Languages.localeOf("zh-Hans").getScript()).isEqualTo("Hans");

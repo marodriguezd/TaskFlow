@@ -95,6 +95,8 @@ class DatabaseManagerTest {
     @Test
     @DisplayName("Schema v1 upgrades to v2 additively and preserves every row and setting")
     void upgradesV1DatabaseWithoutDataLoss() throws Exception {
+        // Scenario: a genuine v1 file database holding one task, one history row and nine
+        // preference keys (seeded by createVersionOneDatabase below) is upgraded in place.
         Path databaseFile = tempDir.resolve("v1.db");
         String url = "jdbc:sqlite:" + databaseFile.toAbsolutePath();
         createVersionOneDatabase(url);
@@ -295,6 +297,8 @@ class DatabaseManagerTest {
     void transactionRollsBack() throws Exception {
         DatabaseManager manager = DatabaseManager.inMemory();
         try {
+            // The first insert succeeds; the second targets a missing table, so the whole
+            // transaction must roll back and even the first insert must disappear.
             assertThatThrownBy(() ->
                             manager.inTransaction(connection -> {
                                 try (Statement statement = connection.createStatement()) {

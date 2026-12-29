@@ -10,7 +10,7 @@ class TaskTest {
 
     @Test
     @DisplayName("Task factory creates valid task with full remaining time")
-    void testCreateTask() {
+    void createMakesTaskWithFullRemainingTime() {
         Task task = Task.create("Write documentation", Priority.HIGH, 1500);
 
         assertThat(task.id()).isNull();
@@ -25,7 +25,7 @@ class TaskTest {
 
     @Test
     @DisplayName("Task validates non-blank name and positive seconds")
-    void testTaskValidation() {
+    void createRejectsBlankNameAndNonPositiveSeconds() {
         assertThatThrownBy(() -> Task.create("", Priority.HIGH, 1500))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("blank");
@@ -43,7 +43,7 @@ class TaskTest {
 
     @Test
     @DisplayName("Task clamps remaining seconds within 0 and totalSeconds")
-    void testRemainingSecondsClamping() {
+    void remainingSecondsClampWithinTotal() {
         Task task = Task.create("Clamped", Priority.LOW, 600);
         Task overMax = task.withRemainingSeconds(9999);
         assertThat(overMax.remainingSeconds()).isEqualTo(600);
@@ -55,7 +55,7 @@ class TaskTest {
 
     @Test
     @DisplayName("withDetails updates metadata")
-    void testWithDetails() {
+    void withDetailsUpdatesMetadata() {
         Task original = Task.create("Old", Priority.LOW, 600).withRemainingSeconds(300);
         Task modified = original.withDetails("New name", Priority.HIGH, 1200, 600);
 

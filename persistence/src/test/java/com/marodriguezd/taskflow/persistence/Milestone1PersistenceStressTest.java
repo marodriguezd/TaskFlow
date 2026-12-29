@@ -146,6 +146,9 @@ class Milestone1PersistenceStressTest {
         @Test
         @DisplayName("Concurrent transactions during asynchronous close fail or succeed cleanly")
         void concurrentTransactionsDuringAsynchronousClose() throws Exception {
+            // Scenario: 20 workers loop transactions while one more thread closes the manager
+            // mid-flight; every attempt must either commit or fail with a PersistenceException
+            // caused by the close — never hang, and the two counters must add up to all attempts.
             DatabaseManager manager = new DatabaseManager(tempDir.resolve("async-close.db"));
             int workerCount = 20;
             ExecutorService pool = Executors.newFixedThreadPool(workerCount + 1);

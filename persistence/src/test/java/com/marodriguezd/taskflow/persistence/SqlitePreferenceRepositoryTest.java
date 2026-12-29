@@ -30,7 +30,7 @@ class SqlitePreferenceRepositoryTest {
 
     @Test
     @DisplayName("Saves and loads user preferences")
-    void testSaveAndLoadPreferences() {
+    void preferencesRoundTripThroughSaveAndLoad() {
         UserPreferences initial = repository.loadPreferences(false);
         assertThat(initial.theme()).isEqualTo(ThemeMode.DARK);
         assertThat(initial.alwaysOnTop()).isFalse();
@@ -46,7 +46,7 @@ class SqlitePreferenceRepositoryTest {
 
     @Test
     @DisplayName("Language preference persists; unset means blank (first run)")
-    void testSaveAndLoadLanguage() {
+    void languagePersistsAndUnsetMeansBlank() {
         // Fresh database: language was never chosen -> blank, not "en"
         UserPreferences initial = repository.loadPreferences(false);
         assertThat(initial.language()).isEmpty();
@@ -63,7 +63,7 @@ class SqlitePreferenceRepositoryTest {
 
     @Test
     @DisplayName("Glass opacity preference persists and clamps within valid range")
-    void testSaveAndLoadGlassOpacity() {
+    void glassOpacityPersistsAndClampsToRange() {
         UserPreferences initial = repository.loadPreferences(false);
         assertThat(initial.glassOpacity()).isEqualTo(0.80);
 
@@ -80,6 +80,7 @@ class SqlitePreferenceRepositoryTest {
     @Test
     @DisplayName("Database read failures are not returned as default preferences")
     void propagatesPreferenceReadFailure() throws Exception {
+        // Scenario: the preferences table is dropped, so the read cannot succeed at all.
         try (var connection = databaseManager.getConnection();
                 var statement = connection.createStatement()) {
             statement.execute("DROP TABLE preferences");
@@ -93,6 +94,8 @@ class SqlitePreferenceRepositoryTest {
     @Test
     @DisplayName("Geometry values are written atomically")
     void geometrySaveRollsBackOnFailure() throws Exception {
+        // Rig: a trigger aborts the geo_y insert; geo_x is written first in the same batch,
+        // so an empty load afterwards proves the batch rolled back atomically.
         try (var connection = databaseManager.getConnection();
                 var statement = connection.createStatement()) {
             statement.execute(
@@ -108,7 +111,7 @@ class SqlitePreferenceRepositoryTest {
 
     @Test
     @DisplayName("Null language normalizes to blank in the domain record")
-    void testNullLanguageNormalized() {
+    void nullLanguageNormalizesToBlank() {
         UserPreferences prefs = new UserPreferences(ThemeMode.DARK, false, true, null);
         assertThat(prefs.language()).isEmpty();
         assertThat(UserPreferences.defaults(false).language()).isEmpty();
@@ -116,7 +119,7 @@ class SqlitePreferenceRepositoryTest {
 
     @Test
     @DisplayName("Saves and loads window geometry")
-    void testSaveAndLoadGeometry() {
+    void geometryRoundTripsThroughSaveAndLoad() {
         assertThat(repository.loadGeometry()).isEmpty();
 
         WindowGeometry geometry = new WindowGeometry(150.0, 250.0, 360.0, 600.0);

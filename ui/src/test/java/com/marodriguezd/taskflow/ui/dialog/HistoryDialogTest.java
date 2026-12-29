@@ -56,7 +56,7 @@ class HistoryDialogTest {
 
     @Test
     @DisplayName("Timer completion maps to 'Completed by timer' (English rendering preserved)")
-    void testTimerCompletionMode() {
+    void timerCompletionMapsToTimerMode() {
         HistoryItem timer = item(HistoryEventType.COMPLETED, false);
         String key = HistoryDialog.modeKey(timer);
         assertThat(key).isEqualTo("history.mode.timer");
@@ -65,7 +65,7 @@ class HistoryDialogTest {
 
     @Test
     @DisplayName("Manual completion maps to 'Completed manually' (English rendering preserved)")
-    void testManualCompletionMode() {
+    void manualCompletionMapsToManualMode() {
         HistoryItem manual = item(HistoryEventType.COMPLETED, true);
         String key = HistoryDialog.modeKey(manual);
         assertThat(key).isEqualTo("history.mode.manual");
@@ -74,7 +74,7 @@ class HistoryDialogTest {
 
     @Test
     @DisplayName("Deletion maps to 'Deleted' regardless of completedManually")
-    void testDeletedMode() {
+    void deletionMapsToDeletedMode() {
         HistoryItem deleted = item(HistoryEventType.DELETED, false);
         String key = HistoryDialog.modeKey(deleted);
         assertThat(key).isEqualTo("history.mode.deleted");
@@ -111,7 +111,7 @@ class HistoryDialogTest {
 
     @Test
     @DisplayName("Constructor does not block on the history read; rows appear when the load lands")
-    void testHistoryLoadsAsynchronously() throws Exception {
+    void historyLoadsAsynchronously() throws Exception {
         Assumptions.assumeTrue(
                 JavaFxTestSupport.isAvailable(),
                 "JavaFX display not available in this environment");
@@ -123,6 +123,8 @@ class HistoryDialogTest {
         TimerService timerService = new TimerService();
         SoundService soundService = new SoundService(platformService);
 
+        // Rig: a TaskService whose getHistory() parks on a latch, so the test decides
+        // exactly when the background load lands.
         CountDownLatch loadStarted = new CountDownLatch(1);
         CountDownLatch releaseLoad = new CountDownLatch(1);
         HistoryItem historyItem = item(HistoryEventType.COMPLETED, true);
@@ -181,7 +183,7 @@ class HistoryDialogTest {
 
     @Test
     @DisplayName("Empty history shows the empty-state label once the background load lands")
-    void testEmptyHistoryShowsEmptyLabelAsynchronously() throws Exception {
+    void emptyHistoryShowsEmptyLabelAsynchronously() throws Exception {
         Assumptions.assumeTrue(
                 JavaFxTestSupport.isAvailable(),
                 "JavaFX display not available in this environment");

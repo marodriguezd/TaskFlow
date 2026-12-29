@@ -184,6 +184,8 @@ class EmpiricalStressM1Test {
         @Test
         @DisplayName("Trigger abort on any batch item rolls back entire geometry write on fresh DB")
         void batchInsertRollbackOnTriggerAbort() throws Exception {
+            // One run per geometry key: whichever key's insert the trigger aborts, the whole
+            // four-key batch write must roll back and leave zero geometry rows behind.
             String[] targetKeys = {"geo_x", "geo_y", "geo_width", "geo_height"};
 
             for (String failKey : targetKeys) {
@@ -234,6 +236,8 @@ class EmpiricalStressM1Test {
                 "Trigger abort on UPDATE rolls back to exact pre-existing values without partial"
                         + " overwrite")
         void batchUpdateRollbackPreservesExistingGeometry() throws Exception {
+            // One run per geometry key: a trigger abort mid-update must leave all four
+            // pre-existing values exactly as they were, with no partial overwrite.
             String[] targetKeys = {"geo_x", "geo_y", "geo_width", "geo_height"};
 
             for (String failKey : targetKeys) {

@@ -11,7 +11,7 @@ class HistoryItemTest {
 
     @Test
     @DisplayName("Creates HistoryItem from active task correctly")
-    void testFromTask() {
+    void fromTaskCopiesActiveTask() {
         Task task = Task.create("Refactor modules", Priority.HIGH, 1800).withRemainingSeconds(0);
         HistoryItem item = HistoryItem.fromTask(task, HistoryEventType.COMPLETED, false);
 
@@ -26,7 +26,7 @@ class HistoryItemTest {
 
     @Test
     @DisplayName("toRestoredTask restores task with original or full time")
-    void testToRestoredTask() {
+    void toRestoredTaskRestoresOriginalOrFullTime() {
         HistoryItem item =
                 new HistoryItem(
                         1L,
@@ -61,7 +61,7 @@ class HistoryItemTest {
 
     @Test
     @DisplayName("Durations below one minute are kept exactly, not silently raised to 60 seconds")
-    void testShortDurationsAreKeptExactly() {
+    void shortDurationsAreKeptExactly() {
         // Deliberate behavior change (data-robustness block): the record used to clamp any
         // totalSeconds below 60 up to 60, silently rewriting recorded history on every read.
         HistoryItem item =
@@ -92,7 +92,7 @@ class HistoryItemTest {
 
     @Test
     @DisplayName("Non-positive durations are rejected instead of clamped")
-    void testNonPositiveDurationsAreRejected() {
+    void nonPositiveDurationsAreRejected() {
         assertThatThrownBy(() ->
                         new HistoryItem(
                                 null,

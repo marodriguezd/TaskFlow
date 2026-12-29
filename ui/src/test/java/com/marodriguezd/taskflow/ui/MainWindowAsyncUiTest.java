@@ -147,7 +147,7 @@ class MainWindowAsyncUiTest {
 
     @Test
     @DisplayName("Initial render paints the tasks loaded in the background")
-    void testRendersTasksLoadedInBackground() throws Exception {
+    void rendersTasksLoadedInBackground() throws Exception {
         Fixture fixture = createWindow("Alpha", "Beta");
         try {
             boolean rendered =
@@ -169,7 +169,7 @@ class MainWindowAsyncUiTest {
 
     @Test
     @DisplayName("Deleting from a card persists the delete before the repaint drops the card")
-    void testDeleteFromCardRemovesTaskAndRepaints() throws Exception {
+    void deleteFromCardRemovesTaskAndRepaints() throws Exception {
         Fixture fixture = createWindow("Alpha");
         try {
             assertThat(
@@ -194,7 +194,7 @@ class MainWindowAsyncUiTest {
 
     @Test
     @DisplayName("Completing from a card moves the task to history and repaints without it")
-    void testCompleteFromCardMovesTaskToHistory() throws Exception {
+    void completeFromCardMovesTaskToHistory() throws Exception {
         Fixture fixture = createWindow("Alpha");
         try {
             assertThat(

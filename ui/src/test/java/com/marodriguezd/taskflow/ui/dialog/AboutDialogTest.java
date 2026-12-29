@@ -34,7 +34,7 @@ class AboutDialogTest {
 
     @Test
     @DisplayName("Slider change invokes onOpacityChanged callback with normalized value")
-    void testSliderChangesOpacity() throws Exception {
+    void sliderChangeReportsNormalizedOpacity() throws Exception {
         AtomicReference<Double> reportedOpacity = new AtomicReference<>();
         CompletableFuture<Void> future = new CompletableFuture<>();
 
@@ -71,7 +71,7 @@ class AboutDialogTest {
 
     @Test
     @DisplayName("Dragging slider updates both percentage label and opacity callback")
-    void testSliderUpdatesPercentageLabelAndCallback() throws Exception {
+    void sliderDragUpdatesLabelAndCallback() throws Exception {
         AtomicReference<Double> currentAppliedOpacity = new AtomicReference<>(0.85);
         CompletableFuture<Void> future = new CompletableFuture<>();
 
@@ -111,7 +111,7 @@ class AboutDialogTest {
 
     @Test
     @DisplayName("Null onOpacityChanged consumer safely handles slider movements")
-    void testNullConsumerSafe() throws Exception {
+    void nullConsumerToleratesSliderMovements() throws Exception {
         CompletableFuture<Void> future = new CompletableFuture<>();
 
         Platform.runLater(() -> {
@@ -147,7 +147,7 @@ class AboutDialogTest {
 
     @Test
     @DisplayName("About dialog opens centered over its owner, 50 px below its top edge")
-    void testCenteredOverOwner() throws Exception {
+    void dialogOpensCenteredOverOwner() throws Exception {
         CompletableFuture<Void> future = new CompletableFuture<>();
 
         Platform.runLater(() -> {
@@ -193,7 +193,7 @@ class AboutDialogTest {
 
     @Test
     @DisplayName("About dialog is clamped to the screen when the owner hugs the far edges")
-    void testClampedToScreenBounds() throws Exception {
+    void dialogClampsToScreenBounds() throws Exception {
         CompletableFuture<Void> future = new CompletableFuture<>();
 
         Platform.runLater(() -> {
@@ -240,7 +240,7 @@ class AboutDialogTest {
 
     @Test
     @DisplayName("Escape key and close button trigger stage closure")
-    void testDismissalPaths() throws Exception {
+    void escapeAndCloseButtonDismissDialog() throws Exception {
         CompletableFuture<Void> future = new CompletableFuture<>();
 
         Platform.runLater(() -> {
