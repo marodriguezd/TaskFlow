@@ -44,40 +44,62 @@ public class AddTaskDialog {
     public AddTaskDialog(Stage owner, ThemeManager themeManager) {
         stage = DialogChrome.createStage(owner);
 
+        VBox card = buildCard();
+
+        titleLabel = buildTitleLabel();
+        nameField = buildNameField();
+
+        minutesSpinner = buildMinutesSpinner();
+        priorityCombo = buildPriorityCombo();
+        HBox optionsRow = buildOptionsRow(minutesSpinner, priorityCombo);
+
+        cancelButton = buildCancelButton();
+        confirmButton = buildConfirmButton();
+        HBox buttonRow = buildButtonRow(cancelButton, confirmButton);
+
+        card.getChildren().addAll(titleLabel, nameField, optionsRow, buttonRow);
+
+        Scene scene = DialogChrome.createScene(card, stage, themeManager, null);
+        installKeyboardShortcuts(scene);
+
+        DialogChrome.installDrag(card, stage);
+    }
+
+    private VBox buildCard() {
         VBox card = new VBox(12);
         card.getStyleClass().add("dialog-card");
         card.setPadding(new Insets(18, 18, 18, 18));
         // 300px floor kept from 1.0.0; content-driven beyond that so longer translations
         // (German/Italian labels) can never clip inside the dialog.
         card.setMinWidth(300.0);
+        return card;
+    }
 
-        titleLabel = new Label(Messages.get("dialog.add.title"));
-        titleLabel.getStyleClass().add("dialog-title");
+    private Label buildTitleLabel() {
+        Label label = new Label(Messages.get("dialog.add.title"));
+        label.getStyleClass().add("dialog-title");
+        return label;
+    }
 
-        nameField = new TextField();
-        nameField.setPromptText(Messages.get("dialog.name.prompt"));
+    private TextField buildNameField() {
+        TextField field = new TextField();
+        field.setPromptText(Messages.get("dialog.name.prompt"));
+        return field;
+    }
 
-        HBox optionsRow = new HBox(10);
-        optionsRow.setAlignment(Pos.CENTER_LEFT);
+    private Spinner<Integer> buildMinutesSpinner() {
+        Spinner<Integer> spinner = new Spinner<>();
+        spinner.setValueFactory(new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 999, 25));
+        spinner.setEditable(true);
+        spinner.setPrefWidth(120.0);
+        return spinner;
+    }
 
-        VBox timeCol = new VBox(4);
-        Label timeLabel = new Label(Messages.get("dialog.minutes"));
-        timeLabel.getStyleClass().add("dialog-label");
-        minutesSpinner = new Spinner<>();
-        minutesSpinner.setValueFactory(
-                new SpinnerValueFactory.IntegerSpinnerValueFactory(1, 999, 25));
-        minutesSpinner.setEditable(true);
-        minutesSpinner.setPrefWidth(120.0);
-        timeCol.getChildren().addAll(timeLabel, minutesSpinner);
-        HBox.setHgrow(timeCol, javafx.scene.layout.Priority.ALWAYS);
-
-        VBox priCol = new VBox(4);
-        Label priLabel = new Label(Messages.get("dialog.priority"));
-        priLabel.getStyleClass().add("dialog-label");
-        priorityCombo = new ComboBox<>();
-        priorityCombo.getItems().addAll(Priority.HIGH, Priority.MEDIUM, Priority.LOW);
-        priorityCombo.setValue(Priority.MEDIUM);
-        priorityCombo.setConverter(
+    private ComboBox<Priority> buildPriorityCombo() {
+        ComboBox<Priority> combo = new ComboBox<>();
+        combo.getItems().addAll(Priority.HIGH, Priority.MEDIUM, Priority.LOW);
+        combo.setValue(Priority.MEDIUM);
+        combo.setConverter(
                 new StringConverter<>() {
                     /** Returns the localized label shown for the priority. */
                     @Override
@@ -91,33 +113,56 @@ public class AddTaskDialog {
                         return PriorityLabels.parse(string);
                     }
                 });
-        priorityCombo.setPrefWidth(130.0);
-        priCol.getChildren().addAll(priLabel, priorityCombo);
+        combo.setPrefWidth(130.0);
+        return combo;
+    }
+
+    private HBox buildOptionsRow(Spinner<Integer> spinner, ComboBox<Priority> combo) {
+        HBox optionsRow = new HBox(10);
+        optionsRow.setAlignment(Pos.CENTER_LEFT);
+
+        VBox timeCol = new VBox(4);
+        Label timeLabel = new Label(Messages.get("dialog.minutes"));
+        timeLabel.getStyleClass().add("dialog-label");
+        timeCol.getChildren().addAll(timeLabel, spinner);
+        HBox.setHgrow(timeCol, javafx.scene.layout.Priority.ALWAYS);
+
+        VBox priCol = new VBox(4);
+        Label priLabel = new Label(Messages.get("dialog.priority"));
+        priLabel.getStyleClass().add("dialog-label");
+        priCol.getChildren().addAll(priLabel, combo);
         HBox.setHgrow(priCol, javafx.scene.layout.Priority.ALWAYS);
 
         optionsRow.getChildren().addAll(timeCol, priCol);
+        return optionsRow;
+    }
 
+    private Button buildCancelButton() {
+        Button button = new Button(Messages.get("dialog.cancel"));
+        button.getStyleClass().add("btn-secondary");
+        button.setOnAction(e -> stage.close());
+        HBox.setHgrow(button, javafx.scene.layout.Priority.ALWAYS);
+        button.setMaxWidth(Double.MAX_VALUE);
+        return button;
+    }
+
+    private Button buildConfirmButton() {
+        Button button = new Button(Messages.get("dialog.add"));
+        button.getStyleClass().addAll("btn-primary", "dialog-confirm-small");
+        button.setOnAction(e -> handleConfirm());
+        HBox.setHgrow(button, javafx.scene.layout.Priority.ALWAYS);
+        button.setMaxWidth(Double.MAX_VALUE);
+        return button;
+    }
+
+    private HBox buildButtonRow(Button cancelButton, Button confirmButton) {
         HBox buttonRow = new HBox(8);
         buttonRow.setAlignment(Pos.CENTER_RIGHT);
-
-        cancelButton = new Button(Messages.get("dialog.cancel"));
-        cancelButton.getStyleClass().add("btn-secondary");
-        cancelButton.setOnAction(e -> stage.close());
-        HBox.setHgrow(cancelButton, javafx.scene.layout.Priority.ALWAYS);
-        cancelButton.setMaxWidth(Double.MAX_VALUE);
-
-        confirmButton = new Button(Messages.get("dialog.add"));
-        confirmButton.getStyleClass().addAll("btn-primary", "dialog-confirm-small");
-        confirmButton.setOnAction(e -> handleConfirm());
-        HBox.setHgrow(confirmButton, javafx.scene.layout.Priority.ALWAYS);
-        confirmButton.setMaxWidth(Double.MAX_VALUE);
-
         buttonRow.getChildren().addAll(cancelButton, confirmButton);
+        return buttonRow;
+    }
 
-        card.getChildren().addAll(titleLabel, nameField, optionsRow, buttonRow);
-
-        Scene scene = DialogChrome.createScene(card, stage, themeManager, null);
-
+    private void installKeyboardShortcuts(Scene scene) {
         scene.setOnKeyPressed(event -> {
             if (event.getCode() == KeyCode.ENTER) {
                 handleConfirm();
@@ -125,8 +170,6 @@ public class AddTaskDialog {
                 stage.close();
             }
         });
-
-        DialogChrome.installDrag(card, stage);
     }
 
     protected void handleConfirm() {

@@ -41,6 +41,7 @@ import javafx.scene.control.Button;
 import javafx.scene.control.CheckMenuItem;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.ScrollPane;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
@@ -575,75 +576,25 @@ public class MainWindow {
     }
 
     private void setupFramelessEdgeResize(Scene scene, VBox root) {
-        int margin = UIConstants.RESIZE_MARGIN;
-
         scene.setOnMouseMoved(e -> {
             if (isResizing) return;
-            double x = e.getSceneX();
-            double y = e.getSceneY();
-            double w = scene.getWidth();
-            double h = scene.getHeight();
-
-            int mode = 0;
-            if (x <= margin) mode |= 1;
-            if (x >= w - margin) mode |= 2;
-            if (y <= margin) mode |= 4;
-            if (y >= h - margin) mode |= 8;
-
-            Cursor cursor =
-                    switch (mode) {
-                        case 1 | 4, 2 | 8 -> Cursor.NW_RESIZE;
-                        case 2 | 4, 1 | 8 -> Cursor.NE_RESIZE;
-                        case 1, 2 -> Cursor.H_RESIZE;
-                        case 4, 8 -> Cursor.V_RESIZE;
-                        default -> Cursor.DEFAULT;
-                    };
-            scene.setCursor(cursor);
+            int mode =
+                    resizeModeAt(e.getSceneX(), e.getSceneY(), scene.getWidth(), scene.getHeight());
+            scene.setCursor(cursorForResizeMode(mode));
         });
 
         scene.setOnMousePressed(e -> {
-            double x = e.getSceneX();
-            double y = e.getSceneY();
-            double w = scene.getWidth();
-            double h = scene.getHeight();
-
-            resizeMode = 0;
-            if (x <= margin) resizeMode |= 1;
-            if (x >= w - margin) resizeMode |= 2;
-            if (y <= margin) resizeMode |= 4;
-            if (y >= h - margin) resizeMode |= 8;
+            resizeMode =
+                    resizeModeAt(e.getSceneX(), e.getSceneY(), scene.getWidth(), scene.getHeight());
 
             if (resizeMode != 0) {
-                isResizing = true;
-                resizeStartScreenX = e.getScreenX();
-                resizeStartScreenY = e.getScreenY();
-                resizeStartWidth = stage.getWidth();
-                resizeStartHeight = stage.getHeight();
-                resizeStartX = stage.getX();
-                resizeStartY = stage.getY();
+                beginResize(e);
             }
         });
 
         scene.setOnMouseDragged(e -> {
             if (!isResizing || resizeMode == 0) return;
-            double dx = e.getScreenX() - resizeStartScreenX;
-            double dy = e.getScreenY() - resizeStartScreenY;
-
-            if ((resizeMode & 2) != 0) {
-                stage.setWidth(Math.max(UIConstants.PANEL_MIN_WIDTH, resizeStartWidth + dx));
-            } else if ((resizeMode & 1) != 0) {
-                double newW = Math.max(UIConstants.PANEL_MIN_WIDTH, resizeStartWidth - dx);
-                stage.setWidth(newW);
-                stage.setX(resizeStartX + (resizeStartWidth - newW));
-            }
-
-            if ((resizeMode & 8) != 0) {
-                stage.setHeight(Math.max(UIConstants.PANEL_MIN_HEIGHT, resizeStartHeight + dy));
-            } else if ((resizeMode & 4) != 0) {
-                double newH = Math.max(UIConstants.PANEL_MIN_HEIGHT, resizeStartHeight - dy);
-                stage.setHeight(newH);
-                stage.setY(resizeStartY + (resizeStartHeight - newH));
-            }
+            applyResize(e);
         });
 
         scene.setOnMouseReleased(e -> {
@@ -651,6 +602,64 @@ public class MainWindow {
             resizeMode = 0;
             saveGeometry();
         });
+    }
+
+    /** Bitmask of the window edges the point touches: 1=left, 2=right, 4=top, 8=bottom. */
+    private int resizeModeAt(double x, double y, double width, double height) {
+        int margin = UIConstants.RESIZE_MARGIN;
+        int mode = 0;
+        if (x <= margin) mode |= 1;
+        if (x >= width - margin) mode |= 2;
+        if (y <= margin) mode |= 4;
+        if (y >= height - margin) mode |= 8;
+        return mode;
+    }
+
+    private Cursor cursorForResizeMode(int mode) {
+        return switch (mode) {
+            case 1 | 4, 2 | 8 -> Cursor.NW_RESIZE;
+            case 2 | 4, 1 | 8 -> Cursor.NE_RESIZE;
+            case 1, 2 -> Cursor.H_RESIZE;
+            case 4, 8 -> Cursor.V_RESIZE;
+            default -> Cursor.DEFAULT;
+        };
+    }
+
+    private void beginResize(MouseEvent e) {
+        isResizing = true;
+        resizeStartScreenX = e.getScreenX();
+        resizeStartScreenY = e.getScreenY();
+        resizeStartWidth = stage.getWidth();
+        resizeStartHeight = stage.getHeight();
+        resizeStartX = stage.getX();
+        resizeStartY = stage.getY();
+    }
+
+    private void applyResize(MouseEvent e) {
+        double dx = e.getScreenX() - resizeStartScreenX;
+        double dy = e.getScreenY() - resizeStartScreenY;
+        applyHorizontalResize(dx);
+        applyVerticalResize(dy);
+    }
+
+    private void applyHorizontalResize(double dx) {
+        if ((resizeMode & 2) != 0) {
+            stage.setWidth(Math.max(UIConstants.PANEL_MIN_WIDTH, resizeStartWidth + dx));
+        } else if ((resizeMode & 1) != 0) {
+            double newW = Math.max(UIConstants.PANEL_MIN_WIDTH, resizeStartWidth - dx);
+            stage.setWidth(newW);
+            stage.setX(resizeStartX + (resizeStartWidth - newW));
+        }
+    }
+
+    private void applyVerticalResize(double dy) {
+        if ((resizeMode & 8) != 0) {
+            stage.setHeight(Math.max(UIConstants.PANEL_MIN_HEIGHT, resizeStartHeight + dy));
+        } else if ((resizeMode & 4) != 0) {
+            double newH = Math.max(UIConstants.PANEL_MIN_HEIGHT, resizeStartHeight - dy);
+            stage.setHeight(newH);
+            stage.setY(resizeStartY + (resizeStartHeight - newH));
+        }
     }
 
     /**
