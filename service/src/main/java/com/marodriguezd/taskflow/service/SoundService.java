@@ -31,6 +31,12 @@ public class SoundService {
     private boolean probedSoundPlayable = true;
     private volatile boolean soundEnabled = true;
 
+    /**
+     * Creates the service for the sound file of the given platform service, copying the bundled
+     * default sound there if the user has none yet.
+     *
+     * @param platformService provides the user sound path
+     */
     public SoundService(PlatformService platformService) {
         this(platformService, null, true);
     }
@@ -83,6 +89,11 @@ public class SoundService {
         }
     }
 
+    /**
+     * Switches the completion sound on or off at runtime (the header sound toggle).
+     *
+     * @param enabled {@code true} to play the sound when a timer completes
+     */
     public void setSoundEnabled(boolean enabled) {
         soundEnabled = enabled;
     }

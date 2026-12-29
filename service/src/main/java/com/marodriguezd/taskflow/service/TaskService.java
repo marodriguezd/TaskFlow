@@ -25,6 +25,14 @@ public class TaskService {
     private final SoundService soundService;
     private final ExecutorService timerPersistenceExecutor;
 
+    /**
+     * Creates the service with a background thread of its own for timer persistence.
+     *
+     * @param taskRepository repository for the active tasks
+     * @param historyRepository repository for the archived history
+     * @param timerService countdown service whose completions and ticks this service persists
+     * @param soundService sound played when a timer completes
+     */
     public TaskService(
             TaskRepository taskRepository,
             HistoryRepository historyRepository,
@@ -67,10 +75,24 @@ public class TaskService {
         soundService.setSoundEnabled(enabled);
     }
 
+    /**
+     * Returns every active task, in the order the repository provides them.
+     *
+     * @return all active tasks; never {@code null}
+     */
     public List<Task> getAllTasks() {
         return taskRepository.findAll();
     }
 
+    /**
+     * Validates the input, creates a task and stores it.
+     *
+     * @param name task name; leading and trailing spaces are trimmed
+     * @param priority priority to assign; {@code null} means {@link Priority#MEDIUM}
+     * @param minutes duration in minutes, between 1 and 999
+     * @return the stored task, with its generated id
+     * @throws ValidationException if the name is blank or the duration is out of range
+     */
     public Task createTask(String name, Priority priority, int minutes) {
         validateName(name);
         validateMinutes(minutes);
@@ -88,6 +110,21 @@ public class TaskService {
         return saved;
     }
 
+    /**
+     * Replaces a task's name, priority and duration.
+     *
+     * <p>If the task's timer is running it is stopped first, and any pending timer write is
+     * flushed, so the edit starts from a stable state. The remaining time is scaled so the task
+     * keeps the same fraction of progress; a task that already reached 00:00 restarts with the full
+     * new duration.
+     *
+     * @param id id of the task to update
+     * @param newName new name; leading and trailing spaces are trimmed
+     * @param newPriority new priority; {@code null} keeps the current one
+     * @param newMinutes new duration in minutes, between 1 and 999
+     * @return the updated task as stored
+     * @throws ValidationException if the input is invalid or no task has the given id
+     */
     public Task updateTask(long id, String newName, Priority newPriority, int newMinutes) {
         validateName(newName);
         validateMinutes(newMinutes);
@@ -126,6 +163,12 @@ public class TaskService {
         return updated;
     }
 
+    /**
+     * Deletes a task, stopping its timer first if it was running.
+     *
+     * @param id id of the task to delete; an unknown id is ignored
+     * @param trackInHistory if {@code true} and time remained, archive a DELETED history entry
+     */
     public void deleteTask(long id, boolean trackInHistory) {
         timerService.stopIfRunning(id);
         awaitTimerPersistence();
@@ -149,6 +192,14 @@ public class TaskService {
         log.info("Deleted task id={}", id);
     }
 
+    /**
+     * Marks a task as done by hand and archives it in the history as COMPLETED.
+     *
+     * <p>A task that already reached 00:00 was archived by the timer itself when it expired, so it
+     * is only removed here, without a second history entry.
+     *
+     * @param id id of the task to complete; an unknown id is ignored
+     */
     public void completeTaskManually(long id) {
         timerService.stopIfRunning(id);
         awaitTimerPersistence();
@@ -230,6 +281,12 @@ public class TaskService {
         }
     }
 
+    /**
+     * Shuts down the background timer-persistence thread, waiting briefly for queued writes.
+     *
+     * <p>Call this when the application exits; timer writes submitted afterwards are rejected and
+     * only logged.
+     */
     public void shutdown() {
         timerPersistenceExecutor.shutdown();
         try {
@@ -243,6 +300,13 @@ public class TaskService {
         }
     }
 
+    /**
+     * Brings a history entry back as an active task.
+     *
+     * @param historyId id of the history entry to restore
+     * @return the restored task as stored, with a new task id
+     * @throws ValidationException if no history entry has the given id
+     */
     public Task restoreTaskFromHistory(long historyId) {
         HistoryItem historyItem =
                 historyRepository
@@ -260,6 +324,12 @@ public class TaskService {
         return saved;
     }
 
+    /**
+     * Returns the full history of completed and deleted tasks, in the order the repository provides
+     * them.
+     *
+     * @return all history entries; never {@code null}
+     */
     public List<HistoryItem> getHistory() {
         return historyRepository.findAll();
     }
