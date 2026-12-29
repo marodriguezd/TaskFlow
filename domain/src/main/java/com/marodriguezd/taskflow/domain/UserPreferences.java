@@ -17,8 +17,10 @@ public record UserPreferences(
 
     /** Glass opacity applied when the user has not chosen one. */
     public static final double DEFAULT_GLASS_OPACITY = 0.80;
+
     /** Lowest glass opacity the settings allow. */
     public static final double MIN_GLASS_OPACITY = 0.40;
+
     /** Highest glass opacity the settings allow. */
     public static final double MAX_GLASS_OPACITY = 1.00;
 
