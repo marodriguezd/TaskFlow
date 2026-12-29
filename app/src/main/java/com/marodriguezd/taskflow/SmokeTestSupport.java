@@ -64,6 +64,9 @@ final class SmokeTestSupport {
         }
 
         log.info("Smoke-test startup signal written to {}", markerPath.getFileName());
+        // The exit is posted to the FX event queue instead of being called inline, so the
+        // startup sequence that just signalled success returns first and the toolkit then runs
+        // the normal shutdown (TaskFlowApp.stop()) as if the window had been closed.
         Platform.runLater(Platform::exit);
     }
 }

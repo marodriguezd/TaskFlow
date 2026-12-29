@@ -120,6 +120,10 @@ public class SoundService {
     }
 
     private void dispatchPlayback(Path soundPath) {
+        // Playback is requested from a background thread (the timer persistence executor, when a
+        // countdown completes), but an AudioClip may only be created and played on the FX thread,
+        // so the call hops there. The enabled flag is checked again inside the posted runnable:
+        // the user may have muted the sound while the hop was still queued.
         if (Platform.isFxApplicationThread()) {
             playAudioInternal(soundPath);
         } else {

@@ -305,6 +305,10 @@ public class MainWindow {
         }
     }
 
+    // TimerService listeners fire on its background thread (or on whichever thread called
+    // start/pause), but the scene graph may only be touched on the FX thread: run directly when
+    // already there, hop through runLater otherwise. The two callbacks below follow the same
+    // pattern.
     private void onTimerTick(Task activeTask) {
         if (Platform.isFxApplicationThread()) {
             applyTimerTick(activeTask);
@@ -324,6 +328,7 @@ public class MainWindow {
     }
 
     private void onTimerRunningChanged(Long taskId, Boolean isRunning) {
+        // Same thread hop as onTimerTick: repaint on the FX thread, wherever this arrived from.
         Runnable update = () -> applyRunningState(taskId, isRunning);
         if (Platform.isFxApplicationThread()) {
             update.run();
@@ -343,6 +348,7 @@ public class MainWindow {
     }
 
     private void onTimerCompleted(Task completedTask) {
+        // Same thread hop as onTimerTick: repaint on the FX thread, wherever this arrived from.
         Runnable update = () -> applyCompletion(completedTask);
         if (Platform.isFxApplicationThread()) {
             update.run();
