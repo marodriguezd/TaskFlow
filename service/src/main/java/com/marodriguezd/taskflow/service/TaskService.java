@@ -63,11 +63,13 @@ public class TaskService {
     }
 
     private static ExecutorService newTimerPersistenceExecutor() {
-        return Executors.newSingleThreadExecutor(runnable -> {
-            Thread thread = new Thread(runnable, "taskflow-timer-persistence");
-            thread.setDaemon(true);
-            return thread;
-        });
+        return Executors.newSingleThreadExecutor(TaskService::newTimerPersistenceThread);
+    }
+
+    private static Thread newTimerPersistenceThread(Runnable runnable) {
+        Thread thread = new Thread(runnable, "taskflow-timer-persistence");
+        thread.setDaemon(true);
+        return thread;
     }
 
     /** Applies the completion-sound preference at runtime (the header sound toggle). */
@@ -232,21 +234,20 @@ public class TaskService {
                 completedTask.id(),
                 completedTask.name().length());
         try {
-            timerPersistenceExecutor.execute(() -> {
-                HistoryItem historyItem =
-                        HistoryItem.fromTask(completedTask, HistoryEventType.COMPLETED, false);
-                try {
-                    taskRepository.archiveCompletion(completedTask, historyItem);
-                    soundService.playCompletionSound();
-                } catch (RuntimeException e) {
-                    log.error(
-                            "Could not persist timer completion for task {}",
-                            completedTask.id(),
-                            e);
-                }
-            });
+            timerPersistenceExecutor.execute(() -> persistTimerCompletion(completedTask));
         } catch (java.util.concurrent.RejectedExecutionException e) {
             log.warn("Timer completion persistence executor is shutting down", e);
+        }
+    }
+
+    private void persistTimerCompletion(Task completedTask) {
+        HistoryItem historyItem =
+                HistoryItem.fromTask(completedTask, HistoryEventType.COMPLETED, false);
+        try {
+            taskRepository.archiveCompletion(completedTask, historyItem);
+            soundService.playCompletionSound();
+        } catch (RuntimeException e) {
+            log.error("Could not persist timer completion for task {}", completedTask.id(), e);
         }
     }
 
@@ -254,19 +255,21 @@ public class TaskService {
         // Pause can be initiated by a JavaFX event; serialize every timer write away from that
         // thread so SQLite contention never blocks UI interaction.
         try {
-            timerPersistenceExecutor.execute(() -> {
-                if (timerService.isLatestSnapshot(activeTask)
-                        && !timerService.isCompletedTask(activeTask.id())) {
-                    try {
-                        taskRepository.updateRemainingSeconds(
-                                activeTask.id(), activeTask.remainingSeconds());
-                    } catch (RuntimeException e) {
-                        log.error("Could not persist timer state for task {}", activeTask.id(), e);
-                    }
-                }
-            });
+            timerPersistenceExecutor.execute(() -> persistTimerTick(activeTask));
         } catch (java.util.concurrent.RejectedExecutionException e) {
             log.warn("Timer tick persistence executor is shutting down", e);
+        }
+    }
+
+    private void persistTimerTick(Task activeTask) {
+        if (timerService.isLatestSnapshot(activeTask)
+                && !timerService.isCompletedTask(activeTask.id())) {
+            try {
+                taskRepository.updateRemainingSeconds(
+                        activeTask.id(), activeTask.remainingSeconds());
+            } catch (RuntimeException e) {
+                log.error("Could not persist timer state for task {}", activeTask.id(), e);
+            }
         }
     }
 

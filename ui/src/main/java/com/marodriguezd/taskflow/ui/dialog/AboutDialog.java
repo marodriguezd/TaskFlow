@@ -92,15 +92,9 @@ public class AboutDialog {
 
         opacitySlider
                 .valueProperty()
-                .addListener((obs, oldVal, newVal) -> {
-                    // Round to 2 decimals: raw slider doubles can land on 0.3999999 and be
-                    // rejected/reset by UserPreferences' 0.40 lower bound.
-                    double percent = Math.round(newVal.doubleValue());
-                    opacityValue.setText((int) percent + "%");
-                    if (onOpacityChanged != null) {
-                        onOpacityChanged.accept(percent / 100.0);
-                    }
-                });
+                .addListener((obs, oldVal, newVal) ->
+                        onOpacitySliderChanged(
+                                newVal.doubleValue(), opacityValue, onOpacityChanged));
 
         HBox opacityRow = new HBox(12, opacitySlider, opacityValue);
         opacityRow.setAlignment(Pos.CENTER_LEFT);
@@ -146,6 +140,17 @@ public class AboutDialog {
         Scene scene = DialogChrome.createScene(card, stage, themeManager, null);
         DialogChrome.closeOnEscape(scene, stage);
         DialogChrome.installDrag(card, stage);
+    }
+
+    private void onOpacitySliderChanged(
+            double newValue, Label opacityValue, Consumer<Double> onOpacityChanged) {
+        // Round to 2 decimals: raw slider doubles can land on 0.3999999 and be
+        // rejected/reset by UserPreferences' 0.40 lower bound.
+        double percent = Math.round(newValue);
+        opacityValue.setText((int) percent + "%");
+        if (onOpacityChanged != null) {
+            onOpacityChanged.accept(percent / 100.0);
+        }
     }
 
     private void openGplPage() {
