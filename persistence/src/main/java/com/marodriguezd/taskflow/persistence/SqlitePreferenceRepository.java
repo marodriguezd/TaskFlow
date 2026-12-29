@@ -23,10 +23,23 @@ public class SqlitePreferenceRepository implements PreferenceRepository {
 
     private final DatabaseManager databaseManager;
 
+    /**
+     * Creates the repository on top of the given database manager.
+     *
+     * @param databaseManager source of database connections
+     */
     public SqlitePreferenceRepository(DatabaseManager databaseManager) {
         this.databaseManager = databaseManager;
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Preferences are stored as plain key/value rows; this method reads them all at once and
+     * interprets each key, applying the documented defaults for anything missing or unparsable. The
+     * stored language tag is passed through untouched: choosing a language on first run is the
+     * caller's job, not the repository's.
+     */
     @Override
     public UserPreferences loadPreferences(boolean defaultAlwaysOnTop) {
         Map<String, String> map = getAllPreferences();
@@ -59,6 +72,12 @@ public class SqlitePreferenceRepository implements PreferenceRepository {
         return new UserPreferences(theme, alwaysOnTop, soundEnabled, language, glassOpacity);
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>Each key is written with an upsert ({@code INSERT ... ON CONFLICT DO UPDATE}), so saving
+     * never needs to know which keys already exist.
+     */
     @Override
     public void savePreferences(UserPreferences preferences) {
         databaseManager.inTransaction(conn -> {
@@ -73,6 +92,7 @@ public class SqlitePreferenceRepository implements PreferenceRepository {
         });
     }
 
+    /** {@inheritDoc} */
     @Override
     public Optional<WindowGeometry> loadGeometry() {
         Map<String, String> map = getAllPreferences();
@@ -93,6 +113,12 @@ public class SqlitePreferenceRepository implements PreferenceRepository {
         return Optional.empty();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The four values are written as one batch inside the transaction, so a geometry is never
+     * stored half-updated.
+     */
     @Override
     public void saveGeometry(WindowGeometry geometry) {
         databaseManager.inTransaction(conn -> {

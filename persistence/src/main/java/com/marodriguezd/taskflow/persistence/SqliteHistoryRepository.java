@@ -21,10 +21,16 @@ public class SqliteHistoryRepository implements HistoryRepository {
     private static final Logger log = LoggerFactory.getLogger(SqliteHistoryRepository.class);
     private final DatabaseManager databaseManager;
 
+    /**
+     * Creates the repository on top of the given database manager.
+     *
+     * @param databaseManager source of database connections
+     */
     public SqliteHistoryRepository(DatabaseManager databaseManager) {
         this.databaseManager = databaseManager;
     }
 
+    /** {@inheritDoc} */
     @Override
     public List<HistoryItem> findAll() {
         String sql =
@@ -56,6 +62,7 @@ public class SqliteHistoryRepository implements HistoryRepository {
         return list;
     }
 
+    /** {@inheritDoc} */
     @Override
     public Optional<HistoryItem> findById(long id) {
         String sql =
@@ -88,6 +95,11 @@ public class SqliteHistoryRepository implements HistoryRepository {
         return Optional.empty();
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * <p>The insert reads back the database-generated id and returns the entry with that id set.
+     */
     @Override
     public HistoryItem save(HistoryItem item) {
         String sql =
@@ -125,6 +137,7 @@ public class SqliteHistoryRepository implements HistoryRepository {
         stmt.setString(7, item.eventAt().toString());
     }
 
+    /** {@inheritDoc} */
     @Override
     public void deleteById(long id) {
         String sql = "DELETE FROM history WHERE id = ?";
@@ -138,6 +151,7 @@ public class SqliteHistoryRepository implements HistoryRepository {
         }
     }
 
+    /** {@inheritDoc} */
     @Override
     public void clearAll() {
         try (Connection conn = databaseManager.getConnection();
@@ -149,6 +163,7 @@ public class SqliteHistoryRepository implements HistoryRepository {
         }
     }
 
+    /** {@inheritDoc} */
     @Override
     public int count() {
         String sql = "SELECT COUNT(*) FROM history";
