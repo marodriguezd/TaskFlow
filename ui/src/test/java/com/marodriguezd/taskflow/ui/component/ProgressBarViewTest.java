@@ -13,7 +13,7 @@ class ProgressBarViewTest {
 
     @Test
     @DisplayName("Precalculates baseColor and darkerColor and reuses them in updateProgress")
-    void testPrecalculatedColorsReused() throws Exception {
+    void precalculatedColorsAreReusedInUpdate() throws Exception {
         ProgressBarView bar = new ProgressBarView(100, 50, "#ff5e78");
 
         Field baseColorField = ProgressBarView.class.getDeclaredField("baseColor");
@@ -50,7 +50,7 @@ class ProgressBarViewTest {
 
     @Test
     @DisplayName("Handles null, blank, and invalid priority color hex with default purple")
-    void testInvalidAndBlankColorHexDefaults() throws Exception {
+    void invalidAndBlankColorHexUseDefault() throws Exception {
         for (String invalid : new String[] {null, "", "   ", "not-a-color", "#12345"}) {
             ProgressBarView bar = new ProgressBarView(100, 50, invalid);
 
@@ -64,7 +64,7 @@ class ProgressBarViewTest {
 
     @Test
     @DisplayName("Hides fill rectangle when progress is zero")
-    void testZeroProgressHidesFill() throws Exception {
+    void zeroProgressHidesFill() throws Exception {
         ProgressBarView bar = new ProgressBarView(100, 0, "#3ddc84");
 
         Field fillRectField = ProgressBarView.class.getDeclaredField("fillRect");

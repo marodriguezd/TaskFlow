@@ -31,7 +31,7 @@ class TimerServiceTest {
 
     @Test
     @DisplayName("Starting a second task autopauses the first")
-    void testSingleActiveTaskAutopause() {
+    void startingSecondTaskAutopausesFirst() {
         TimerService service = newTimer();
         Task first = Task.create("Task 1", Priority.HIGH, 1500).withId(1L);
         Task second = Task.create("Task 2", Priority.LOW, 600).withId(2L);
@@ -50,6 +50,8 @@ class TimerServiceTest {
     @Test
     @DisplayName("Timer uses absolute elapsed time and completes exactly at its deadline")
     void calculatesFromDeadlineAndCompletes() {
+        // This test drives its own clock from zero, so it replaces the newTimer() instance
+        // with a second timer built on that clock.
         TimerService service = newTimer();
         AtomicLong clock = new AtomicLong();
         service.shutdown();
@@ -76,6 +78,8 @@ class TimerServiceTest {
     @Test
     @DisplayName("Queued callback from a prior timer generation cannot update a restarted timer")
     void staleGenerationDoesNotTickNewTimer() {
+        // A tick captured from the first task's generation is replayed after the second task
+        // starts; the generation guard must drop it instead of ticking the new timer.
         AtomicLong clock = new AtomicLong();
         timerService = new TimerService(clock::get);
         TimerService service = timerService;
@@ -155,7 +159,7 @@ class TimerServiceTest {
 
     @Test
     @DisplayName("Toggle pauses and resumes a task")
-    void testToggle() {
+    void togglePausesAndResumesTask() {
         TimerService service = newTimer();
         Task task = Task.create("Toggle task", Priority.MEDIUM, 600).withId(10L);
         service.toggle(task);

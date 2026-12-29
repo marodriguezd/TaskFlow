@@ -10,14 +10,14 @@ class DateTimeUtilTest {
 
     @Test
     @DisplayName("Formats instants with the standard display pattern")
-    void testFormat() {
+    void formatUsesStandardDisplayPattern() {
         String formatted = DateTimeUtil.format(Instant.now());
         assertThat(formatted).contains("—");
     }
 
     @Test
     @DisplayName("Formats a null instant as an em dash")
-    void testFormatNull() {
+    void formatNullReturnsEmDash() {
         assertThat(DateTimeUtil.format(null)).isEqualTo("—");
     }
 }

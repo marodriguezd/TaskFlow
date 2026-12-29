@@ -31,7 +31,7 @@ class SqliteHistoryRepositoryTest {
 
     @Test
     @DisplayName("Saves history item and returns assigned ID")
-    void testSaveAndFindById() {
+    void saveAssignsIdAndFindsById() {
         HistoryItem item =
                 new HistoryItem(
                         null,
@@ -50,7 +50,7 @@ class SqliteHistoryRepositoryTest {
 
     @Test
     @DisplayName("Returns history items in reverse chronological order (newest first)")
-    void testFindAllOrdersDescending() {
+    void findAllReturnsNewestFirst() {
         repository.save(item("Oldest", Priority.LOW, Instant.now().minusSeconds(100)));
         repository.save(item("Middle", Priority.MEDIUM, Instant.now().minusSeconds(50)));
         repository.save(item("Newest", Priority.HIGH, Instant.now()));
@@ -64,7 +64,7 @@ class SqliteHistoryRepositoryTest {
 
     @Test
     @DisplayName("Deletes history item by ID and clears all")
-    void testDeleteAndClear() {
+    void deleteByIdAndClearAllRemoveRows() {
         HistoryItem saved1 = repository.save(item("H1", Priority.HIGH, Instant.now()));
         HistoryItem saved2 = repository.save(item("H2", Priority.LOW, Instant.now()));
         assertThat(repository.count()).isEqualTo(2);
@@ -82,6 +82,8 @@ class SqliteHistoryRepositoryTest {
     @DisplayName("A corrupt history row is skipped instead of breaking the whole list")
     void corruptRowDoesNotBreakListing() throws Exception {
         HistoryItem healthy = repository.save(item("Healthy", Priority.HIGH, Instant.now()));
+        // A second row is written directly with a blank name and an unparseable timestamp:
+        // it must be skipped instead of breaking the whole listing.
         long corruptId;
         try (var connection = databaseManager.getConnection();
                 var statement = connection.createStatement()) {
@@ -104,6 +106,7 @@ class SqliteHistoryRepositoryTest {
     @Test
     @DisplayName("History count propagates database errors instead of returning zero")
     void propagatesCountFailure() throws Exception {
+        // Scenario: the history table is dropped, so the count cannot succeed at all.
         try (var connection = databaseManager.getConnection();
                 var statement = connection.createStatement()) {
             statement.execute("DROP TABLE history");

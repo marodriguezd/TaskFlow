@@ -31,7 +31,7 @@ class LocaleManagerTest {
 
     @Test
     @DisplayName("Constructor initializes the message bundle for a supported tag")
-    void testConstructorInitializesBundle() {
+    void constructorInitializesBundleForSupportedTag() {
         LocaleManager manager = new LocaleManager("de");
         manager.addLocaleChangeListener(received::add);
 
@@ -43,7 +43,7 @@ class LocaleManagerTest {
 
     @Test
     @DisplayName("Constructor falls back to English for unknown/null tags (corrupt data safe)")
-    void testConstructorFallsBackOnUnknownTag() {
+    void constructorFallsBackToEnglishOnUnknownTag() {
         LocaleManager manager = new LocaleManager("klingon");
         assertThat(manager.getCurrentTag()).isEqualTo("en");
         assertThat(Messages.currentLocale()).isEqualTo(Locale.ENGLISH);
@@ -54,7 +54,7 @@ class LocaleManagerTest {
 
     @Test
     @DisplayName("setLocale switches bundle and notifies listeners (runtime switch, no restart)")
-    void testSetLocaleSwitchesAndNotifies() {
+    void setLocaleSwitchesBundleAndNotifies() {
         LocaleManager manager = new LocaleManager("en");
         manager.addLocaleChangeListener(received::add);
 
@@ -72,7 +72,7 @@ class LocaleManagerTest {
 
     @Test
     @DisplayName("Unsupported tags are rejected without state or bundle changes")
-    void testUnsupportedTagRejected() {
+    void unsupportedTagRejectedWithoutChanges() {
         LocaleManager manager = new LocaleManager("en");
         manager.addLocaleChangeListener(received::add);
 
@@ -92,7 +92,7 @@ class LocaleManagerTest {
 
     @Test
     @DisplayName("Switching to the current language is a successful no-op")
-    void testSameTagIsNoOp() {
+    void switchingToCurrentLanguageIsNoOp() {
         LocaleManager manager = new LocaleManager("es");
         manager.addLocaleChangeListener(received::add);
 
@@ -103,7 +103,7 @@ class LocaleManagerTest {
 
     @Test
     @DisplayName("Full first-run flow: resolve OS locale, construct, switch, all six languages")
-    void testFirstRunResolutionAndAllLanguages() {
+    void firstRunFlowCoversAllSixLanguages() {
         // Simulated composition root: blank persisted value -> OS detection -> LocaleManager
         Locale original = Locale.getDefault();
         try {

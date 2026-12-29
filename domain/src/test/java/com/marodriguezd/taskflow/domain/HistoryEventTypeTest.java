@@ -12,7 +12,7 @@ class HistoryEventTypeTest {
 
     @Test
     @DisplayName("History event types have expected code metadata")
-    void testHistoryEventTypeProperties() {
+    void eventTypesHaveExpectedCodeMetadata() {
         assertThat(HistoryEventType.COMPLETED.getCode()).isEqualTo("completed");
         assertThat(HistoryEventType.DELETED.getCode()).isEqualTo("deleted");
     }
@@ -27,14 +27,14 @@ class HistoryEventTypeTest {
         "DELETED, DELETED"
     })
     @DisplayName("fromCode parses code or name case-insensitively")
-    void testFromCodeValid(String input, HistoryEventType expected) {
+    void fromCodeParsesCodeOrNameCaseInsensitively(String input, HistoryEventType expected) {
         assertThat(HistoryEventType.fromCode(input)).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "   ", "unknown", "invalid", "foo"})
     @DisplayName("fromCode falls back to COMPLETED on unrecognized or blank input")
-    void testFromCodeFallback(String input) {
+    void fromCodeFallsBackToCompletedOnUnknownInput(String input) {
         assertThat(HistoryEventType.fromCode(input)).isEqualTo(HistoryEventType.COMPLETED);
         assertThat(HistoryEventType.fromCode(null)).isEqualTo(HistoryEventType.COMPLETED);
     }
@@ -42,7 +42,7 @@ class HistoryEventTypeTest {
     @Test
     @DisplayName(
             "HistoryEventType caches values() in a private static final array to avoid allocation")
-    void testCachedValuesArray() throws Exception {
+    void valuesArrayIsCached() throws Exception {
         java.lang.reflect.Field field = HistoryEventType.class.getDeclaredField("VALUES");
         int modifiers = field.getModifiers();
         assertThat(java.lang.reflect.Modifier.isPrivate(modifiers)).isTrue();

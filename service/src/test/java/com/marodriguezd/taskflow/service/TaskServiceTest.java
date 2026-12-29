@@ -56,6 +56,9 @@ class TaskServiceTest {
     @Test
     @DisplayName("Completed countdown persistence leaves task at zero after queued ticks")
     void completionPersistsZeroAfterEarlierTicks() throws Exception {
+        // Rig: a repository subclass counts down a latch when the completion is archived, and
+        // a fake clock jumps straight to the deadline, so queued tick writes can be observed
+        // without waiting real time.
         Task task = taskService.createTask("Complete at zero", Priority.HIGH, 1);
         CountDownLatch persisted = new CountDownLatch(1);
         AtomicLong clock = new AtomicLong();
@@ -88,6 +91,8 @@ class TaskServiceTest {
     @Test
     @DisplayName("Timer persistence runs on its own worker and saves the latest remaining time")
     void timerPersistenceRunsOffCallerThread() throws Exception {
+        // Rig: a repository subclass records the name of the thread performing the write; the
+        // write must happen on the taskflow-timer-persistence worker, not the caller thread.
         Task task = taskService.createTask("Background write", Priority.MEDIUM, 10);
         CountDownLatch persisted = new CountDownLatch(1);
         AtomicReference<String> persistenceThread = new AtomicReference<>();
@@ -119,6 +124,8 @@ class TaskServiceTest {
     @Test
     @DisplayName("Failed history archival leaves the task intact")
     void failedArchiveRollsBackTaskDeletion() throws Exception {
+        // Rig: a trigger makes every history insert fail, so the archival half of the delete
+        // cannot commit; the task itself must survive untouched.
         Task task = taskService.createTask("Atomic delete", Priority.HIGH, 10);
         try (var connection = databaseManager.getConnection();
                 var statement = connection.createStatement()) {
@@ -135,7 +142,7 @@ class TaskServiceTest {
 
     @Test
     @DisplayName("Creates valid task and enforces name/minute validation")
-    void testCreateTaskValidation() {
+    void createTaskValidatesNameAndMinutes() {
         Task created = taskService.createTask("Test task", Priority.HIGH, 25);
         assertThat(created.id()).isNotNull();
         assertThat(created.name()).isEqualTo("Test task");
@@ -154,6 +161,9 @@ class TaskServiceTest {
     @Test
     @DisplayName("Task edits drain a queued pause snapshot before reading persisted time")
     void updateDrainsPauseSnapshotBeforeReadingTask() throws Exception {
+        // Rig: the single persistence worker is deliberately blocked, so the pause snapshot
+        // queues behind it; the edit under test must drain that queue before reading the
+        // persisted time, or it would rescale a stale remaining time.
         taskService.shutdown();
         timerService.shutdown();
 
@@ -202,7 +212,7 @@ class TaskServiceTest {
 
     @Test
     @DisplayName("Updates task and scales remaining time proportionally")
-    void testUpdateTaskProportionalTime() {
+    void updateTaskScalesRemainingTimeProportionally() {
         Task original = taskService.createTask("Original", Priority.MEDIUM, 10);
         taskRepository.updateRemainingSeconds(original.id(), 300);
         Task updated = taskService.updateTask(original.id(), "Updated", Priority.HIGH, 20);
@@ -215,7 +225,7 @@ class TaskServiceTest {
 
     @Test
     @DisplayName("Editing an expired task (00:00) resets time to full duration")
-    void testUpdateExpiredTaskResetsTime() {
+    void updateExpiredTaskResetsToFullDuration() {
         Task original = taskService.createTask("Expired Task", Priority.LOW, 10);
         taskRepository.updateRemainingSeconds(original.id(), 0);
 
@@ -226,7 +236,7 @@ class TaskServiceTest {
 
     @Test
     @DisplayName("Deleting active unexpired task archives it to history with DELETED event")
-    void testDeleteTaskArchivesToHistory() {
+    void deleteTaskArchivesToHistoryAsDeleted() {
         Task task = taskService.createTask("To be deleted", Priority.HIGH, 10);
         taskService.deleteTask(task.id(), true);
 
@@ -239,7 +249,7 @@ class TaskServiceTest {
 
     @Test
     @DisplayName("Completing task manually moves it to history as completed manual")
-    void testCompleteTaskManually() {
+    void completeTaskManuallyMovesToHistory() {
         Task task = taskService.createTask("Manual Done", Priority.MEDIUM, 25);
         taskService.completeTaskManually(task.id());
 
@@ -253,7 +263,7 @@ class TaskServiceTest {
 
     @Test
     @DisplayName("Completing an exhausted task manually never duplicates its timer history")
-    void testManualCompletionOfExhaustedTaskDoesNotDuplicateHistory() {
+    void manualCompletionOfExhaustedTaskDoesNotDuplicateHistory() {
         Task task = taskService.createTask("Already fired", Priority.HIGH, 5);
         // The timer already archived this completion and left the row at 00:00.
         taskRepository.archiveCompletion(
@@ -269,7 +279,7 @@ class TaskServiceTest {
 
     @Test
     @DisplayName("Deleting an exhausted task does not add a DELETED history entry")
-    void testDeleteExhaustedTaskSkipsHistory() {
+    void deleteExhaustedTaskSkipsHistory() {
         Task task = taskService.createTask("Exhausted delete", Priority.LOW, 5);
         taskRepository.updateRemainingSeconds(task.id(), 0);
 
@@ -281,7 +291,7 @@ class TaskServiceTest {
 
     @Test
     @DisplayName("Restoring task from history moves it back to active tasks")
-    void testRestoreTaskFromHistory() {
+    void restoreTaskFromHistoryMovesBackToActiveTasks() {
         Task task = taskService.createTask("To restore", Priority.LOW, 15);
         taskService.deleteTask(task.id(), true);
         List<HistoryItem> history = taskService.getHistory();

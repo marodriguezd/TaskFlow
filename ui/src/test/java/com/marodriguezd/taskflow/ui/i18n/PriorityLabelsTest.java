@@ -28,7 +28,7 @@ class PriorityLabelsTest {
 
     @Test
     @DisplayName("English labels are identical to 1.0.0 display names")
-    void testEnglishLabelsPreserved() {
+    void englishLabelsMatchOriginalDisplayNames() {
         assertThat(PriorityLabels.label(Priority.HIGH)).isEqualTo("High");
         assertThat(PriorityLabels.label(Priority.MEDIUM)).isEqualTo("Medium");
         assertThat(PriorityLabels.label(Priority.LOW)).isEqualTo("Low");
@@ -37,7 +37,7 @@ class PriorityLabelsTest {
 
     @Test
     @DisplayName("Keys are locale-independent enum-derived identifiers")
-    void testKeys() {
+    void keysAreLocaleIndependentEnumIdentifiers() {
         assertThat(PriorityLabels.key(Priority.HIGH)).isEqualTo("priority.high");
         assertThat(PriorityLabels.key(Priority.MEDIUM)).isEqualTo("priority.medium");
         assertThat(PriorityLabels.key(Priority.LOW)).isEqualTo("priority.low");
@@ -45,7 +45,7 @@ class PriorityLabelsTest {
 
     @Test
     @DisplayName("Displayed labels round-trip back to the correct priority")
-    void testRoundTrip() {
+    void displayedLabelsRoundTripToPriority() {
         for (Priority priority : Priority.values()) {
             assertThat(PriorityLabels.parse(PriorityLabels.label(priority))).isEqualTo(priority);
         }
@@ -53,7 +53,7 @@ class PriorityLabelsTest {
 
     @Test
     @DisplayName("parse handles English, enum names, legacy Spanish data and junk")
-    void testParseFallbacks() {
+    void parseHandlesEnglishEnumLegacySpanishAndJunk() {
         // English labels and enum names (existing 1.0.0 data paths)
         assertThat(PriorityLabels.parse("High")).isEqualTo(Priority.HIGH);
         assertThat(PriorityLabels.parse("high")).isEqualTo(Priority.HIGH);
@@ -72,7 +72,7 @@ class PriorityLabelsTest {
 
     @Test
     @DisplayName("Localized labels parse back correctly in every supported language")
-    void testParseInAllSupportedLanguages() {
+    void parseWorksInAllSupportedLanguages() {
         for (String tag : Languages.SUPPORTED) {
             Messages.setLocale(Languages.localeOf(tag));
             for (Priority priority : Priority.values()) {
@@ -85,7 +85,7 @@ class PriorityLabelsTest {
 
     @Test
     @DisplayName("PriorityLabels caches Priority.values() in a private static final array")
-    void testCachedValuesArray() throws Exception {
+    void valuesArrayIsCached() throws Exception {
         java.lang.reflect.Field field = PriorityLabels.class.getDeclaredField("VALUES");
         int modifiers = field.getModifiers();
         assertThat(java.lang.reflect.Modifier.isPrivate(modifiers)).isTrue();

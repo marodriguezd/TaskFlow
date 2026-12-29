@@ -17,7 +17,7 @@ class PlatformServiceTest {
 
     @Test
     @DisplayName("Initializes data directory and detects current platform")
-    void testPlatformService() {
+    void initializesPathsAndDetectsCurrentPlatform() {
         PlatformService platformService = new PlatformService();
 
         assertThat(platformService.getDataDirectory()).isNotNull();

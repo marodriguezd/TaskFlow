@@ -12,7 +12,7 @@ class ThemeModeTest {
 
     @Test
     @DisplayName("Theme modes have expected metadata and toggle behavior")
-    void testThemePropertiesAndToggle() {
+    void modesHaveExpectedMetadataAndToggle() {
         assertThat(ThemeMode.DARK.getCode()).isEqualTo("dark");
         assertThat(ThemeMode.DARK.toggle()).isEqualTo(ThemeMode.LIGHT);
 
@@ -30,21 +30,21 @@ class ThemeModeTest {
         "LIGHT, LIGHT"
     })
     @DisplayName("fromCode parses code or name case-insensitively")
-    void testFromCodeValid(String input, ThemeMode expected) {
+    void fromCodeParsesCodeOrNameCaseInsensitively(String input, ThemeMode expected) {
         assertThat(ThemeMode.fromCode(input)).isEqualTo(expected);
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "   ", "unknown", "invalid", "foo"})
     @DisplayName("fromCode falls back to DARK on unrecognized or blank input")
-    void testFromCodeFallback(String input) {
+    void fromCodeFallsBackToDarkOnUnknownInput(String input) {
         assertThat(ThemeMode.fromCode(input)).isEqualTo(ThemeMode.DARK);
         assertThat(ThemeMode.fromCode(null)).isEqualTo(ThemeMode.DARK);
     }
 
     @Test
     @DisplayName("ThemeMode caches values() in a private static final array to avoid allocation")
-    void testCachedValuesArray() throws Exception {
+    void valuesArrayIsCached() throws Exception {
         java.lang.reflect.Field field = ThemeMode.class.getDeclaredField("VALUES");
         int modifiers = field.getModifiers();
         assertThat(java.lang.reflect.Modifier.isPrivate(modifiers)).isTrue();

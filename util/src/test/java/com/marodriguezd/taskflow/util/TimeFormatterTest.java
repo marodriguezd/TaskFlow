@@ -33,13 +33,13 @@ class TimeFormatterTest {
         "2147483647, '35791394:07'"
     })
     @DisplayName("Formats seconds to MM:SS correctly")
-    void testFormat(int seconds, String expected) {
+    void formatSecondsAsMinutesSeconds(int seconds, String expected) {
         assertThat(TimeFormatter.format(seconds)).isEqualTo(expected);
     }
 
     @Test
     @DisplayName("TimeFormatter does not reference String.format in bytecode")
-    void testNoStringFormatInBytecode() throws Exception {
+    void bytecodeHasNoStringFormatReference() throws Exception {
         try (InputStream in = TimeFormatter.class.getResourceAsStream("TimeFormatter.class")) {
             assertThat(in).isNotNull();
             byte[] bytes = in.readAllBytes();

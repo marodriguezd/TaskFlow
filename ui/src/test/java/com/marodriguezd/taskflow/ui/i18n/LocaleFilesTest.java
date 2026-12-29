@@ -103,7 +103,7 @@ class LocaleFilesTest {
 
     @Test
     @DisplayName("Exactly 6 bundle files exist on disk — no Portuguese, no extras")
-    void testBundleFileBijection() throws IOException, URISyntaxException {
+    void exactlySixBundleFilesExist() throws IOException, URISyntaxException {
         URL i18nDir = getClass().getResource("/i18n");
         assertThat(i18nDir).as("i18n resource directory").isNotNull();
         assertThat(i18nDir.getProtocol()).isEqualTo("file");
@@ -124,7 +124,7 @@ class LocaleFilesTest {
 
     @Test
     @DisplayName("Every locale exposes exactly the base key set")
-    void testExactKeyParity() {
+    void everyLocaleExposesExactlyTheBaseKeySet() {
         List<String> baseKeys = keysOf(baseBundle());
         for (String tag : Languages.SUPPORTED) {
             if (Languages.EN.equals(tag)) {
@@ -142,7 +142,7 @@ class LocaleFilesTest {
 
     @Test
     @DisplayName("MessageFormat placeholder sets match per key across all locales")
-    void testPlaceholderParity() {
+    void placeholderSetsMatchPerKeyAcrossLocales() {
         ResourceBundle base = baseBundle();
         for (String key : keysOf(base)) {
             Set<String> basePlaceholders = placeholdersOf(base.getString(key));
@@ -161,7 +161,7 @@ class LocaleFilesTest {
 
     @Test
     @DisplayName("Representative values are genuinely translated (not English copies)")
-    void testTranslationSentinels() {
+    void representativeValuesAreGenuinelyTranslated() {
         ResourceBundle es = localeBundle(Languages.ES);
         assertThat(es.getString("dialog.cancel")).isEqualTo("Cancelar");
         assertThat(es.getString("priority.high")).isEqualTo("Alta");
@@ -190,7 +190,7 @@ class LocaleFilesTest {
 
     @Test
     @DisplayName("Placeholder-free patterns never leak MessageFormat quote escapes")
-    void testNoQuoteEscapesInPlainPatterns() {
+    void plainPatternsHaveNoQuoteEscapes() {
         for (String tag : Languages.SUPPORTED) {
             ResourceBundle bundle = Languages.EN.equals(tag) ? baseBundle() : localeBundle(tag);
             for (String key : keysOf(bundle)) {
@@ -210,7 +210,7 @@ class LocaleFilesTest {
 
     @Test
     @DisplayName("Key missing from a locale bundle resolves to the English parent bundle")
-    void testKeyLevelEnglishFallback() {
+    void missingKeyResolvesToEnglishParentBundle() {
         // Test-only fixtures under src/test/resources: the German file intentionally lacks
         // 'only.in.base', so the parent-chain fallback to the English base is directly observable.
         ResourceBundle de =
@@ -228,7 +228,7 @@ class LocaleFilesTest {
 
     @Test
     @DisplayName("Locales without any bundle file (pt, ja) resolve to the English base")
-    void testUnsupportedLocaleResolvesToEnglishBase() {
+    void unsupportedLocaleResolvesToEnglishBase() {
         for (String tag : new String[] {"pt", "ja"}) {
             ResourceBundle bundle = localeBundle(tag);
             // No messages_fr/pt/ja file exists -> the base bundle (English) is returned.
@@ -248,7 +248,7 @@ class LocaleFilesTest {
 
     @Test
     @DisplayName("Locale-aware Messages lookups return per-locale values with English fallback")
-    void testMessagesPerLocale() {
+    void messagesLookupsReturnPerLocaleValues() {
         assertThat(Messages.get("dialog.cancel")).isEqualTo("Cancel");
         Messages.setLocale(Languages.localeOf(Languages.DE));
         assertThat(Messages.get("dialog.cancel")).isEqualTo("Abbrechen");
