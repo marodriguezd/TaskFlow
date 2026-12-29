@@ -19,7 +19,21 @@ import java.util.function.LongSupplier;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Coordinates elapsed-time countdowns and enforces a single active task. */
+/**
+ * Coordinates elapsed-time countdowns and enforces a single active task.
+ *
+ * <p>Concurrency model, in one place: a single background thread (the scheduler) wakes up once per
+ * second and computes the remaining time from a monotonic deadline. Every piece of mutable state is
+ * guarded by the monitor of this instance — each public method is either {@code synchronized}
+ * itself or synchronizes on {@code this} before touching state — so callers on any thread (the FX
+ * thread, the persistence executors) always see a consistent countdown. Listener lists are
+ * copy-on-write, so registering a listener needs no lock. Notifications are collected while the
+ * lock is held and dispatched only after it is released, because listeners are foreign code that
+ * may call back into this service. Two guards keep stale work from landing: a generation counter,
+ * bumped on every start, pause and completion, makes a tick scheduled by an earlier countdown drop
+ * itself; and the newest state of each task is remembered as a snapshot, so writers can tell
+ * whether the state they hold is still current (see {@link #isLatestSnapshot(Task)}).
+ */
 public class TimerService {
 
     private static final Logger log = LoggerFactory.getLogger(TimerService.class);
@@ -33,6 +47,8 @@ public class TimerService {
     private final ScheduledExecutorService scheduler =
             Executors.newSingleThreadScheduledExecutor(TimerService::newTimerThread);
 
+    // All mutable state below is guarded by the monitor of this instance: it is only touched
+    // from synchronized methods or synchronized (this) blocks.
     private ScheduledFuture<?> timerFuture;
     private Task activeTask;
     private final Map<Long, Task> latestSnapshots = new HashMap<>();
@@ -191,8 +207,9 @@ public class TimerService {
     /**
      * Tells whether the given task still matches the newest snapshot remembered for its id.
      *
-     * <p>Timer writes use this to drop stale ticks: if the task was edited or deleted after the
-     * tick's snapshot was taken, the snapshot no longer matches and the write is skipped.
+     * <p>The callers that persist or render timer state — TaskService for database writes and
+     * MainWindow for repaints — use this to drop stale ticks: if the task was edited or deleted
+     * after the tick's snapshot was taken, the snapshot no longer matches and the write is skipped.
      *
      * @param task the snapshot to compare
      * @return {@code true} if it is still the latest known state of that task
@@ -223,6 +240,8 @@ public class TimerService {
     private void dispatchTick(long timerGeneration) {
         List<Runnable> notifications = new ArrayList<>();
         synchronized (this) {
+            // A tick scheduled before a pause or a restart can still fire once; the generation
+            // it carries no longer matches, so it drops itself instead of touching the new state.
             if (timerGeneration != generation || activeTask == null) {
                 return;
             }

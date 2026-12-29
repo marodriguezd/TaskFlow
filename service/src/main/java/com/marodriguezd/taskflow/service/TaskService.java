@@ -14,7 +14,22 @@ import java.util.concurrent.Executors;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Service encapsulating task business logic, lifecycle transitions, and history archiving. */
+/**
+ * Service encapsulating task business logic, lifecycle transitions, and history archiving.
+ *
+ * <p>Threading model: timer callbacks arrive on the TimerService background thread, and the user
+ * interface calls in from the FX thread. Writes caused by the timer (one per tick, one per
+ * completion) are handed to this service's own single-thread executor, so database writes are
+ * serialized in arrival order and never run on the timer thread or the FX thread. Before an edit or
+ * a delete, {@link #awaitTimerPersistence()} flushes that queue, so the operation never races a
+ * timer write that is still pending.
+ *
+ * <p>Exception policy: invalid user input fails fast with {@link ValidationException}, thrown to
+ * the caller. Repository failures on user-initiated operations are not caught here; they propagate
+ * (as {@code PersistenceException} from the persistence layer) to the UI layer, which logs them. A
+ * failed timer write, on the other hand, is caught and logged where it happens: the countdown must
+ * keep running even if one write fails, and the next tick rewrites the full remaining time anyway.
+ */
 public class TaskService {
 
     private static final Logger log = LoggerFactory.getLogger(TaskService.class);
@@ -247,6 +262,9 @@ public class TaskService {
             taskRepository.archiveCompletion(completedTask, historyItem);
             soundService.playCompletionSound();
         } catch (RuntimeException e) {
+            // Nothing retries this: a completion fires only once. The failure is logged and the
+            // task stays in the active list at 00:00, where it can still be completed or deleted
+            // by hand, instead of the error escaping onto the timer thread and killing it.
             log.error("Could not persist timer completion for task {}", completedTask.id(), e);
         }
     }
@@ -274,6 +292,10 @@ public class TaskService {
     }
 
     private void awaitTimerPersistence() {
+        // Barrier: the empty task queues behind every timer write submitted so far on the
+        // single-thread executor, so when get() returns, all of them have run. If the wait
+        // itself fails, the caller must not go on editing on top of state that may not be
+        // persisted yet, so the failure aborts the operation as an IllegalStateException.
         try {
             timerPersistenceExecutor.submit(() -> {}).get();
         } catch (InterruptedException e) {

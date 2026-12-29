@@ -507,6 +507,10 @@ public class DatabaseManager implements AutoCloseable {
 
     private void initializeSchema() {
         log.info("Initializing SQLite database schema for {}", databaseName);
+        // Both catches close() before anything propagates, for the same reason as a failed open
+        // in the constructor: a half-initialized manager must release its connection (and the
+        // file lock it holds) instead of leaking it, and close() never throws, so the original
+        // failure is the one the caller sees.
         try {
             configureDatabaseMode(keepAliveConnection);
             initializeSchemaTransaction();
