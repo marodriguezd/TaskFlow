@@ -10,7 +10,8 @@ public interface PreferenceRepository {
     /**
      * Reads all stored preferences. A preference that was never stored falls back to its built-in
      * default, except always-on-top, which falls back to the given platform default. A stored value
-     * that cannot be parsed also falls back to its default, with a warning.
+     * that cannot be parsed also falls back to its default: an unparsable glass opacity is logged
+     * as a warning, while an unknown theme code or boolean value falls back silently.
      *
      * @param defaultAlwaysOnTop the always-on-top value to use when none is stored
      * @return the stored preferences, completed with defaults where needed
